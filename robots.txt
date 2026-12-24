@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
-Sitemap: https://smartchoicearabia.ask1020304050601.workers.dev/sitemap.xml
+Sitemap: https://smartchoicearabia.smartchoice.workers.dev/sitemap.xml
+
+
+
