@@ -156,6 +156,16 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 .admPreset{display:inline-block;margin:4px;border:1.5px solid var(--sc-border);background:var(--sc-surface);border-radius:999px;padding:9px 16px;font-weight:800;color:var(--sc-text)}
 .admToggle{display:flex;align-items:center;gap:10px;background:var(--sc-footer);border:1px solid var(--sc-border);border-radius:14px;padding:12px 14px;font-weight:700;color:var(--sc-text)}
 .admToggle input{width:20px;height:20px;accent-color:#b45309}
+
+#page-admin{padding-bottom:140px}
+#adminPanel{margin-top:0}
+#admGate{scroll-margin-top:165px;margin-top:0;margin-bottom:18px;padding:22px 18px}
+#admGate h3{margin:0 0 10px;font-size:21px;line-height:1.5}
+#admGate p{line-height:1.8}
+#admGate label{display:block;text-align:right;font-weight:800;margin:14px 0 0}
+#admGate .admIn{display:block;width:100%;min-height:54px;font-size:16px;margin-top:7px}
+#admGate .admBtn{display:block;width:100%;min-height:54px;margin-top:14px;font-size:16px}
+@media(max-width:640px){#admGate{scroll-margin-top:198px}.admHero{padding:18px 14px}.admHero h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -210,8 +220,8 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 </div>
 
 <div class="page" id="page-admin" data-page="5" data-key="admin">
-<section id="adminPanel"><div class="admHero"><span class="admCrest">👑</span><h2>وحدة تحكم المالك</h2><p>لوحة الإدارة الكاملة لموقعك — منتجات، مظهر، صفحات، وكل حاجة في مكان واحد</p></div>
-<div id="admGate" class="admCard"></div>
+<section id="adminPanel"><div id="admGate" class="admCard"></div>
+<div class="admHero"><span class="admCrest">👑</span><h2>وحدة تحكم المالك</h2><p>لوحة الإدارة الكاملة لموقعك — منتجات، مظهر، صفحات، وكل حاجة في مكان واحد</p></div>
 <div id="admApp" style="display:none">
 <div class="admNote"><b>مهم:</b> التعديلات هنا تُحفظ فورًا في متصفحك على هذا الجهاز وتظهر لك في الموقع. لنشرها لكل الزوار، صدّر ملف JSON من تبويب «الكوبون والبيانات» وأرسله إلى Muse لينشره على الموقع.</div>
 <div class="admTabs">
@@ -595,6 +605,7 @@ function showPage(n){
   document.querySelectorAll('#bottomNav button[data-navkey]').forEach(function(b){b.classList.toggle('on',b.dataset.navkey===target.dataset.key)});
   window.scrollTo({top:0,behavior:'instant'});
   var tb=document.getElementById('topbar');if(tb)tb.classList.remove('hidden');
+  if(target.dataset.key==='admin'){requestAnimationFrame(function(){var g=document.getElementById('admGate');if(g&&g.style.display!=='none')g.scrollIntoView({block:'start',behavior:'instant'})})}
   return false;
 }
 (function(){
@@ -655,7 +666,8 @@ window.admChangePw=async function(){var a=getAuth();var cur=$('admCurPw').value,
  var salt=b64(crypto.getRandomValues(new Uint8Array(16)).buffer);localStorage.setItem(AUTH_KEY,JSON.stringify({salt:salt,hash:await hashPw(nw,salt,150000),iter:150000}));$('admCurPw').value='';$('admNewPw').value='';msg('✓ اتغيرت كلمة السر.')};
 function showGate(){$('admApp').style.display='none';var g=$('admGate');g.style.display='block';
  if(!getAuth()){g.innerHTML='<h3>إعداد كلمة سر المالك — أول مرة على هذا الجهاز</h3><p>اختار كلمة سر قوية خاصة بيك. هتتحفظ مشفرة (hash) في متصفحك فقط، ومش هتتبعت لأي مكان.</p><label>كلمة السر<input class="admIn" id="admPw1" type="password" autocomplete="new-password"></label><label>تأكيد كلمة السر<input class="admIn" id="admPw2" type="password" autocomplete="new-password"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admSetup()">إنشاء وفتح وحدة التحكم</button>'}
- else{g.innerHTML='<h3>دخول المالك</h3><label>كلمة السر<input class="admIn" id="admPw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')admUnlock()"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admUnlock()">فتح وحدة التحكم</button><p><small>نسيتها؟ امسح بيانات هذا الموقع من المتصفح ثم أعد الإعداد، وستفقد التعديلات المحلية غير المصدّرة.</small></p>'}}
+ else{g.innerHTML='<h3>دخول المالك</h3><label>كلمة السر<input class="admIn" id="admPw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')admUnlock()"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admUnlock()">فتح وحدة التحكم</button><p><small>نسيتها؟ امسح بيانات هذا الموقع من المتصفح ثم أعد الإعداد، وستفقد التعديلات المحلية غير المصدّرة.</small></p>'}
+ if($('page-admin').classList.contains('active'))requestAnimationFrame(function(){g.scrollIntoView({block:'start',behavior:'instant'})})}
 function showApp(){$('admGate').style.display='none';$('admApp').style.display='block';renderAdmin()}
 
 /* ---- tabs + stats ---- */
