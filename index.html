@@ -57,6 +57,31 @@ footer{background:#fff8d6;border-top:1px solid #f3e5b8;padding:28px 16px;margin-
 table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #f0e3b2;padding:10px;text-align:right;vertical-align:top}
 #cmpbar{position:fixed;bottom:14px;right:14px;left:14px;max-width:640px;margin:auto;background:#222;color:#fff;border-radius:16px;padding:12px;display:none;z-index:60;text-align:center}
 #cmpbar button{background:#facc15;border:0;border-radius:10px;padding:9px 18px;font-weight:900}
+
+.featGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.feat{background:linear-gradient(135deg,#fff8d6,#fff);border:1px solid #f3e5b8;border-radius:20px;padding:22px;text-align:center}
+.feat h2{margin-top:0}.feat p{color:#555;line-height:1.8}
+.bigBtn{background:#facc15;border:0;border-radius:12px;padding:13px 26px;font-weight:900;font-size:16px}
+.bigBtn:disabled{background:#eee;color:#888;cursor:default}
+#wheelWrap{position:relative;width:260px;height:260px;margin:14px auto}
+#wheel{width:260px;height:260px;border-radius:50%;border:8px solid #facc15;position:relative;transition:transform 4.5s cubic-bezier(.12,.8,.16,1);background:conic-gradient(#ffe98a 0 45deg,#fff 45deg 90deg,#fde68a 90deg 135deg,#fff7d6 135deg 180deg,#ffe98a 180deg 225deg,#fff 225deg 270deg,#fde68a 270deg 315deg,#fff7d6 315deg 360deg)}
+#wheel span{position:absolute;top:50%;right:50%;width:110px;margin-right:-55px;text-align:center;font-size:12.5px;font-weight:800;color:#92400e;transform-origin:center}
+#wheelPtr{position:absolute;top:-14px;right:50%;transform:translateX(50%);font-size:28px;color:#d97706;z-index:2}
+#wheelRes{font-weight:800;line-height:1.9;min-height:28px}
+.quizOpt{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #e5d9a8;background:#fff;border-radius:12px;font-size:15px;font-weight:700}
+.quizOpt:hover{background:#fff3c4}
+.dealBadge{background:#d97706;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900}
+.row a.wa{flex:1;border:1px solid #e5d9a8;background:#fff8d6;border-radius:10px;padding:9px;text-align:center;text-decoration:none;font-weight:700}
+.alertIn{width:100%;padding:12px;border:1px solid #e5d9a8;border-radius:12px;font-size:15px;margin:8px 0}
+
+.xcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.xcCard{background:#fff;border:1px solid #f0e3b2;border-radius:18px;padding:18px}
+.xcCard h3{margin:6px 0}.xcNote{color:#92400e;font-size:13px;font-weight:700}
+.xcRow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed #f0e3b2;padding:10px 0}
+.xcRow.cheap{background:#fff8d6;border-radius:12px;padding:10px;border-top:0}
+.xcPrice{font-weight:900;font-size:18px;color:#b45309}.xcEgp{color:#666;font-size:13px}
+.xcBuy{background:#facc15;border-radius:10px;padding:8px 14px;font-weight:900;text-decoration:none;white-space:nowrap}
+.xcOff{background:#eee;color:#888;border-radius:10px;padding:8px 14px;font-weight:700;white-space:nowrap}
 @media(max-width:640px){main{padding-top:190px}.hero h1{font-size:25px}}
 </style>
 </head>
@@ -64,10 +89,23 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 <div id="topbar">
 <div class="coupon">كود خصم نون — يشتغل على نون السعودية والإمارات: <b>EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
 <header><div class="logo">Smart Choice <span>| اختيارك الذكي</span></div>
-<nav><a href="#products">المنتجات</a><a href="#guides">أدلة الشراء</a><a href="#about">من نحن</a><a href="#faq">الأسئلة الشائعة</a></nav></header>
+<nav><a href="#deals">عروض اليوم</a><a href="#xcompare">مقارنة الأسعار بين الدول</a><a href="#quiz">اختبار الموبايل</a><a href="#wheelSec">عجلة الخصومات</a><a href="#products">المنتجات</a><a href="#guides">أدلة الشراء</a><a href="#about">من نحن</a><a href="#faq">الأسئلة الشائعة</a></nav></header>
 </div>
 <main>
 <div class="hero"><h1>اختار صح، وادفع أقل</h1><p>ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، بأسعار موثقة بتاريخ الفحص وقابلة للتغيير.</p></div>
+
+<section id="deals"><h2>🔥 عروض اليوم</h2><p id="dealDate" style="color:#555"></p><div class="grid" id="dealGrid"></div></section>
+<section id="xcompare"><h2>🌍 مقارنة الأسعار بين الدول</h2>
+<p style="color:#555;line-height:1.9">نفس المنتج أو أقرب موديل ليه في مصر والسعودية والإمارات جنب بعض. الأسعار من نون بتاريخ 24 ديسمبر 2026 وقابلة للتغيير، والتحويل للجنيه تقريبي (ريال ≈ 13 جنيه، درهم ≈ 13.5 جنيه) للمقارنة بس، من غير شحن أو جمارك.</p>
+<div class="xcGrid" id="xcGrid"></div></section>
+<div class="featGrid">
+<section class="feat" id="quiz"><h2>📱 إيه الموبايل المناسب ليك؟</h2><div id="quizBox"></div></section>
+<section class="feat" id="wheelSec"><h2>🎡 عجلة الخصومات اليومية</h2>
+<p>لف العجلة مرة واحدة كل يوم. الجوائز حقيقية وواضحة: كود خصم نون <b>EKHTYARAK</b> للسعودية والإمارات، أو ترشيح منتج، أو نصيحة توفير — من غير أكواد وهمية.</p>
+<div id="wheelWrap"><div id="wheelPtr">▼</div><div id="wheel"></div></div>
+<button class="bigBtn" id="spinBtn" onclick="spinWheel()">لف العجلة 🎡</button>
+<p id="wheelRes"></p></section>
+</div>
 <section id="products"><h2>المنتجات</h2>
 <div class="controls">
 <input id="q" type="search" placeholder="ابحث عن منتج أو ماركة..." oninput="render()">
@@ -89,7 +127,7 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 <div class="guide"><h3>إزاي أستخدم كود الخصم؟</h3><p>انسخ كود EKHTYARAK والصقه في خانة القسيمة عند إتمام الشراء على نون السعودية أو الإمارات.</p></div>
 <div class="guide"><h3>هل الشراء من الموقع آمن؟</h3><p>الشراء والدفع والشحن يتموا بالكامل على موقع نون الرسمي، وموقعنا لا يستلم أي بيانات دفع.</p></div></section>
 <section><h2>إفصاح التسويق بالعمولة</h2><p>بعض روابط الشراء في هذا الموقع روابط تسويق بالعمولة؛ إذا اشتريت من خلالها قد نحصل على عمولة من نون دون أي تكلفة إضافية عليك. هذا لا يؤثر على ترشيحاتنا أو الأسعار المعروضة لك.</p></section>
-<section><h2>سياسة الخصوصية</h2><p>لا نجمع بيانات شخصية في هذا الموقع. قائمة المفضلة تُحفظ محليًا في متصفحك فقط. عند الانتقال إلى نون تخضع لسياسة خصوصية نون.</p></section>
+<section><h2>سياسة الخصوصية</h2><p>لا نجمع بيانات شخصية في هذا الموقع. قائمة المفضلة وتنبيهات الأسعار تُحفظ محليًا في متصفحك فقط ولا تُرسل لأي خادم حاليًا. عند الانتقال إلى نون تخضع لسياسة خصوصية نون.</p></section>
 <section><h2>الشروط والأحكام</h2><p>المحتوى لأغراض إرشادية. توفر المنتجات وأسعارها وشروط الشحن والإرجاع مسؤولية المتجر البائع على نون. تحقق دائمًا من صفحة المنتج قبل الشراء.</p></section>
 </main>
 <footer><b>Smart Choice | اختيارك الذكي</b><br>كود خصم نون السعودية والإمارات: EKHTYARAK<br>الأسعار بتاريخ 24 ديسمبر 2026 وقابلة للتغيير.</footer>
@@ -109,7 +147,7 @@ document.getElementById('cat').innerHTML='<option value="">كل الفئات</op
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(n){return Number(n).toLocaleString('ar-EG',{maximumFractionDigits:2})}
 function copyCode(btn){navigator.clipboard.writeText('EKHTYARAK').then(()=>{btn.textContent='تم النسخ ✓';setTimeout(()=>btn.textContent='نسخ الكود',2000)})}
-function setMarket(btn){market=btn.dataset.m;document.querySelectorAll('#markets .chip').forEach(b=>b.classList.toggle('on',b===btn));render()}
+function setMarket(btn){market=btn.dataset.m;document.querySelectorAll('#markets .chip').forEach(b=>b.classList.toggle('on',b===btn));render();renderDeals()}
 function toggleWishOnly(btn){wishOnly=!wishOnly;btn.classList.toggle('on',wishOnly);render()}
 function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];localStorage.setItem('sc_wish',JSON.stringify(wish));render()}
 function toggleCmp(id){if(cmp.includes(id))cmp=cmp.filter(x=>x!==id);else if(cmp.length<4)cmp.push(id);else alert('المقارنة لحد 4 منتجات');updateCmp();render()}
@@ -132,6 +170,7 @@ function render(){
  <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span> ${p.oldPrice?`<span class="old">${fmt(p.oldPrice)}</span>`:''}</div>
  ${buyBtn(p)}
  <div class="row"><button onclick="detail(${p.id})">التفاصيل</button><button onclick="toggleWish(${p.id})">${wish.includes(p.id)?'❤ في المفضلة':'♡ مفضلة'}</button><button onclick="toggleCmp(${p.id})">${cmp.includes(p.id)?'✓ مقارنة':'قارن'}</button></div>
+ <div class="row"><button onclick="priceAlert(${p.id})">${hasAlert(p.id)?'🔔 التنبيه مفعّل':'🔔 نبّهني عند نزول السعر'}</button>${waBtn(p)}</div>
  </article>`).join('')||'<p>لا توجد منتجات مطابقة.</p>';
 }
 function detail(id){const p=PRODUCTS.find(x=>x.id===id);
@@ -144,7 +183,7 @@ function detail(id){const p=PRODUCTS.find(x=>x.id===id);
  <h3>المميزات</h3><p>${esc(p.pros).replace(/\n/g,'<br>')}</p>
  <h3>العيوب</h3><p>${esc(p.cons).replace(/\n/g,'<br>')}</p>
  <p><b>مناسب لمين؟</b> ${esc(p.suitableFor)}<br><b>مش مناسب لمين؟</b> ${esc(p.notSuitableFor)}</p>
- ${buyBtn(p)}<p style="color:#777;font-size:13px">رابط تسويق بالعمولة — قد نحصل على عمولة دون تكلفة إضافية عليك. كود خصم نون السعودية والإمارات: EKHTYARAK</p>`;
+ ${buyBtn(p)}<div class="row" style="margin-top:10px"><button onclick="priceAlert(${p.id})">${hasAlert(p.id)?'🔔 التنبيه مفعّل':'🔔 نبّهني عند نزول السعر'}</button>${waBtn(p)}</div><p style="color:#777;font-size:13px">رابط تسويق بالعمولة — قد نحصل على عمولة دون تكلفة إضافية عليك. كود خصم نون السعودية والإمارات: EKHTYARAK</p>`;
  document.getElementById('modal').classList.add('open');}
 function showCompare(){const ps=cmp.map(id=>PRODUCTS.find(p=>p.id===id));
  const rows=[['المنتج',p=>esc(p.name)],['السوق',p=>MARKET[p.market]],['السعر',p=>fmt(p.price)+' '+CUR[p.currency]],['التقييم',p=>'★ '+p.rating],['القيمة',p=>p.valueScore+'/100'],['المواصفات',p=>esc(p.specs).replace(/\n/g,'<br>')],['المميزات',p=>esc(p.pros).replace(/\n/g,'<br>')],['العيوب',p=>esc(p.cons).replace(/\n/g,'<br>')],['الشراء',p=>buyBtn(p)]];
@@ -155,6 +194,150 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 document.getElementById('guideList').innerHTML=GUIDES.map(g=>`<article class="guide"><span class="badge">${esc(g.category)} · ${g.readMinutes} دقائق</span><h3>${esc(g.title)}</h3><p>${esc(g.excerpt)}</p><details><summary>اقرأ الدليل كاملًا</summary><p>${esc(g.body)}</p></details></article>`).join('');
 const topbar=document.getElementById('topbar');
 addEventListener('scroll',()=>{topbar.classList.toggle('hidden',scrollY>4)},{passive:true});
+
+/* ===== عروض اليوم + واتساب + تنبيه السعر + اختبار الموبايل + عجلة الخصومات ===== */
+const SITE_URL='https://smartchoicearabia.smartchoice.workers.dev/';
+function waBtn(p){const t='شوف المنتج ده على Smart Choice | اختيارك الذكي: '+p.name+' بسعر '+fmt(p.price)+' '+CUR[p.currency]+' ('+MARKET[p.market]+') '+SITE_URL;return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">💬 شارك واتساب</a>`}
+function discPct(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
+function renderDeals(){
+ const el=document.getElementById('dealGrid');if(!el)return;
+ document.getElementById('dealDate').textContent='أكبر الخصومات من أسعار نون المسجلة عندنا — بتاريخ '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(market?' · سوق '+MARKET[market]:' · كل الأسواق')+'. الأسعار قابلة للتغيير على نون.';
+ const list=PRODUCTS.filter(p=>(!market||p.market===market)&&discPct(p)>0)
+  .sort((a,b)=>(discPct(b)+b.rating*4)-(discPct(a)+a.rating*4)).slice(0,8);
+ el.innerHTML=list.map(p=>`<article class="card">
+ <span class="badge">${MARKET[p.market]} · ${esc(p.category)}</span> <span class="dealBadge">خصم ${discPct(p)}%</span>
+ <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">
+ <h3>${esc(p.name)}</h3>
+ <div class="stars">★ ${p.rating} <span style="color:#888">· قيمة مقابل سعر ${p.valueScore}/100</span></div>
+ <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span> <span class="old">${fmt(p.oldPrice)}</span></div>
+ ${buyBtn(p)}
+ <div class="row"><button onclick="detail(${p.id})">التفاصيل</button><button onclick="priceAlert(${p.id})">${hasAlert(p.id)?'🔔 التنبيه مفعّل':'🔔 نبّهني'}</button>${waBtn(p)}</div>
+ </article>`).join('')||'<p>لا توجد عروض مسجلة لهذا السوق حاليًا.</p>';
+}
+/* تنبيه نزول السعر — حفظ محلي فقط */
+function getAlerts(){try{return JSON.parse(localStorage.getItem('sc_alerts')||'[]')}catch(e){return[]}}
+function hasAlert(id){return getAlerts().some(a=>a.id===id)}
+function priceAlert(id){const p=PRODUCTS.find(x=>x.id===id);const mine=getAlerts().filter(a=>a.id===id);
+ document.getElementById('sheet').innerHTML=`<button class="close" onclick="closeModal()">×</button>
+ <h2>🔔 تنبيه نزول السعر</h2><p><b>${esc(p.name)}</b><br>السعر الحالي عندنا: ${fmt(p.price)} ${CUR[p.currency]} (${MARKET[p.market]})</p>
+ <p>سيب إيميلك أو رقم واتساب وهنسجّل التنبيه على جهازك. <b>بصراحة:</b> خدمة الإرسال لسه بتتجهز، فالتنبيه محفوظ محليًا في متصفحك دلوقتي ومش هيتبعتلك حاجة لحد ما الخدمة تشتغل.</p>
+ <input class="alertIn" id="alertContact" type="text" placeholder="الإيميل أو رقم الواتساب (بكود الدولة)" autocomplete="email">
+ <button class="bigBtn" style="width:100%" onclick="saveAlert(${p.id})">احفظ التنبيه</button>
+ <p id="alertMsg" style="font-weight:700"></p>
+ ${mine.length?'<h3>تنبيهاتك لهذا المنتج</h3>'+mine.map((a,i)=>`<p>${esc(a.contact)} — بسعر ${fmt(a.price)} ${CUR[p.currency]} <button onclick="delAlert(${p.id},${i})">حذف</button></p>`).join(''):''}`;
+ document.getElementById('modal').classList.add('open');}
+function saveAlert(id){const p=PRODUCTS.find(x=>x.id===id);const v=document.getElementById('alertContact').value.trim();
+ const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||/^\+?[\d\s-]{8,16}$/.test(v);
+ const msg=document.getElementById('alertMsg');
+ if(!ok){msg.textContent='اكتب إيميل صحيح أو رقم واتساب صحيح.';return}
+ const all=getAlerts();all.push({id:id,contact:v,price:p.price,currency:p.currency,date:new Date().toISOString()});
+ localStorage.setItem('sc_alerts',JSON.stringify(all));
+ msg.textContent='✓ اتحفظ التنبيه على جهازك. هنفعّل الإرسال قريبًا.';
+ render();renderDeals();}
+function delAlert(id,i){const all=getAlerts();let seen=-1;
+ const out=all.filter(a=>{if(a.id!==id)return true;seen++;return seen!==i});
+ localStorage.setItem('sc_alerts',JSON.stringify(out));priceAlert(id);render();renderDeals();}
+/* اختبار الموبايل */
+const QUIZ=[
+ {q:'هتشتري منين؟',opts:[['مصر','egypt'],['السعودية','saudi'],['الإمارات','uae']]},
+ {q:'ميزانيتك تقريبًا؟',opts:[['اقتصادية على قد الإيد','low'],['متوسطة ومتوازنة','mid'],['الأفضل مهما كان السعر','high']]},
+ {q:'أهم حاجة عندك؟',opts:[['الكاميرا والتصوير','camera'],['الألعاب والأداء','gaming'],['البطارية والقيمة مقابل السعر','value']]},
+ {q:'تفضل ماركة معينة؟',opts:[['آيفون','apple'],['سامسونج','samsung'],['مش فارقة، الأفضل يكسب','any']]},
+ {q:'مساحة التخزين؟',opts:[['128GB تكفيني','128'],['256GB أو أكتر','256']]}];
+let quizStep=0,quizAns=[];
+function quizStart(){quizStep=0;quizAns=[];quizShow()}
+function quizShow(){const box=document.getElementById('quizBox');if(!box)return;
+ if(quizStep>=QUIZ.length)return quizResult();
+ const it=QUIZ[quizStep];
+ box.innerHTML=`<p>سؤال ${quizStep+1} من ${QUIZ.length}</p><h3>${it.q}</h3>`+
+  it.opts.map(o=>`<button class="quizOpt" onclick="quizPick('${o[1]}')">${o[0]}</button>`).join('');}
+function quizPick(v){quizAns.push(v);quizStep++;quizShow()}
+function quizResult(){const box=document.getElementById('quizBox');
+ const mkt=quizAns[0],bud=quizAns[1],use=quizAns[2],brand=quizAns[3],stor=quizAns[4];
+ const phones=PRODUCTS.filter(p=>p.category==='موبايلات');
+ const scored=phones.map(p=>{let sc=p.valueScore+p.rating*5;const egp=p.price*RATE[p.currency];
+  if(p.market===mkt)sc+=60;
+  if(bud==='low')sc+=egp<15000?40:egp<40000?10:-30;
+  if(bud==='mid')sc+=egp>=15000&&egp<60000?35:egp<15000?15:0;
+  if(bud==='high')sc+=egp>=40000?35:0;
+  if(use==='camera'&&(/iPhone|Ultra/.test(p.name)))sc+=30;
+  if(use==='gaming'&&(/12GB|8GB/.test(p.specs)))sc+=25;
+  if(use==='value')sc+=p.valueScore/2;
+  if(brand==='apple'&&/iPhone/.test(p.name))sc+=35;
+  if(brand==='samsung'&&/Samsung/.test(p.name))sc+=35;
+  if(stor==='256'&&/256GB/.test(p.name+p.specs))sc+=15;
+  if(stor==='128'&&/128GB/.test(p.name+p.specs))sc+=15;
+  return {p:p,sc:sc}}).sort((a,b)=>b.sc-a.sc).slice(0,3);
+ box.innerHTML='<h3>🎯 ترشيحاتنا ليك</h3>'+scored.map((x,i)=>`<div class="card" style="margin:10px 0;text-align:right">
+  <span class="badge">${i===0?'⭐ الأنسب ليك · ':''}${MARKET[x.p.market]}</span>
+  <img src="${esc(x.p.imageUrl)}" alt="${esc(x.p.name)}" loading="lazy"><h3>${esc(x.p.name)}</h3>
+  <div class="stars">★ ${x.p.rating} · قيمة ${x.p.valueScore}/100</div>
+  <div><span class="price">${fmt(x.p.price)} ${CUR[x.p.currency]}</span></div>
+  ${buyBtn(x.p)}<div class="row" style="margin-top:8px"><button onclick="detail(${x.p.id})">التفاصيل</button>${waBtn(x.p)}</div></div>`).join('')+
+  '<button class="bigBtn" onclick="quizStart()">↺ اعمل الاختبار تاني</button>'+
+  '<p style="font-size:13px">الترشيح من موبايلاتنا الحالية في مصر والسعودية والإمارات، والأسعار قابلة للتغيير على نون.</p>';}
+/* عجلة الخصومات اليومية */
+const PRIZES=['كود EKHTYARAK','نصيحة توفير','منتج مختار ليك','كود EKHTYARAK','اسأل المساعد الذكي','شوف عروض اليوم','كود EKHTYARAK','نصيحة شراء'];
+let wheelDeg=0;
+function wheelInit(){const w=document.getElementById('wheel');if(!w)return;
+ w.innerHTML=PRIZES.map((t,i)=>`<span style="transform:translateY(-50%) rotate(${i*45+22.5}deg) translateX(-72px) rotate(90deg)">${t}</span>`).join('');
+ const today=new Date().toDateString();
+ if(localStorage.getItem('sc_wheel_date')===today){
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('spinBtn').textContent='لفيت النهاردة ✓ ارجع بكرة';
+  document.getElementById('wheelRes').innerHTML=localStorage.getItem('sc_wheel_result')||'';}}
+function spinWheel(){const today=new Date().toDateString();
+ if(localStorage.getItem('sc_wheel_date')===today)return;
+ const idx=Math.floor(Math.random()*PRIZES.length);
+ wheelDeg+=360*6+(360-(idx*45+22.5))-(wheelDeg%360);
+ const w=document.getElementById('wheel');w.style.transform='rotate('+wheelDeg+'deg)';
+ const btn=document.getElementById('spinBtn');btn.disabled=true;btn.textContent='بتلف… 🎡';
+ setTimeout(()=>{let res='';
+  if(PRIZES[idx]==='كود EKHTYARAK')res='🎉 كسبت كود خصم نون: <b>EKHTYARAK</b> — يشتغل على نون السعودية والإمارات عند إتمام الشراء، وقيمة الخصم حسب شروط نون. <button onclick="copyCode(this)">نسخ الكود</button>';
+  else if(PRIZES[idx]==='منتج مختار ليك'){const deals=PRODUCTS.filter(p=>discPct(p)>0).sort((a,b)=>discPct(b)-discPct(a));
+   const p=deals[Math.floor(Math.random()*Math.min(8,deals.length))];
+   res='🎯 منتج مختار ليك من عروض اليوم: <b>'+esc(p.name)+'</b> بسعر '+fmt(p.price)+' '+CUR[p.currency]+' (خصم '+discPct(p)+'%). <a href="#deals">شوف عروض اليوم</a>';}
+  else if(PRIZES[idx]==='اسأل المساعد الذكي')res='🤖 جايزتك: جرّب المساعد الذكي تحت على الشمال، قوله ميزانيتك وهيرشحلك الأنسب.';
+  else if(PRIZES[idx]==='شوف عروض اليوم')res='🔥 جايزتك: بص على <a href="#deals">عروض اليوم</a> فوق، أكبر الخصومات المسجلة عندنا.';
+  else res='💡 نصيحة توفير: قارن السعر النهائي بعد الشحن، واستخدم كود <b>EKHTYARAK</b> على نون السعودية والإمارات، وما تشتريش إلا اللي محتاجه فعلًا.';
+  localStorage.setItem('sc_wheel_date',today);
+  localStorage.setItem('sc_wheel_result',res);
+  document.getElementById('wheelRes').innerHTML=res;
+  btn.textContent='لفيت النهاردة ✓ ارجع بكرة';},4700);}
+renderDeals();quizStart();wheelInit();
+/* ===== مقارنة الأسعار بين الدول ===== */
+const XCOMPARE=[
+ {title:'Sony DualSense يد تحكم PS5 — أبيض',exact:true,ids:[40,56,61]},
+ {title:'Apple MacBook Air 2026 — 13 بوصة / 16GB / 512GB',exact:true,ids:[43,54,66]},
+ {title:'HUAWEI FreeBuds SE 2',exact:true,ids:[34,73]},
+ {title:'Apple AirPods Pro 3 — عزل ضوضاء ANC',exact:true,ids:[45,70]},
+ {title:'Anker باور بانك 25000mAh — 165W',exact:true,ids:[53,64]},
+ {title:'HUAWEI Band — سوار ذكي',exact:false,note:'موديلات قريبة مش متطابقة: Band 10 في مصر والإمارات، وBand 11 الأحدث في السعودية.',ids:[38,51,71]},
+ {title:'BLACK+DECKER قلاية هوائية 8 لتر — 1700W',exact:false,note:'نفس السعة والقوة من نفس العلامة، وقد تختلف النسخة/التحكم بين الدول.',ids:[35,76]},
+ {title:'قلايات هوائية 8 لتر — 1700W',exact:false,note:'موديلات متشابهة في السعة والقوة من علامات مختلفة، مش نفس المنتج.',ids:[35,52,76]},
+ {title:'Philips مكانس PowerPro / 5000 Series',exact:false,note:'موديلات قريبة مش متطابقة: FC9350/62 في السعودية وFC9570/62 في الإمارات.',ids:[48,63]},
+ {title:'Goui Kigo باور بانك',exact:false,note:'سعات مختلفة: 10000mAh في مصر و20000mAh في السعودية.',ids:[41,49]},
+ {title:'ساعات Honor الذكية الاقتصادية',exact:false,note:'موديلات قريبة مش متطابقة: Choice Watch 2i في السعودية وWatch X5i في الإمارات.',ids:[50,60]}
+];
+function renderXCompare(){
+ const el=document.getElementById('xcGrid');if(!el)return;
+ el.innerHTML=XCOMPARE.map(g=>{
+  const ps=g.ids.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+  const egp=p=>p.price*RATE[p.currency];
+  const min=Math.min(...ps.map(egp));
+  const rows=ps.slice().sort((a,b)=>egp(a)-egp(b)).map(p=>`<div class="xcRow${egp(p)===min?' cheap':''}">
+   <div><b>${MARKET[p.market]}</b>${egp(p)===min?' <span class="dealBadge">الأرخص هنا</span>':''}<br>
+   <span class="xcPrice">${fmt(p.price)} ${CUR[p.currency]}</span><br>
+   <span class="xcEgp">≈ ${fmt(Math.round(egp(p)))} جنيه تقريبًا · ★ ${p.rating}</span></div>
+   ${p.noonUrl?`<a class="xcBuy" href="${esc(p.noonUrl)}" target="_blank" rel="nofollow sponsored noopener">اشتري</a>`:`<span class="xcOff">يُفعَّل قريبًا</span>`}
+  </div>`).join('');
+  const img=ps[0]?`<img src="${esc(ps[0].imageUrl)}" alt="${esc(g.title)}" loading="lazy" style="width:100%;height:150px;object-fit:contain">`:'';
+  return `<article class="xcCard">${img}<span class="badge">${g.exact?'نفس المنتج':'موديلات قريبة'}</span><h3>${esc(g.title)}</h3>${g.note?`<p class="xcNote">${esc(g.note)}</p>`:''}${rows}</article>`;
+ }).join('');
+}
+renderXCompare();
+
+
 render();
 </script>
 <style>
