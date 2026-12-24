@@ -220,7 +220,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 </div>
 
 <div class="page" id="page-admin" data-page="5" data-key="admin">
-<section id="adminPanel"><div id="admGate" class="admCard"></div>
+<section id="adminPanel"><div id="admGate" class="admCard"><h3>🔐 كلمة سر المالك</h3><p>اكتب كلمة سر خاصة بيك (8 حروف أو أرقام على الأقل) عشان تفتح وحدة التحكم. هتتحفظ مشفرة في متصفحك فقط.</p><label>كلمة السر<input class="admIn" id="admPw1" type="password" autocomplete="new-password" placeholder="اكتب كلمة السر هنا"></label><label>تأكيد كلمة السر<input class="admIn" id="admPw2" type="password" autocomplete="new-password" placeholder="اكتبها مرة تانية"></label><p class="admMsg" id="admGateMsg"></p><button type="button" class="admBtn" onclick="admSetup()">إنشاء وفتح وحدة التحكم</button></div>
 <div class="admHero"><span class="admCrest">👑</span><h2>وحدة تحكم المالك</h2><p>لوحة الإدارة الكاملة لموقعك — منتجات، مظهر، صفحات، وكل حاجة في مكان واحد</p></div>
 <div id="admApp" style="display:none">
 <div class="admNote"><b>مهم:</b> التعديلات هنا تُحفظ فورًا في متصفحك على هذا الجهاز وتظهر لك في الموقع. لنشرها لكل الزوار، صدّر ملف JSON من تبويب «الكوبون والبيانات» وأرسله إلى Muse لينشره على الموقع.</div>
@@ -605,7 +605,7 @@ function showPage(n){
   document.querySelectorAll('#bottomNav button[data-navkey]').forEach(function(b){b.classList.toggle('on',b.dataset.navkey===target.dataset.key)});
   window.scrollTo({top:0,behavior:'instant'});
   var tb=document.getElementById('topbar');if(tb)tb.classList.remove('hidden');
-  if(target.dataset.key==='admin'){requestAnimationFrame(function(){var g=document.getElementById('admGate');if(g&&g.style.display!=='none')g.scrollIntoView({block:'start',behavior:'instant'})})}
+  if(target.dataset.key==='admin'){if(window.__admEnsureGate)window.__admEnsureGate();requestAnimationFrame(function(){var g=document.getElementById('admGate');if(g&&g.style.display!=='none')g.scrollIntoView({block:'start',behavior:'instant'})})}
   return false;
 }
 (function(){
@@ -627,7 +627,8 @@ function showPage(n){
     else if(dx>0&&curPage>0)showPage(pages[curPage-1].dataset.key);
   },{passive:true});
   var hashMap={'#home':0,'#products':0,'#deals':1,'#xcompare':2,'#quiz':3,'#guides':4,'#admin':5};
-  if(hashMap[location.hash]!==undefined)showPage(hashMap[location.hash]);
+  function fromHash(){if(hashMap[location.hash]!==undefined)showPage(hashMap[location.hash]);else if(location.hash.indexOf('#custom-')===0)showPage(location.hash.slice(1))}
+  fromHash();addEventListener('hashchange',fromHash);
 })();
 </script>
 
@@ -651,7 +652,7 @@ function refreshCats(){var sel=$('cat');if(!sel)return;var v=sel.value;var cs=[.
 function refreshSite(){applySettings();renderCustomPages();refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
 function saveState(note){try{localStorage.setItem(STATE_KEY,JSON.stringify({products:PRODUCTS,guides:GUIDES,coupon:window.SC_COUPON,settings:SETTINGS,pages:PAGES,updatedAt:new Date().toISOString()}));refreshSite();renderAdmin();msg(note||'✓ اتحفظ التعديل على جهازك. صدّر JSON للنشر لكل الزوار.')}catch(e){msg('تعذر الحفظ: مساحة المتصفح ممتلئة أو الحفظ محظور.')}}
 function loadState(){try{var st=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(st&&Array.isArray(st.products)&&Array.isArray(st.guides)){PRODUCTS=st.products;GUIDES=st.guides;window.SC_COUPON=String(st.coupon||'EKHTYARAK');if(st.settings)SETTINGS=mergeSettings(st.settings);if(Array.isArray(st.pages))PAGES=st.pages}}catch(e){}}
-loadState();refreshSite();
+loadState();try{refreshSite()}catch(e){}
 
 /* ---- password gate: PBKDF2 hash, first-run setup on owner device ---- */
 function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
@@ -665,10 +666,12 @@ window.admLock=function(){sessionStorage.removeItem(SESSION_KEY);showGate()};
 window.admChangePw=async function(){var a=getAuth();var cur=$('admCurPw').value,nw=$('admNewPw').value;if(!a||await hashPw(cur,a.salt,a.iter)!==a.hash){msg('كلمة السر الحالية غلط.');return}if(nw.length<8){msg('الجديدة لازم 8 على الأقل.');return}
  var salt=b64(crypto.getRandomValues(new Uint8Array(16)).buffer);localStorage.setItem(AUTH_KEY,JSON.stringify({salt:salt,hash:await hashPw(nw,salt,150000),iter:150000}));$('admCurPw').value='';$('admNewPw').value='';msg('✓ اتغيرت كلمة السر.')};
 function showGate(){$('admApp').style.display='none';var g=$('admGate');g.style.display='block';
- if(!getAuth()){g.innerHTML='<h3>إعداد كلمة سر المالك — أول مرة على هذا الجهاز</h3><p>اختار كلمة سر قوية خاصة بيك. هتتحفظ مشفرة (hash) في متصفحك فقط، ومش هتتبعت لأي مكان.</p><label>كلمة السر<input class="admIn" id="admPw1" type="password" autocomplete="new-password"></label><label>تأكيد كلمة السر<input class="admIn" id="admPw2" type="password" autocomplete="new-password"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admSetup()">إنشاء وفتح وحدة التحكم</button>'}
- else{g.innerHTML='<h3>دخول المالك</h3><label>كلمة السر<input class="admIn" id="admPw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')admUnlock()"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admUnlock()">فتح وحدة التحكم</button><p><small>نسيتها؟ امسح بيانات هذا الموقع من المتصفح ثم أعد الإعداد، وستفقد التعديلات المحلية غير المصدّرة.</small></p>'}
+ if(!getAuth()){g.innerHTML='<h3>إعداد كلمة سر المالك — أول مرة على هذا الجهاز</h3><p>اختار كلمة سر قوية خاصة بيك. هتتحفظ مشفرة (hash) في متصفحك فقط، ومش هتتبعت لأي مكان.</p><label>كلمة السر<input class="admIn" id="admPw1" type="password" autocomplete="new-password" placeholder="اكتب كلمة السر هنا"></label><label>تأكيد كلمة السر<input class="admIn" id="admPw2" type="password" autocomplete="new-password" placeholder="اكتبها مرة تانية"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admSetup()">إنشاء وفتح وحدة التحكم</button>'}
+ else{g.innerHTML='<h3>دخول المالك</h3><label>كلمة السر<input class="admIn" id="admPw" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر هنا" onkeydown="if(event.key===\'Enter\')admUnlock()"></label><p class="admMsg" id="admGateMsg"></p><button class="admBtn" onclick="admUnlock()">فتح وحدة التحكم</button><p><small>نسيتها؟ امسح بيانات هذا الموقع من المتصفح ثم أعد الإعداد، وستفقد التعديلات المحلية غير المصدّرة.</small></p>'}
  if($('page-admin').classList.contains('active'))requestAnimationFrame(function(){g.scrollIntoView({block:'start',behavior:'instant'})})}
 function showApp(){$('admGate').style.display='none';$('admApp').style.display='block';renderAdmin()}
+window.__admEnsureGate=function(){try{if(sessionStorage.getItem(SESSION_KEY)==='1'&&getAuth()){if($('admApp').style.display==='none')showApp()}else if(!$('admPw1')&&!$('admPw'))showGate();else{$('admGate').style.display='block'}}catch(e){try{showGate()}catch(_){}}};
+window.__admEnsureGate();
 
 /* ---- tabs + stats ---- */
 window.admTab=function(t){currentTab=t;renderAdmin()};
@@ -890,7 +893,7 @@ function renderAdmin(){document.querySelectorAll('[data-admtab]').forEach(functi
  if(currentTab==='pages')$('adm-pages').innerHTML=pagesHtml();
  if(currentTab==='data')$('adm-data').innerHTML=dataHtml();}
 window.renderAdmin=renderAdmin;
-if(sessionStorage.getItem(SESSION_KEY)==='1'&&getAuth())showApp();else showGate();
+try{if(sessionStorage.getItem(SESSION_KEY)==='1'&&getAuth())showApp();else showGate()}catch(e){try{showGate()}catch(_){}}
 if(location.hash.indexOf('#custom-')===0)showPage(location.hash.slice(1));
 })();
 </script>
