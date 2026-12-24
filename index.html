@@ -102,17 +102,71 @@ body{padding-bottom:86px}
 .admForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.admForm label{font-weight:700;font-size:14px}.admForm input,.admForm select,.admForm textarea,.admIn{width:100%;padding:11px;border:1px solid #e5d9a8;border-radius:11px;background:#fff;font-size:15px;margin-top:5px;font-family:inherit}
 .admWide{grid-column:1/-1}.admBtn{background:#facc15;border:0;border-radius:11px;padding:11px 18px;font-weight:900}.admBtn2{background:#fff;border:1px solid #e5d9a8;border-radius:11px;padding:10px 15px;font-weight:800}.admDanger{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:11px;padding:10px 15px;font-weight:800}
 .admRow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed #f0e3b2;padding:11px 0}.admRow small{color:#666}.admMsg{font-weight:800;color:#92400e;min-height:24px}.admNote{background:#fff8d6;border:1px solid #f3e5b8;border-radius:14px;padding:13px;line-height:1.9}
+
+/* ---- Theme variables (owner-controlled) ---- */
+:root{--sc-bg:#fffdf4;--sc-surface:#ffffff;--sc-text:#222222;--sc-muted:#555555;--sc-accent:#facc15;--sc-accent2:#d97706;--sc-border:#f0e3b2;--sc-coupon:#ffe98a;--sc-header:#fffdf4;--sc-footer:#fff8d6;--sc-radius:18px;--sc-font:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;--sc-fs:16px;--sc-lh:1.7;--sc-hero:32px;--sc-cardmin:240px;--sc-imgh:200px;--sc-maxw:1200px}
+body{background:var(--sc-bg);color:var(--sc-text);font-family:var(--sc-font);font-size:var(--sc-fs);line-height:var(--sc-lh)}
+main{max-width:var(--sc-maxw)}
+#topbar{background:var(--sc-header);border-bottom-color:var(--sc-border)}
+.coupon{background:var(--sc-coupon)}
+.logo span{color:var(--sc-accent2)}
+.hero{background:linear-gradient(135deg,var(--sc-footer),var(--sc-surface));border-color:var(--sc-border);border-radius:var(--sc-radius)}
+.hero h1{font-size:var(--sc-hero)}.hero p{color:var(--sc-muted)}
+.card,.guide,.xcCard,.feat{background:var(--sc-surface);border-color:var(--sc-border);border-radius:var(--sc-radius)}
+.card img{height:var(--sc-imgh)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(var(--sc-cardmin),1fr))}
+.chip{border-color:var(--sc-border);background:var(--sc-surface);color:var(--sc-text)}
+.chip.on{background:var(--sc-accent);border-color:var(--sc-accent)}
+.buy,.bigBtn{background:var(--sc-accent)}
+.price,.xcPrice{color:var(--sc-accent2)}
+.badge{background:var(--sc-footer);color:var(--sc-accent2)}
+footer{background:var(--sc-footer);border-top-color:var(--sc-border)}
+#bottomNav{background:var(--sc-header);border-top-color:var(--sc-border)}
+#bottomNav button.on{background:var(--sc-coupon);color:var(--sc-text)}
+body.sc-noshadow .card,body.sc-noshadow .admCard,body.sc-noshadow .hero{box-shadow:none!important}
+body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
+.customPageBody{line-height:2;white-space:pre-line}
+#scTopNav{flex-wrap:wrap}
+/* ---- Owner admin: classic premium app ---- */
+#page-admin{max-width:980px;margin:auto}
+.admHero{background:linear-gradient(135deg,#1c1917,#44403c 55%,#92400e);color:#fef3c7;border:1px solid #b45309;border-radius:24px;padding:26px 24px;margin:10px 0 16px;box-shadow:0 18px 40px rgba(28,25,23,.25);text-align:center}
+.admHero h2{margin:0;font-size:30px;letter-spacing:.2px;color:#fff7ed}
+.admHero p{margin:8px 0 0;color:#fde68a;font-size:15px}
+.admHero .admCrest{font-size:34px;display:block;margin-bottom:6px}
+#admApp .admNote{background:linear-gradient(135deg,#fffbeb,#fff);border:1px solid #f59e0b;border-inline-start:6px solid #b45309;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(146,64,14,.08)}
+.admTabs{position:sticky;top:8px;z-index:5;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;background:rgba(28,25,23,.96);border:1px solid #b45309;border-radius:999px;padding:6px;margin:16px 0;box-shadow:0 12px 28px rgba(28,25,23,.28);scrollbar-width:none}
+.admTabs::-webkit-scrollbar{display:none}
+.admTabs button{flex:1 0 auto;border:0;background:transparent;color:#e7e5e4;border-radius:999px;padding:11px 16px;font-weight:800;font-size:14px;transition:.2s}
+.admTabs button.on{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1c1917;box-shadow:0 4px 14px rgba(245,158,11,.45)}
+.admTabs button.admBtn2{color:#fca5a5}
+.admCard{background:var(--sc-surface);border:1px solid var(--sc-border);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 10px 26px rgba(120,80,10,.09)}
+.admCard>h3{margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--sc-footer);font-size:19px;color:var(--sc-text)}
+.admStat{background:linear-gradient(160deg,var(--sc-footer),var(--sc-surface));border:1px solid var(--sc-border);border-radius:16px;padding:16px 10px;box-shadow:0 6px 16px rgba(120,80,10,.07)}
+.admStat b{color:var(--sc-accent2)}
+.admForm label{font-size:13px;color:var(--sc-muted)}
+.admForm input,.admForm select,.admForm textarea,.admIn{border:1.5px solid var(--sc-border);border-radius:12px;padding:11px 12px;background:var(--sc-surface);color:var(--sc-text)}
+.admForm input:focus,.admForm select:focus,.admForm textarea:focus,.admIn:focus{outline:2px solid var(--sc-accent);border-color:var(--sc-accent2)}
+.admBtn{background:linear-gradient(135deg,var(--sc-accent),var(--sc-accent2));color:#1c1917;border-radius:12px;padding:12px 20px;box-shadow:0 6px 16px rgba(217,119,6,.3)}
+.admBtn2{border:1.5px solid var(--sc-border);background:var(--sc-surface);color:var(--sc-text);border-radius:12px}
+.admRow{border-top:1px solid var(--sc-footer);padding:13px 2px}
+.admMsg{color:var(--sc-accent2);text-align:center;font-size:15px}
+#admGate{max-width:520px;margin:18px auto;text-align:center}
+.admColorRow{display:flex;align-items:center;gap:10px}
+.admColorRow input[type=color]{width:54px;height:42px;padding:2px;cursor:pointer}
+.admPreset{display:inline-block;margin:4px;border:1.5px solid var(--sc-border);background:var(--sc-surface);border-radius:999px;padding:9px 16px;font-weight:800;color:var(--sc-text)}
+.admToggle{display:flex;align-items:center;gap:10px;background:var(--sc-footer);border:1px solid var(--sc-border);border-radius:14px;padding:12px 14px;font-weight:700;color:var(--sc-text)}
+.admToggle input{width:20px;height:20px;accent-color:#b45309}
 </style>
 </head>
 <body>
 <div id="topbar">
-<div class="coupon">كود خصم نون — يشتغل على نون السعودية والإمارات: <b class="scCoupon">EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
-<header><div class="logo">Smart Choice <span>| اختيارك الذكي</span></div>
-<nav><a href="#home" onclick="return showPage(0)">الرئيسية</a><a href="#deals" onclick="return showPage(1)">عروض اليوم</a><a href="#xcompare" onclick="return showPage(2)">مقارنة الدول</a><a href="#quiz" onclick="return showPage(3)">اختبار الموبايل</a><a href="#guides" onclick="return showPage(4)">الأدلة</a></nav></header></div>
+<div class="coupon" id="scCouponBar"><span id="scCouponText">كود خصم نون — يشتغل على نون السعودية والإمارات:</span> <b class="scCoupon">EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
+<header><div class="logo" id="scLogo">Smart Choice <span>| اختيارك الذكي</span></div>
+<nav id="scTopNav"><a data-navkey="home" href="#home" onclick="return showPage(0)">الرئيسية</a><a data-navkey="deals" href="#deals" onclick="return showPage(1)">عروض اليوم</a><a data-navkey="xcompare" href="#xcompare" onclick="return showPage(2)">مقارنة الدول</a><a data-navkey="quiz" href="#quiz" onclick="return showPage(3)">اختبار الموبايل</a><a data-navkey="guides" href="#guides" onclick="return showPage(4)">الأدلة</a></nav></header></div>
 <main>
-<div class="page active" id="page-home" data-page="0">
-<div class="hero"><h1>اختار صح، وادفع أقل</h1><p>ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، بأسعار موثقة بتاريخ الفحص وقابلة للتغيير.</p></div>
-<section id="products"><h2>المنتجات</h2>
+<div class="page active" id="page-home" data-page="0" data-key="home">
+<div class="hero" id="scHero"><h1 id="scHeroTitle">اختار صح، وادفع أقل</h1><p id="scHeroText">ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، بأسعار موثقة بتاريخ الفحص وقابلة للتغيير.</p></div>
+<section id="products"><h2 id="scProductsTitle">المنتجات</h2>
 <div class="controls">
 <input id="q" type="search" placeholder="ابحث عن منتج أو ماركة..." oninput="render()">
 <select id="cat" onchange="render()"><option value="">كل الفئات</option></select>
@@ -127,23 +181,23 @@ body{padding-bottom:86px}
 </div>
 <p id="count"></p><div class="grid" id="grid"></div></section>
 </div>
-<div class="page" id="page-deals" data-page="1">
+<div class="page" id="page-deals" data-page="1" data-key="deals">
 <section id="deals"><h2>🔥 عروض اليوم</h2><p id="dealDate" style="color:#555"></p><div class="grid" id="dealGrid"></div></section>
 </div>
-<div class="page" id="page-xcompare" data-page="2">
+<div class="page" id="page-xcompare" data-page="2" data-key="xcompare">
 <section id="xcompare"><h2>🌍 مقارنة الأسعار بين الدول</h2>
 <p style="color:#555;line-height:1.9">نفس المنتج أو أقرب موديل ليه في مصر والسعودية والإمارات جنب بعض. الأسعار من نون بتاريخ 24 ديسمبر 2026 وقابلة للتغيير، والتحويل للجنيه تقريبي (ريال ≈ 13 جنيه، درهم ≈ 13.5 جنيه) للمقارنة بس، من غير شحن أو جمارك.</p>
 <div class="xcGrid" id="xcGrid"></div></section>
 </div>
-<div class="page" id="page-quiz" data-page="3">
+<div class="page" id="page-quiz" data-page="3" data-key="quiz">
 <div class="featGrid">
 <section class="feat" id="quiz"><h2>📱 إيه الموبايل المناسب ليك؟</h2><div id="quizBox"></div></section>
 </div>
 
 </div>
-<div class="page" id="page-guides" data-page="4">
+<div class="page" id="page-guides" data-page="4" data-key="guides">
 <section id="guides"><h2>أدلة الشراء</h2><div id="guideList"></div></section>
-<section id="about"><h2>من نحن</h2><p>Smart Choice | اختيارك الذكي موقع عربي مستقل يساعدك تختار المنتج المناسب لميزانيتك واستخدامك في مصر والسعودية والإمارات، بمقارنات صريحة للمميزات والعيوب وأدلة شراء عملية.</p></section>
+<section id="about"><h2>من نحن</h2><p id="scAboutText">Smart Choice | اختيارك الذكي موقع عربي مستقل يساعدك تختار المنتج المناسب لميزانيتك واستخدامك في مصر والسعودية والإمارات، بمقارنات صريحة للمميزات والعيوب وأدلة شراء عملية.</p></section>
 <section id="faq"><h2>الأسئلة الشائعة</h2>
 <div class="guide"><h3>هل الأسعار نهائية؟</h3><p>الأسعار مأخوذة من نون بتاريخ 24 ديسمبر 2026 وقابلة للتغيير. السعر النهائي يظهر في صفحة المنتج على نون قبل إتمام الشراء.</p></div>
 <div class="guide"><h3>إزاي أستخدم كود الخصم؟</h3><p>انسخ كود <span class="scCoupon">EKHTYARAK</span> والصقه في خانة القسيمة عند إتمام الشراء على نون السعودية أو الإمارات.</p></div>
@@ -152,11 +206,11 @@ body{padding-bottom:86px}
 <section><h2>سياسة الخصوصية</h2><p>لا نجمع بيانات شخصية في هذا الموقع. قائمة المفضلة وتنبيهات الأسعار تُحفظ محليًا في متصفحك فقط ولا تُرسل لأي خادم حاليًا. عند الانتقال إلى نون تخضع لسياسة خصوصية نون.</p></section>
 <section><h2>الشروط والأحكام</h2><p>المحتوى لأغراض إرشادية. توفر المنتجات وأسعارها وشروط الشحن والإرجاع مسؤولية المتجر البائع على نون. تحقق دائمًا من صفحة المنتج قبل الشراء.</p></section>
 
-<footer><b>Smart Choice | اختيارك الذكي</b><br>كود خصم نون السعودية والإمارات: <span class="scCoupon">EKHTYARAK</span><br>الأسعار بتاريخ 24 ديسمبر 2026 وقابلة للتغيير.</footer>
+<footer id="scFooter"><b id="scFooterName">Smart Choice | اختيارك الذكي</b><br>كود خصم نون السعودية والإمارات: <span class="scCoupon">EKHTYARAK</span><br><span id="scFooterText">الأسعار بتاريخ 24 ديسمبر 2026 وقابلة للتغيير.</span></footer>
 </div>
 
-<div class="page" id="page-admin" data-page="5">
-<section id="adminPanel"><h2>🔐 وحدة تحكم المالك</h2>
+<div class="page" id="page-admin" data-page="5" data-key="admin">
+<section id="adminPanel"><div class="admHero"><span class="admCrest">👑</span><h2>وحدة تحكم المالك</h2><p>لوحة الإدارة الكاملة لموقعك — منتجات، مظهر، صفحات، وكل حاجة في مكان واحد</p></div>
 <div id="admGate" class="admCard"></div>
 <div id="admApp" style="display:none">
 <div class="admNote"><b>مهم:</b> التعديلات هنا تُحفظ فورًا في متصفحك على هذا الجهاز وتظهر لك في الموقع. لنشرها لكل الزوار، صدّر ملف JSON من تبويب «الكوبون والبيانات» وأرسله إلى Muse لينشره على الموقع.</div>
@@ -164,6 +218,8 @@ body{padding-bottom:86px}
 <button type="button" data-admtab="stats" onclick="admTab('stats')">📊 نظرة عامة</button>
 <button type="button" data-admtab="products" onclick="admTab('products')">🛍️ المنتجات</button>
 <button type="button" data-admtab="guides" onclick="admTab('guides')">📚 الأدلة</button>
+<button type="button" data-admtab="appearance" onclick="admTab('appearance')">🎨 المظهر والنصوص</button>
+<button type="button" data-admtab="pages" onclick="admTab('pages')">📄 الصفحات الجانبية</button>
 <button type="button" data-admtab="data" onclick="admTab('data')">🎟️ الكوبون والبيانات</button>
 <button type="button" class="admBtn2" onclick="admLock()">🔒 قفل</button>
 </div>
@@ -171,18 +227,20 @@ body{padding-bottom:86px}
 <div id="adm-stats"></div>
 <div id="adm-products" style="display:none"></div>
 <div id="adm-guides" style="display:none"></div>
+<div id="adm-appearance" style="display:none"></div>
+<div id="adm-pages" style="display:none"></div>
 <div id="adm-data" style="display:none"></div>
 </div></section>
 </div>
 </main>
 
 <nav id="bottomNav" aria-label="التنقل بين الصفحات">
-<button type="button" class="on" onclick="showPage(0)"><span class="ic">🏠</span>الرئيسية</button>
-<button type="button" onclick="showPage(1)"><span class="ic">🔥</span>العروض</button>
-<button type="button" onclick="showPage(2)"><span class="ic">🌍</span>المقارنة</button>
-<button type="button" onclick="showPage(3)"><span class="ic">📱</span>الاختبار</button>
-<button type="button" onclick="showPage(4)"><span class="ic">📚</span>الأدلة</button>
-<button type="button" onclick="showPage(5)"><span class="ic">🔐</span>التحكم</button>
+<button type="button" class="on" data-navkey="home" onclick="showPage(0)"><span class="ic">🏠</span>الرئيسية</button>
+<button type="button" data-navkey="deals" onclick="showPage(1)"><span class="ic">🔥</span>العروض</button>
+<button type="button" data-navkey="xcompare" onclick="showPage(2)"><span class="ic">🌍</span>المقارنة</button>
+<button type="button" data-navkey="quiz" onclick="showPage(3)"><span class="ic">📱</span>الاختبار</button>
+<button type="button" data-navkey="guides" onclick="showPage(4)"><span class="ic">📚</span>الأدلة</button>
+<button type="button" data-navkey="admin" id="scAdminNavBtn" onclick="showPage(5)"><span class="ic">🔐</span>التحكم</button>
 </nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="cmpbar"><span id="cmpTxt"></span> <button onclick="showCompare()">قارن الآن</button> <button onclick="clearCompare()">مسح</button></div>
@@ -525,12 +583,16 @@ else{
 </script>
 <script>
 /* ---- Swipeable pages: bottom icons + swipe left/right ---- */
-var curPage=0,totalPages=6;
+var curPage=0;
+function scPages(){return Array.prototype.slice.call(document.querySelectorAll('main .page'))}
 function showPage(n){
-  n=Math.max(0,Math.min(totalPages-1,n));
-  curPage=n;
-  document.querySelectorAll('.page').forEach(function(pg){pg.classList.toggle('active',+pg.dataset.page===n)});
-  document.querySelectorAll('#bottomNav button').forEach(function(b,i){b.classList.toggle('on',i===n)});
+  var pages=scPages(),target=null;
+  if(typeof n==='string')target=pages.filter(function(pg){return pg.dataset.key===n})[0];
+  else target=pages.filter(function(pg){return +pg.dataset.page===n})[0]||pages[Math.max(0,Math.min(pages.length-1,n))];
+  if(!target)return false;
+  curPage=pages.indexOf(target);
+  pages.forEach(function(pg){pg.classList.toggle('active',pg===target)});
+  document.querySelectorAll('#bottomNav button[data-navkey]').forEach(function(b){b.classList.toggle('on',b.dataset.navkey===target.dataset.key)});
   window.scrollTo({top:0,behavior:'instant'});
   var tb=document.getElementById('topbar');if(tb)tb.classList.remove('hidden');
   return false;
@@ -549,8 +611,9 @@ function showPage(n){
     x0=null;
     if(Date.now()-t0>600)return;
     if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-    /* RTL: swipe left -> next page, swipe right -> previous page */
-    if(dx<0)showPage(curPage+1);else showPage(curPage-1);
+    var pages=scPages();
+    if(dx<0&&curPage<pages.length-1)showPage(pages[curPage+1].dataset.key);
+    else if(dx>0&&curPage>0)showPage(pages[curPage-1].dataset.key);
   },{passive:true});
   var hashMap={'#home':0,'#products':0,'#deals':1,'#xcompare':2,'#quiz':3,'#guides':4,'#admin':5};
   if(hashMap[location.hash]!==undefined)showPage(hashMap[location.hash]);
@@ -563,8 +626,10 @@ function showPage(n){
 "use strict";
 var AUTH_KEY='sc_admin_auth_v1',STATE_KEY='sc_admin_state_v1',SESSION_KEY='sc_admin_unlocked';
 window.SC_COUPON='EKHTYARAK';
-var DEFAULTS={products:JSON.parse(JSON.stringify(PRODUCTS)),guides:JSON.parse(JSON.stringify(GUIDES)),coupon:'EKHTYARAK'};
-var editingProduct=null,editingGuide=null,currentTab='stats';
+var DEFAULT_SETTINGS={siteName:'Smart Choice',tagline:'اختيارك الذكي',heroTitle:'اختار صح، وادفع أقل',heroText:'ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، بأسعار موثقة بتاريخ الفحص وقابلة للتغيير.',productsTitle:'المنتجات',couponText:'كود خصم نون — يشتغل على نون السعودية والإمارات:',footerText:'الأسعار بتاريخ 24 ديسمبر 2026 وقابلة للتغيير.',aboutText:'Smart Choice | اختيارك الذكي موقع عربي مستقل يساعدك تختار المنتج المناسب لميزانيتك واستخدامك في مصر والسعودية والإمارات، بمقارنات صريحة للمميزات والعيوب وأدلة شراء عملية.',theme:{bg:'#fffdf4',surface:'#ffffff',text:'#222222',muted:'#555555',accent:'#facc15',accent2:'#d97706',border:'#f0e3b2',coupon:'#ffe98a',header:'#fffdf4',footer:'#fff8d6'},font:'system',fontSize:16,lineHeight:1.7,heroSize:32,radius:18,cardMin:240,imgH:200,maxW:1200,shadow:true,compact:false,layout:{coupon:true,hero:true,topNav:true,bottomNav:true,assistant:true,footer:true,deals:true,xcompare:true,quiz:true,guides:true}};
+var SETTINGS=JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),PAGES=[];
+var DEFAULTS={products:JSON.parse(JSON.stringify(PRODUCTS)),guides:JSON.parse(JSON.stringify(GUIDES)),coupon:'EKHTYARAK',settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),pages:[]};
+var editingProduct=null,editingGuide=null,editingPage=null,currentTab='stats';
 function $(id){return document.getElementById(id)}
 function msg(t){var e=$('admMsg');if(e)e.textContent=t||''}
 function clone(x){return JSON.parse(JSON.stringify(x))}
@@ -572,9 +637,9 @@ function validUrl(u){return !u||/^https?:\/\//i.test(u)||/^data:image\//i.test(u
 function applyCoupon(){document.querySelectorAll('.scCoupon').forEach(function(e){e.textContent=window.SC_COUPON})}
 function renderGuides(){var el=$('guideList');if(el)el.innerHTML=GUIDES.map(function(g){return '<article class="guide"><span class="badge">'+esc(g.category)+' · '+Number(g.readMinutes||1)+' دقائق</span><h3>'+esc(g.title)+'</h3><p>'+esc(g.excerpt)+'</p><details><summary>اقرأ الدليل كاملًا</summary><p>'+esc(g.body)+'</p></details></article>'}).join('')||'<p>لا توجد أدلة.</p>'}
 function refreshCats(){var sel=$('cat');if(!sel)return;var v=sel.value;var cs=[...new Set(PRODUCTS.map(function(p){return p.category}).filter(Boolean))];sel.innerHTML='<option value="">كل الفئات</option>'+cs.map(function(c){return '<option'+(c===v?' selected':'')+'>'+esc(c)+'</option>'}).join('')}
-function refreshSite(){refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
-function saveState(note){try{localStorage.setItem(STATE_KEY,JSON.stringify({products:PRODUCTS,guides:GUIDES,coupon:window.SC_COUPON,updatedAt:new Date().toISOString()}));refreshSite();renderAdmin();msg(note||'✓ اتحفظ التعديل على جهازك. صدّر JSON للنشر لكل الزوار.')}catch(e){msg('تعذر الحفظ: مساحة المتصفح ممتلئة أو الحفظ محظور.')}}
-function loadState(){try{var st=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(st&&Array.isArray(st.products)&&Array.isArray(st.guides)){PRODUCTS=st.products;GUIDES=st.guides;window.SC_COUPON=String(st.coupon||'EKHTYARAK')}}catch(e){}}
+function refreshSite(){applySettings();renderCustomPages();refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
+function saveState(note){try{localStorage.setItem(STATE_KEY,JSON.stringify({products:PRODUCTS,guides:GUIDES,coupon:window.SC_COUPON,settings:SETTINGS,pages:PAGES,updatedAt:new Date().toISOString()}));refreshSite();renderAdmin();msg(note||'✓ اتحفظ التعديل على جهازك. صدّر JSON للنشر لكل الزوار.')}catch(e){msg('تعذر الحفظ: مساحة المتصفح ممتلئة أو الحفظ محظور.')}}
+function loadState(){try{var st=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(st&&Array.isArray(st.products)&&Array.isArray(st.guides)){PRODUCTS=st.products;GUIDES=st.guides;window.SC_COUPON=String(st.coupon||'EKHTYARAK');if(st.settings)SETTINGS=mergeSettings(st.settings);if(Array.isArray(st.pages))PAGES=st.pages}}catch(e){}}
 loadState();refreshSite();
 
 /* ---- password gate: PBKDF2 hash, first-run setup on owner device ---- */
@@ -601,7 +666,7 @@ function statsHtml(){var byM={egypt:0,saudi:0,uae:0};PRODUCTS.forEach(function(p
  var avg=PRODUCTS.length?(PRODUCTS.reduce(function(a,p){return a+(+p.rating||0)},0)/PRODUCTS.length).toFixed(2):0;
  var st=null;try{st=JSON.parse(localStorage.getItem(STATE_KEY)||'null')}catch(e){}
  function card(n,l){return '<div class="admStat"><b>'+n+'</b>'+l+'</div>'}
- return '<div class="admGrid">'+card(PRODUCTS.length,'منتج')+card(byM.egypt,'مصر')+card(byM.saudi,'السعودية')+card(byM.uae,'الإمارات')+card(linked,'برابط شراء')+card(PRODUCTS.length-linked,'من غير رابط')+card(cats.length,'فئة')+card(GUIDES.length,'دليل')+card(deals,'عليه خصم')+card(avg,'متوسط التقييم')+'</div>'+
+ return '<div class="admGrid">'+card(PRODUCTS.length,'منتج')+card(byM.egypt,'مصر')+card(byM.saudi,'السعودية')+card(byM.uae,'الإمارات')+card(linked,'برابط شراء')+card(PRODUCTS.length-linked,'من غير رابط')+card(cats.length,'فئة')+card(GUIDES.length,'دليل')+card(PAGES.length,'صفحة جانبية')+card(deals,'عليه خصم')+card(avg,'متوسط التقييم')+'</div>'+
  '<div class="admCard"><h3>الفئات</h3>'+cats.map(function(c){var n=PRODUCTS.filter(function(p){return p.category===c}).length;return '<div class="admRow"><span><b>'+esc(c)+'</b> <small>('+n+' منتج)</small></span><button class="admBtn2" onclick="admRenameCat(\''+esc(c).replace(/'/g,"\\'")+'\')">إعادة تسمية</button></div>'}).join('')+
  '<p><small>آخر حفظ محلي: '+(st&&st.updatedAt?new Date(st.updatedAt).toLocaleString('ar-EG'):'لا توجد تعديلات محلية بعد')+'</small></p></div>'}
 window.admRenameCat=function(old){var nw=prompt('اسم الفئة الجديد بدل: '+old,old);if(!nw||!nw.trim()||nw.trim()===old)return;nw=nw.trim();PRODUCTS.forEach(function(p){if(p.category===old)p.category=nw});saveState('✓ اتغير اسم الفئة.')};
@@ -662,6 +727,129 @@ window.admSaveGuide=function(){var title=$('ag_title').value.trim();if(!title){m
  if(editingGuide==='new')GUIDES.unshift(g);else GUIDES=GUIDES.map(function(x){return x.id===g.id?g:x});
  editingGuide=null;saveState('✓ اتحفظ الدليل.')};
 
+
+/* ---- appearance, texts, layout, custom pages ---- */
+var FONTS={system:'system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif',tahoma:'Tahoma,"Segoe UI",Arial,sans-serif',arial:'Arial,Helvetica,sans-serif',classic:'Georgia,"Traditional Arabic","Times New Roman",serif',arabic:'"Traditional Arabic","Simplified Arabic",Tahoma,serif',mono:'"Courier New",Courier,monospace'};
+function mergeSettings(x){var d=clone(DEFAULT_SETTINGS);if(!x||typeof x!=='object')return d;Object.keys(d).forEach(function(k){if(k==='theme'||k==='layout'){if(x[k])Object.keys(d[k]).forEach(function(j){if(x[k][j]!==undefined)d[k][j]=x[k][j]})}else if(x[k]!==undefined)d[k]=x[k]});return d}
+function applySettings(){var st=SETTINGS,t=st.theme||{},r=document.documentElement.style;
+ var map={bg:'--sc-bg',surface:'--sc-surface',text:'--sc-text',muted:'--sc-muted',accent:'--sc-accent',accent2:'--sc-accent2',border:'--sc-border',coupon:'--sc-coupon',header:'--sc-header',footer:'--sc-footer'};
+ Object.keys(map).forEach(function(k){if(t[k])r.setProperty(map[k],t[k])});
+ r.setProperty('--sc-font',FONTS[st.font]||FONTS.system);r.setProperty('--sc-fs',(st.fontSize||16)+'px');
+ r.setProperty('--sc-lh',st.lineHeight||1.7);r.setProperty('--sc-hero',(st.heroSize||32)+'px');
+ r.setProperty('--sc-radius',(st.radius==null?18:st.radius)+'px');r.setProperty('--sc-cardmin',(st.cardMin||240)+'px');
+ r.setProperty('--sc-imgh',(st.imgH||200)+'px');r.setProperty('--sc-maxw',(st.maxW||1200)+'px');
+ document.body.classList.toggle('sc-noshadow',st.shadow===false);document.body.classList.toggle('sc-compact',!!st.compact);
+ document.title=st.siteName+' | '+st.tagline;
+ if($('scLogo'))$('scLogo').innerHTML=esc(st.siteName)+' <span>| '+esc(st.tagline)+'</span>';
+ if($('scHeroTitle'))$('scHeroTitle').textContent=st.heroTitle;
+ if($('scHeroText'))$('scHeroText').textContent=st.heroText;
+ if($('scProductsTitle'))$('scProductsTitle').textContent=st.productsTitle;
+ if($('scCouponText'))$('scCouponText').textContent=st.couponText;
+ if($('scFooterName'))$('scFooterName').textContent=st.siteName+' | '+st.tagline;
+ if($('scFooterText'))$('scFooterText').textContent=st.footerText;
+ if($('scAboutText'))$('scAboutText').textContent=st.aboutText;
+ var L=st.layout||{};
+ if($('scCouponBar'))$('scCouponBar').style.display=L.coupon===false?'none':'';
+ if($('scHero'))$('scHero').style.display=L.hero===false?'none':'';
+ if($('scTopNav'))$('scTopNav').style.display=L.topNav===false?'none':'';
+ if($('bottomNav'))$('bottomNav').style.display=L.bottomNav===false?'none':'';
+ document.body.style.paddingBottom=L.bottomNav===false?'0':'';
+ if($('scChatBtn'))$('scChatBtn').style.display=L.assistant===false?'none':'';
+ if($('scFooter'))$('scFooter').style.display=L.footer===false?'none':'';
+ ['deals','xcompare','quiz','guides'].forEach(function(k){document.querySelectorAll('[data-navkey="'+k+'"]').forEach(function(e){e.style.display=L[k]===false?'none':''})});
+}
+function pageBodyHtml(body){return String(body||'').split(/\n{2,}/).map(function(par){par=par.trim();if(!par)return '';
+ if(par.indexOf('## ')===0)return '<h3>'+esc(par.slice(3))+'</h3>';
+ var lines=par.split('\n');if(lines.every(function(l){return l.trim().indexOf('- ')===0}))return '<ul>'+lines.map(function(l){return '<li>'+esc(l.trim().slice(2))+'</li>'}).join('')+'</ul>';
+ return '<p>'+esc(par).replace(/\n/g,'<br>')+'</p>'}).join('')}
+function renderCustomPages(){document.querySelectorAll('.customPage').forEach(function(e){e.remove()});
+ document.querySelectorAll('.customNav').forEach(function(e){e.remove()});
+ var admin=$('page-admin'),top=$('scTopNav'),bottom=$('bottomNav'),admBtn=$('scAdminNavBtn');
+ PAGES.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).forEach(function(pg){
+  var d=document.createElement('div');d.className='page customPage';d.dataset.key='custom-'+pg.id;d.id='page-custom-'+pg.id;
+  d.innerHTML='<section><div class="hero"><h1>'+esc(pg.icon||'📄')+' '+esc(pg.title)+'</h1></div><div class="guide customPageBody" style="margin-top:16px">'+pageBodyHtml(pg.body)+'</div></section>';
+  admin.parentNode.insertBefore(d,admin);
+  if(pg.showInNav!==false){
+   if(top){var a=document.createElement('a');a.className='customNav';a.dataset.navkey='custom-'+pg.id;a.href='#custom-'+pg.id;a.textContent=pg.title;a.onclick=(function(id){return function(){return showPage('custom-'+id)}})(pg.id);top.appendChild(a)}
+   if(bottom){var b=document.createElement('button');b.type='button';b.className='customNav';b.dataset.navkey='custom-'+pg.id;
+    b.innerHTML='<span class="ic">'+esc(pg.icon||'📄')+'</span>'+esc(String(pg.title).slice(0,12));
+    b.onclick=(function(id){return function(){showPage('custom-'+id)}})(pg.id);
+    bottom.insertBefore(b,admBtn)}
+  }});
+}
+var COLOR_FIELDS=[['bg','خلفية الموقع'],['surface','خلفية البطاقات'],['text','لون الكتابة'],['muted','الكتابة الفرعية'],['accent','اللون الأساسي (الأزرار)'],['accent2','اللون الثاني (الأسعار)'],['border','الحدود'],['coupon','شريط الكوبون'],['header','الشريط العلوي والسفلي'],['footer','الفوتر والخلفيات الفاتحة']];
+var PRESETS={gold:{label:'👑 ذهبي كلاسيك',theme:{bg:'#fffdf4',surface:'#ffffff',text:'#222222',muted:'#555555',accent:'#facc15',accent2:'#b45309',border:'#f0e3b2',coupon:'#ffe98a',header:'#fffdf4',footer:'#fff8d6'}},
+ navy:{label:'🌙 كحلي ملكي',theme:{bg:'#f4f6fb',surface:'#ffffff',text:'#16213a',muted:'#5b6b8c',accent:'#f5c542',accent2:'#1e3a8a',border:'#d7e0f2',coupon:'#dbeafe',header:'#eef2fb',footer:'#e3ebfa'}},
+ burgundy:{label:'🍷 عنابي فخم',theme:{bg:'#fdf6f6',surface:'#ffffff',text:'#2b1418',muted:'#7a5560',accent:'#e8b4b8',accent2:'#881337',border:'#f2d7da',coupon:'#fbe3e6',header:'#fdf0f1',footer:'#fae6e8'}},
+ charcoal:{label:'🖤 فحمي أنيق',theme:{bg:'#f5f5f4',surface:'#ffffff',text:'#1c1917',muted:'#57534e',accent:'#d6d3d1',accent2:'#44403c',border:'#e7e5e4',coupon:'#e7e5e4',header:'#fafaf9',footer:'#f0efed'}},
+ sky:{label:'☁️ سماوي هادي',theme:{bg:'#f2f9fd',surface:'#ffffff',text:'#12303f',muted:'#52707f',accent:'#7dd3fc',accent2:'#0369a1',border:'#cdeaf8',coupon:'#d9f1fd',header:'#eaf6fc',footer:'#dff2fb'}},
+ rose:{label:'🌸 وردي ناعم',theme:{bg:'#fff7fa',surface:'#ffffff',text:'#331a24',muted:'#7d5a68',accent:'#f9a8d4',accent2:'#be185d',border:'#f8d7e6',coupon:'#fce0ee',header:'#fff0f6',footer:'#fde7f1'}}};
+function colorField(k,label){return '<label>'+label+'<span class="admColorRow"><input type="color" id="as_c_'+k+'" value="'+esc(SETTINGS.theme[k])+'" oninput="admPreviewColor(\''+k+'\',this.value)"><input id="as_h_'+k+'" value="'+esc(SETTINGS.theme[k])+'" onchange="admPreviewColor(\''+k+'\',this.value)"></span></label>'}
+function toggleField(k,label){return '<label class="admToggle"><input type="checkbox" id="as_l_'+k+'" '+(SETTINGS.layout[k]===false?'':'checked')+'> '+label+'</label>'}
+function appearanceHtml(){var st=SETTINGS;
+ return '<div class="admCard"><h3>🎨 ألوان الموقع</h3><p>'+Object.keys(PRESETS).map(function(k){return '<button type="button" class="admPreset" onclick="admPreset(\''+k+'\')">'+PRESETS[k].label+'</button>'}).join('')+'</p><div class="admForm">'+COLOR_FIELDS.map(function(f){return colorField(f[0],f[1])}).join('')+'</div><p><small>الألوان بتتطبق فورًا للمعاينة، ودوس «حفظ المظهر» تحت عشان تتحفظ.</small></p></div>'
+ +'<div class="admCard"><h3>✍️ الخط وطريقة الكتابة</h3><div class="admForm">'
+ +'<label>نوع الخط<select id="as_font">'+[['system','الافتراضي العصري'],['tahoma','Tahoma واضح'],['arial','Arial بسيط'],['classic','كلاسيك أنيق (Georgia)'],['arabic','عربي تقليدي'],['mono','آلة كاتبة']].map(function(o){return '<option value="'+o[0]+'"'+(st.font===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
+ +field('as_fontSize','حجم خط الموقع (px)',st.fontSize,'number')+field('as_lineHeight','تباعد السطور',st.lineHeight,'number')
+ +field('as_heroSize','حجم العنوان الرئيسي (px)',st.heroSize,'number')+field('as_radius','استدارة الحواف (px)',st.radius,'number')
+ +'</div></div>'
+ +'<div class="admCard"><h3>🏷️ اسم الموقع والنصوص</h3><div class="admForm">'
+ +field('as_siteName','اسم الموقع',st.siteName)+field('as_tagline','الشعار / الاسم العربي',st.tagline)
+ +field('as_heroTitle','العنوان الرئيسي',st.heroTitle,'text',true)+area('as_heroText','نص الواجهة تحت العنوان',st.heroText)
+ +field('as_productsTitle','عنوان قسم المنتجات',st.productsTitle)+field('as_couponText','نص شريط الكوبون',st.couponText)
+ +area('as_aboutText','نص «من نحن»',st.aboutText)+field('as_footerText','نص الفوتر',st.footerText,'text',true)
+ +'</div></div>'
+ +'<div class="admCard"><h3>🧩 شكل الموقع وأقسامه</h3><div class="admForm">'
+ +field('as_cardMin','عرض بطاقة المنتج الأدنى (px)',st.cardMin,'number')+field('as_imgH','ارتفاع صورة المنتج (px)',st.imgH,'number')
+ +field('as_maxW','عرض الموقع الأقصى (px)',st.maxW,'number')
+ +'<label class="admToggle"><input type="checkbox" id="as_shadow" '+(st.shadow===false?'':'checked')+'> ظلال البطاقات</label>'
+ +'<label class="admToggle"><input type="checkbox" id="as_compact" '+(st.compact?'checked':'')+'> وضع مدمج (مسافات أقل)</label>'
+ +'</div><h3 style="margin-top:18px">إظهار / إخفاء</h3><div class="admForm">'
+ +toggleField('coupon','شريط الكوبون')+toggleField('hero','الواجهة الرئيسية')+toggleField('topNav','القائمة العلوية')
+ +toggleField('bottomNav','الشريط السفلي')+toggleField('assistant','زر المساعد الذكي')+toggleField('footer','الفوتر')
+ +toggleField('deals','قسم العروض')+toggleField('xcompare','مقارنة الدول')+toggleField('quiz','اختبار الموبايل')+toggleField('guides','الأدلة')
+ +'</div></div>'
+ +'<div class="admCard"><p><button class="admBtn" onclick="admSaveAppearance()">💾 حفظ المظهر والنصوص</button> <button class="admBtn2" onclick="admResetAppearance()">رجوع للمظهر الافتراضي</button></p></div>'}
+window.admPreviewColor=function(k,v){if(!/^#[0-9a-fA-F]{6}$/.test(v))return;SETTINGS.theme[k]=v;applySettings();var h=$('as_h_'+k),c=$('as_c_'+k);if(h)h.value=v;if(c)c.value=v};
+window.admPreset=function(k){SETTINGS.theme=clone(PRESETS[k].theme);applySettings();renderAdmin();msg('معاينة: '+PRESETS[k].label+' — دوس حفظ المظهر عشان تتحفظ.')};
+function num(id,def,min,max){var n=parseFloat($(id).value);if(isNaN(n))n=def;return Math.min(max,Math.max(min,n))}
+window.admSaveAppearance=function(){var st=SETTINGS;
+ COLOR_FIELDS.forEach(function(f){var v=$('as_h_'+f[0]).value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v))st.theme[f[0]]=v});
+ st.font=$('as_font').value;st.fontSize=num('as_fontSize',16,12,22);st.lineHeight=num('as_lineHeight',1.7,1.2,2.4);
+ st.heroSize=num('as_heroSize',32,20,56);st.radius=num('as_radius',18,0,36);
+ st.siteName=$('as_siteName').value.trim()||st.siteName;st.tagline=$('as_tagline').value.trim();
+ st.heroTitle=$('as_heroTitle').value.trim();st.heroText=$('as_heroText').value.trim();
+ st.productsTitle=$('as_productsTitle').value.trim()||'المنتجات';st.couponText=$('as_couponText').value.trim();
+ st.aboutText=$('as_aboutText').value.trim();st.footerText=$('as_footerText').value.trim();
+ st.cardMin=num('as_cardMin',240,160,420);st.imgH=num('as_imgH',200,100,360);st.maxW=num('as_maxW',1200,800,1800);
+ st.shadow=$('as_shadow').checked;st.compact=$('as_compact').checked;
+ ['coupon','hero','topNav','bottomNav','assistant','footer','deals','xcompare','quiz','guides'].forEach(function(k){st.layout[k]=$('as_l_'+k).checked});
+ saveState('✓ اتحفظ المظهر والنصوص على جهازك. صدّر JSON للنشر لكل الزوار.')};
+window.admResetAppearance=function(){if(!confirm('رجوع ألوان ونصوص وشكل الموقع للافتراضي؟'))return;SETTINGS=clone(DEFAULT_SETTINGS);saveState('✓ رجع المظهر الافتراضي.')};
+
+/* ---- custom side pages ---- */
+function pagesHtml(){var form='';
+ if(editingPage!==null){var pg=editingPage==='new'?{icon:'📄',order:PAGES.length+1,showInNav:true}:(PAGES.find(function(x){return x.id===editingPage})||{});
+  form='<div class="admCard"><h3>'+(pg.id?'تعديل صفحة':'صفحة جانبية جديدة')+'</h3><div class="admForm">'
+  +field('apg_title','عنوان الصفحة *',pg.title,'text',true)+field('apg_icon','أيقونة (إيموجي)',pg.icon||'📄')
+  +field('apg_order','الترتيب في القائمة',pg.order||1,'number')
+  +'<label class="admToggle"><input type="checkbox" id="apg_nav" '+(pg.showInNav===false?'':'checked')+'> تظهر في القوائم</label>'
+  +area('apg_body','محتوى الصفحة (سطر فاضي بين الفقرات، ## لعنوان، - لنقطة)',pg.body)
+  +'</div><p><button class="admBtn" onclick="admSavePage()">حفظ الصفحة</button> <button class="admBtn2" onclick="admCancelPage()">إلغاء</button></p></div>'}
+ return '<div class="admCard"><h3>📄 الصفحات الجانبية</h3><p><small>اعمل صفحات خاصة بيك (من نحن، تواصل، عروض خاصة...) وتظهر في القائمة العلوية والشريط السفلي.</small></p>'
+ +'<button class="admBtn" onclick="admNewPage()">➕ إضافة صفحة</button>'
+ +(PAGES.length?PAGES.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(function(pg){return '<div class="admRow"><span><b>'+esc(pg.icon||'📄')+' '+esc(pg.title)+'</b><br><small>'+(pg.showInNav===false?'مخفية من القوائم':'ظاهرة في القوائم')+' · ترتيب '+(pg.order||1)+'</small></span><span><button class="admBtn2" onclick="showPage(\'custom-'+pg.id+'\')">معاينة</button> <button class="admBtn2" onclick="admEditPage('+pg.id+')">تعديل</button> <button class="admDanger" onclick="admDelPage('+pg.id+')">حذف</button></span></div>'}).join(''):'<p>لسه مفيش صفحات جانبية.</p>')
+ +'</div>'+form}
+window.admNewPage=function(){editingPage='new';renderAdmin();window.scrollTo(0,document.body.scrollHeight)};
+window.admEditPage=function(id){editingPage=id;renderAdmin();window.scrollTo(0,document.body.scrollHeight)};
+window.admCancelPage=function(){editingPage=null;renderAdmin()};
+window.admDelPage=function(id){var pg=PAGES.find(function(x){return x.id===id});if(!confirm('حذف صفحة «'+pg.title+'»؟'))return;PAGES=PAGES.filter(function(x){return x.id!==id});editingPage=null;saveState('✓ اتحذفت الصفحة.')};
+window.admSavePage=function(){var title=$('apg_title').value.trim();if(!title){msg('لازم عنوان للصفحة.');return}
+ var old=editingPage==='new'?{}:(PAGES.find(function(x){return x.id===editingPage})||{});
+ var pg=Object.assign({},old,{id:old.id||(Math.max(0,...PAGES.map(function(x){return x.id}))+1),title:title,icon:$('apg_icon').value.trim()||'📄',order:parseInt($('apg_order').value)||1,showInNav:$('apg_nav').checked,body:$('apg_body').value.trim()});
+ if(editingPage==='new')PAGES.push(pg);else PAGES=PAGES.map(function(x){return x.id===pg.id?pg:x});
+ editingPage=null;saveState('✓ اتحفظت الصفحة وظهرت في القوائم.')};
+
 /* ---- coupon + export/import ---- */
 function dataHtml(){return '<div class="admCard"><h3>كود الخصم</h3><label>الكود الحالي<input class="admIn" id="admCoupon" value="'+esc(window.SC_COUPON)+'"></label><p><button class="admBtn" onclick="admSaveCoupon()">حفظ الكود</button></p></div>'+
  '<div class="admCard"><h3>تصدير / استيراد البيانات</h3><p>صدّر كل المنتجات والأدلة والكوبون في ملف JSON واحد. أرسل الملف إلى Muse لنشر تعديلاتك لكل الزوار، أو احتفظ به كنسخة احتياطية.</p>'+
@@ -671,24 +859,27 @@ function dataHtml(){return '<div class="admCard"><h3>كود الخصم</h3><labe
  '<p><button class="admDanger" onclick="admReset()">استرجاع بيانات الموقع المنشورة (حذف تعديلاتي المحلية)</button></p></div>'+
  '<div class="admCard"><h3>تغيير كلمة سر التحكم</h3><label>الحالية<input class="admIn" id="admCurPw" type="password" autocomplete="current-password"></label><label>الجديدة<input class="admIn" id="admNewPw" type="password" autocomplete="new-password"></label><p><button class="admBtn2" onclick="admChangePw()">تغيير كلمة السر</button></p></div>'}
 window.admSaveCoupon=function(){var c=$('admCoupon').value.trim().toUpperCase();if(!c){msg('اكتب الكود.');return}window.SC_COUPON=c;saveState('✓ اتحفظ كود الخصم: '+c)};
-function exportObj(){return {site:'Smart Choice | اختيارك الذكي',exportedAt:new Date().toISOString(),coupon:window.SC_COUPON,products:PRODUCTS,guides:GUIDES}}
+function exportObj(){return {site:SETTINGS.siteName+' | '+SETTINGS.tagline,exportedAt:new Date().toISOString(),coupon:window.SC_COUPON,settings:SETTINGS,pages:PAGES,products:PRODUCTS,guides:GUIDES}}
 window.admExport=function(){var blob=new Blob([JSON.stringify(exportObj(),null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='smartchoice-data.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);msg('✓ نزل ملف smartchoice-data.json')};
 window.admCopyExport=function(){navigator.clipboard.writeText(JSON.stringify(exportObj(),null,2)).then(function(){msg('✓ اتنسخ JSON.')})};
 function doImport(text){try{var d=JSON.parse(text);if(!Array.isArray(d.products)||!Array.isArray(d.guides))throw 0;
  if(!confirm('استبدال البيانات الحالية بـ '+d.products.length+' منتج و'+d.guides.length+' دليل؟'))return;
- PRODUCTS=d.products;GUIDES=d.guides;window.SC_COUPON=String(d.coupon||window.SC_COUPON);editingProduct=null;editingGuide=null;saveState('✓ تم الاستيراد والحفظ.')}catch(e){msg('الملف مش JSON صالح لبيانات Smart Choice.')}}
+ PRODUCTS=d.products;GUIDES=d.guides;window.SC_COUPON=String(d.coupon||window.SC_COUPON);if(d.settings)SETTINGS=mergeSettings(d.settings);PAGES=Array.isArray(d.pages)?d.pages:[];editingProduct=null;editingGuide=null;editingPage=null;saveState('✓ تم الاستيراد والحفظ.')}catch(e){msg('الملف مش JSON صالح لبيانات Smart Choice.')}}
 window.admImportText=function(){doImport($('admImportText').value)};
 window.admImportFile=function(inp){var f=inp.files[0];if(!f)return;f.text().then(doImport)};
-window.admReset=function(){if(!confirm('حذف كل تعديلاتك المحلية والرجوع لبيانات الموقع المنشورة؟'))return;localStorage.removeItem(STATE_KEY);PRODUCTS=clone(DEFAULTS.products);GUIDES=clone(DEFAULTS.guides);window.SC_COUPON=DEFAULTS.coupon;editingProduct=null;editingGuide=null;refreshSite();renderAdmin();msg('✓ رجعنا لبيانات الموقع المنشورة.')};
+window.admReset=function(){if(!confirm('حذف كل تعديلاتك المحلية والرجوع لبيانات الموقع المنشورة؟'))return;localStorage.removeItem(STATE_KEY);PRODUCTS=clone(DEFAULTS.products);GUIDES=clone(DEFAULTS.guides);window.SC_COUPON=DEFAULTS.coupon;SETTINGS=clone(DEFAULTS.settings);PAGES=clone(DEFAULTS.pages);editingProduct=null;editingGuide=null;editingPage=null;refreshSite();renderAdmin();msg('✓ رجعنا لبيانات الموقع المنشورة.')};
 
 function renderAdmin(){document.querySelectorAll('[data-admtab]').forEach(function(b){b.classList.toggle('on',b.dataset.admtab===currentTab)});
- ['stats','products','guides','data'].forEach(function(t){$('adm-'+t).style.display=t===currentTab?'block':'none'});
+ ['stats','products','guides','appearance','pages','data'].forEach(function(t){$('adm-'+t).style.display=t===currentTab?'block':'none'});
  if(currentTab==='stats')$('adm-stats').innerHTML=statsHtml();
  if(currentTab==='products')$('adm-products').innerHTML=productsHtml();
  if(currentTab==='guides')$('adm-guides').innerHTML=guidesHtml();
+ if(currentTab==='appearance')$('adm-appearance').innerHTML=appearanceHtml();
+ if(currentTab==='pages')$('adm-pages').innerHTML=pagesHtml();
  if(currentTab==='data')$('adm-data').innerHTML=dataHtml();}
 window.renderAdmin=renderAdmin;
 if(sessionStorage.getItem(SESSION_KEY)==='1'&&getAuth())showApp();else showGate();
+if(location.hash.indexOf('#custom-')===0)showPage(location.hash.slice(1));
 })();
 </script>
 </body>
