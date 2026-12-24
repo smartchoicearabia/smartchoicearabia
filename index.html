@@ -63,11 +63,6 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 .feat h2{margin-top:0}.feat p{color:#555;line-height:1.8}
 .bigBtn{background:#facc15;border:0;border-radius:12px;padding:13px 26px;font-weight:900;font-size:16px}
 .bigBtn:disabled{background:#eee;color:#888;cursor:default}
-#wheelWrap{position:relative;width:260px;height:260px;margin:14px auto}
-#wheel{width:260px;height:260px;border-radius:50%;border:8px solid #facc15;position:relative;transition:transform 4.5s cubic-bezier(.12,.8,.16,1);background:conic-gradient(#ffe98a 0 45deg,#fff 45deg 90deg,#fde68a 90deg 135deg,#fff7d6 135deg 180deg,#ffe98a 180deg 225deg,#fff 225deg 270deg,#fde68a 270deg 315deg,#fff7d6 315deg 360deg)}
-#wheel span{position:absolute;top:50%;right:50%;width:110px;margin-right:-55px;text-align:center;font-size:12.5px;font-weight:800;color:#92400e;transform-origin:center}
-#wheelPtr{position:absolute;top:-14px;right:50%;transform:translateX(50%);font-size:28px;color:#d97706;z-index:2}
-#wheelRes{font-weight:800;line-height:1.9;min-height:28px}
 .quizOpt{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #e5d9a8;background:#fff;border-radius:12px;font-size:15px;font-weight:700}
 .quizOpt:hover{background:#fff3c4}
 .dealBadge{background:#d97706;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900}
@@ -89,8 +84,7 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 <div id="topbar">
 <div class="coupon">كود خصم نون — يشتغل على نون السعودية والإمارات: <b>EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
 <header><div class="logo">Smart Choice <span>| اختيارك الذكي</span></div>
-<nav><a href="#deals">عروض اليوم</a><a href="#xcompare">مقارنة الأسعار بين الدول</a><a href="#quiz">اختبار الموبايل</a><a href="#wheelSec">عجلة الخصومات</a><a href="#products">المنتجات</a><a href="#guides">أدلة الشراء</a><a href="#about">من نحن</a><a href="#faq">الأسئلة الشائعة</a></nav></header>
-</div>
+<nav><a href="#deals">عروض اليوم</a><a href="#xcompare">مقارنة الأسعار بين الدول</a><a href="#quiz">اختبار الموبايل</a><a href="</div>
 <main>
 <div class="hero"><h1>اختار صح، وادفع أقل</h1><p>ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، بأسعار موثقة بتاريخ الفحص وقابلة للتغيير.</p></div>
 
@@ -100,11 +94,6 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 <div class="xcGrid" id="xcGrid"></div></section>
 <div class="featGrid">
 <section class="feat" id="quiz"><h2>📱 إيه الموبايل المناسب ليك؟</h2><div id="quizBox"></div></section>
-<section class="feat" id="wheelSec"><h2>🎡 عجلة الخصومات اليومية</h2>
-<p>لف العجلة مرة واحدة كل يوم. الجوائز حقيقية وواضحة: كود خصم نون <b>EKHTYARAK</b> للسعودية والإمارات، أو ترشيح منتج، أو نصيحة توفير — من غير أكواد وهمية.</p>
-<div id="wheelWrap"><div id="wheelPtr">▼</div><div id="wheel"></div></div>
-<button class="bigBtn" id="spinBtn" onclick="spinWheel()">لف العجلة 🎡</button>
-<p id="wheelRes"></p></section>
 </div>
 <section id="products"><h2>المنتجات</h2>
 <div class="controls">
@@ -195,7 +184,7 @@ document.getElementById('guideList').innerHTML=GUIDES.map(g=>`<article class="gu
 const topbar=document.getElementById('topbar');
 addEventListener('scroll',()=>{topbar.classList.toggle('hidden',scrollY>4)},{passive:true});
 
-/* ===== عروض اليوم + واتساب + تنبيه السعر + اختبار الموبايل + عجلة الخصومات ===== */
+/* ===== عروض اليوم + واتساب + تنبيه السعر + اختبار الموبايل ===== */
 const SITE_URL='https://smartchoicearabia.smartchoice.workers.dev/';
 function waBtn(p){const t='شوف المنتج ده على Smart Choice | اختيارك الذكي: '+p.name+' بسعر '+fmt(p.price)+' '+CUR[p.currency]+' ('+MARKET[p.market]+') '+SITE_URL;return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">💬 شارك واتساب</a>`}
 function discPct(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
@@ -276,35 +265,7 @@ function quizResult(){const box=document.getElementById('quizBox');
   ${buyBtn(x.p)}<div class="row" style="margin-top:8px"><button onclick="detail(${x.p.id})">التفاصيل</button>${waBtn(x.p)}</div></div>`).join('')+
   '<button class="bigBtn" onclick="quizStart()">↺ اعمل الاختبار تاني</button>'+
   '<p style="font-size:13px">الترشيح من موبايلاتنا الحالية في مصر والسعودية والإمارات، والأسعار قابلة للتغيير على نون.</p>';}
-/* عجلة الخصومات اليومية */
-const PRIZES=['كود EKHTYARAK','نصيحة توفير','منتج مختار ليك','كود EKHTYARAK','اسأل المساعد الذكي','شوف عروض اليوم','كود EKHTYARAK','نصيحة شراء'];
-let wheelDeg=0;
-function wheelInit(){const w=document.getElementById('wheel');if(!w)return;
- w.innerHTML=PRIZES.map((t,i)=>`<span style="transform:translateY(-50%) rotate(${i*45+22.5}deg) translateX(-72px) rotate(90deg)">${t}</span>`).join('');
- const today=new Date().toDateString();
- if(localStorage.getItem('sc_wheel_date')===today){
-  document.getElementById('spinBtn').disabled=true;
-  document.getElementById('spinBtn').textContent='لفيت النهاردة ✓ ارجع بكرة';
-  document.getElementById('wheelRes').innerHTML=localStorage.getItem('sc_wheel_result')||'';}}
-function spinWheel(){const today=new Date().toDateString();
- if(localStorage.getItem('sc_wheel_date')===today)return;
- const idx=Math.floor(Math.random()*PRIZES.length);
- wheelDeg+=360*6+(360-(idx*45+22.5))-(wheelDeg%360);
- const w=document.getElementById('wheel');w.style.transform='rotate('+wheelDeg+'deg)';
- const btn=document.getElementById('spinBtn');btn.disabled=true;btn.textContent='بتلف… 🎡';
- setTimeout(()=>{let res='';
-  if(PRIZES[idx]==='كود EKHTYARAK')res='🎉 كسبت كود خصم نون: <b>EKHTYARAK</b> — يشتغل على نون السعودية والإمارات عند إتمام الشراء، وقيمة الخصم حسب شروط نون. <button onclick="copyCode(this)">نسخ الكود</button>';
-  else if(PRIZES[idx]==='منتج مختار ليك'){const deals=PRODUCTS.filter(p=>discPct(p)>0).sort((a,b)=>discPct(b)-discPct(a));
-   const p=deals[Math.floor(Math.random()*Math.min(8,deals.length))];
-   res='🎯 منتج مختار ليك من عروض اليوم: <b>'+esc(p.name)+'</b> بسعر '+fmt(p.price)+' '+CUR[p.currency]+' (خصم '+discPct(p)+'%). <a href="#deals">شوف عروض اليوم</a>';}
-  else if(PRIZES[idx]==='اسأل المساعد الذكي')res='🤖 جايزتك: جرّب المساعد الذكي تحت على الشمال، قوله ميزانيتك وهيرشحلك الأنسب.';
-  else if(PRIZES[idx]==='شوف عروض اليوم')res='🔥 جايزتك: بص على <a href="#deals">عروض اليوم</a> فوق، أكبر الخصومات المسجلة عندنا.';
-  else res='💡 نصيحة توفير: قارن السعر النهائي بعد الشحن، واستخدم كود <b>EKHTYARAK</b> على نون السعودية والإمارات، وما تشتريش إلا اللي محتاجه فعلًا.';
-  localStorage.setItem('sc_wheel_date',today);
-  localStorage.setItem('sc_wheel_result',res);
-  document.getElementById('wheelRes').innerHTML=res;
-  btn.textContent='لفيت النهاردة ✓ ارجع بكرة';},4700);}
-renderDeals();quizStart();wheelInit();
+renderDeals();quizStart();
 /* ===== مقارنة الأسعار بين الدول ===== */
 const XCOMPARE=[
  {title:'Sony DualSense يد تحكم PS5 — أبيض',exact:true,ids:[40,56,61]},
