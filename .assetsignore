@@ -1,10 +1,7 @@
-.git/
-.wrangler/
+.git
+.gitignore
+.assetsignore
+worker.js
 wrangler.toml
 README.md
-.assetsignore
-
-
-
-
-
+smartchoice-site.zip

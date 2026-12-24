@@ -1,6 +1,3 @@
 User-agent: *
 Allow: /
 Sitemap: https://smartchoicearabia.smartchoice.workers.dev/sitemap.xml
-
-
-

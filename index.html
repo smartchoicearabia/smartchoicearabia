@@ -157,5 +157,163 @@ const topbar=document.getElementById('topbar');
 addEventListener('scroll',()=>{topbar.classList.toggle('hidden',scrollY>4)},{passive:true});
 render();
 </script>
+<style>
+#scChatBtn{position:fixed;bottom:18px;inset-inline-start:18px;z-index:80;background:#f59e0b;color:#fff;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#scChatBtn:hover{background:#d97706}
+#scChat{position:fixed;bottom:78px;inset-inline-start:18px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 110px));background:#fffdf4;border:1px solid #f3e5b8;border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
+#scChat.open{display:flex}
+#scChatHead{background:#fff3c4;padding:12px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f3e5b8}
+#scChatHead b{flex:1;font-size:16px}
+#scChatHead button{background:#fff;border:1px solid #e5d9a8;border-radius:10px;padding:5px 10px;font-size:15px}
+#scMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.scMsg{max-width:88%;padding:10px 12px;border-radius:14px;line-height:1.65;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.scMsg.me{align-self:flex-start;background:#f59e0b;color:#fff;border-bottom-inline-start-radius:4px}
+.scMsg.bot{align-self:flex-end;background:#fff;border:1px solid #f0e2ae;border-bottom-inline-end-radius:4px}
+.scSrc{display:block;font-size:11px;color:#a16207;margin-top:6px}
+#scChips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+#scChips button{background:#fff8d6;border:1px solid #e5d9a8;border-radius:999px;padding:6px 11px;font-size:13px}
+#scForm{display:flex;gap:7px;padding:10px;border-top:1px solid #f3e5b8;background:#fff}
+#scInput{flex:1;border:1px solid #e5d9a8;border-radius:12px;padding:11px;font-size:15px;font-family:inherit;min-width:0}
+#scForm button{border:0;border-radius:12px;padding:0 15px;font-size:16px;background:#f59e0b;color:#fff;font-weight:700}
+#scMic{background:#fff3c4!important;color:#92400e!important}
+#scMic.listening{background:#dc2626!important;color:#fff!important}
+</style>
+<button id="scChatBtn" type="button" aria-label="افتح المساعد الذكي">💬 اسأل المساعد الذكي</button>
+<section id="scChat" aria-label="المساعد الذكي">
+ <div id="scChatHead"><b>🤖 مساعد اختيارك الذكي</b>
+  <button id="scSpeak" type="button" title="تشغيل/كتم صوت الردود" aria-label="تشغيل أو كتم صوت الردود">🔇</button>
+  <button id="scClose" type="button" aria-label="إغلاق">✕</button></div>
+ <div id="scMsgs"></div>
+ <div id="scChips">
+  <button type="button">أفضل موبايل للتصوير؟</button>
+  <button type="button">عايز باور بانك قوي</button>
+  <button type="button">قلاية هوائية في الإمارات</button>
+  <button type="button">سماعات بعزل ضوضاء في السعودية</button>
+ </div>
+ <form id="scForm">
+  <button id="scMic" type="button" title="اتكلم بدل ما تكتب" aria-label="إدخال صوتي">🎤</button>
+  <input id="scInput" type="text" placeholder="اسأل عن منتج أو ميزانية…" maxlength="500" autocomplete="off">
+  <button type="submit">ابعت</button>
+ </form>
+</section>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var panel=$("scChat"),msgs=$("scMsgs"),input=$("scInput"),history=[],speakOn=false,greeted=false;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function addMsg(text,who,src){
+ var d=document.createElement("div");d.className="scMsg "+who;
+ d.innerHTML=esc(text)+(src?'<span class="scSrc">'+esc(src)+"</span>":"");
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
+}
+function speak(text){
+ if(!speakOn||!("speechSynthesis" in window))return;
+ try{
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(String(text).replace(/[*#_`]/g,""));
+  u.lang="ar-EG";u.rate=1;
+  var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)})[0];
+  if(v){u.voice=v;u.lang=v.lang}
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+$("scSpeak").onclick=function(){
+ speakOn=!speakOn;this.textContent=speakOn?"🔊":"🔇";
+ if(!speakOn&&"speechSynthesis" in window)speechSynthesis.cancel();
+ if(speakOn)speak("تمام، هقرأ لك الردود بصوت عالٍ");
+};
+function openChat(){
+ panel.classList.add("open");
+ if(!greeted){greeted=true;addMsg("أهلًا بيك 👋 قولي بتدور على إيه وميزانيتك كام وفي أي بلد (مصر، السعودية، الإمارات)، وأرشح لك أنسب منتجات عندنا. تقدر تكتب أو تدوس 🎤 وتتكلم.","bot")}
+ input.focus();
+}
+$("scChatBtn").onclick=function(){panel.classList.contains("open")?panel.classList.remove("open"):openChat()};
+$("scClose").onclick=function(){panel.classList.remove("open");if("speechSynthesis" in window)speechSynthesis.cancel()};
+
+/* ---- Rule-based fallback engine ---- */
+var CATS=[
+ {k:["موبايل","هاتف","ايفون","آيفون","iphone","تصوير","كاميرا"],c:"موبايلات"},
+ {k:["سماع","ايربودز","airpods","عزل"],c:"سماعات"},
+ {k:["ساعة","ساعه","سوار","باند","watch"],c:"ساعات ذكية"},
+ {k:["باور","شاحن","بطارية متنقلة"],c:"إكسسوارات",sub:"باور بانك"},
+ {k:["قلاية","قلايه","اير فراير","air fryer"],c:"مطبخ"},
+ {k:["مكنسة","مكنسه","تنظيف"],c:"أجهزة منزلية"},
+ {k:["لابتوب","ماك بوك","macbook","كمبيوتر"],c:"لابتوبات"},
+ {k:["يد تحكم","دراع","بلايستيشن","ps5","dualsense","جيمنج"],c:"جيمنج"},
+ {k:["حلاقة","حلاقه","ماكينة","تريمر","تشذيب"],c:"عناية شخصية"}
+];
+var MARKETS=[{k:["امارات","إمارات","دبي","uae"],m:"uae",label:"الإمارات"},{k:["سعود","رياض","جدة","saudi"],m:"saudi",label:"السعودية"},{k:["مصر","قاهرة","egypt"],m:"egypt",label:"مصر"}];
+var CUR2={EGP:"جنيه",SAR:"ريال",AED:"درهم"},MKT={egypt:"مصر",saudi:"السعودية",uae:"الإمارات"};
+function norm(s){return String(s).toLowerCase().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")}
+function parseBudget(q){
+ var m=q.match(/(\d[\d,\.]*)\s*(الف|ألف|k)?/);
+ if(!m)return null;var n=parseFloat(m[1].replace(/,/g,""));if(m[2])n*=1000;
+ return n>0?n:null;
+}
+function scoreProducts(q){
+ var nq=norm(q),cat=null,sub=null,market=null,budget=parseBudget(nq);
+ CATS.forEach(function(x){if(!cat&&x.k.some(function(k){return nq.indexOf(norm(k))>-1})){cat=x.c;sub=x.sub||null}});
+ MARKETS.forEach(function(x){if(!market&&x.k.some(function(k){return nq.indexOf(norm(k))>-1}))market=x.m});
+ var list=PRODUCTS.filter(function(p){return(!cat||p.category===cat)&&(!sub||p.subcategory===sub)&&(!market||p.market===market)});
+ var over=false;
+ if(budget){var under=list.filter(function(p){return p.price<=budget});
+  if(under.length)list=under;else over=true}
+ if(over)list.sort(function(a,b){return a.price-b.price});else list.sort(function(a,b){return(b.valueScore+b.rating*4)-(a.valueScore+a.rating*4)});
+ return{list:list.slice(0,3),cat:cat,market:market,budget:budget,over:over};
+}
+function ruleReply(q){
+ var r=scoreProducts(q);
+ if(!r.list.length)return "مش لاقي منتج مطابق عندنا دلوقتي. جرّب تقولي نوع المنتج والبلد والميزانية، زي: سماعات في السعودية تحت 500 ريال.";
+ var lines=r.list.map(function(p,i){return (i+1)+") "+p.name+"\n   "+Number(p.price).toLocaleString("ar-EG")+" "+(CUR2[p.currency]||p.currency)+" · "+MKT[p.market]+" · تقييم ★"+p.rating+" · قيمة مقابل سعر "+p.valueScore+"/100"});
+ var tail=r.list.some(function(p){return p.market!=="egypt"})?"\n\nومتنساش كود خصم نون EKHTYARAK لو هتشتري من السعودية أو الإمارات.":"";
+ return (r.over?"مفيش حاجة تحت ميزانيتك في القسم ده، دي أقرب اختيارات فوقها بشوية:\n":"دي أنسب ترشيحات عندنا:\n")+lines.join("\n")+"\n\nالأسعار قابلة للتغيير على نون، دوس على المنتج في الموقع عشان تشوف التفاصيل وتشتري."+tail;
+}
+function relevantProducts(q){
+ var r=scoreProducts(q),seen={},out=[];
+ r.list.concat(PRODUCTS.slice().sort(function(a,b){return b.valueScore-a.valueScore})).forEach(function(p){
+  if(!seen[p.id]&&out.length<16){seen[p.id]=1;out.push({id:p.id,name:p.name,category:p.category,market:p.market,price:p.price,currency:p.currency,rating:p.rating,valueScore:p.valueScore})}
+ });
+ return out;
+}
+async function ask(q){
+ addMsg(q,"me");history.push({role:"user",content:q});
+ var wait=addMsg("بيفكر…","bot");
+ var reply=null,src=null;
+ try{
+  var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},20000);
+  var res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},
+   body:JSON.stringify({message:q,history:history.slice(-7,-1),products:relevantProducts(q)}),signal:ctrl.signal});
+  clearTimeout(t);
+  if(res.ok){var data=await res.json();if(data&&data.reply){reply=data.reply;src="🤖 رد من الذكاء الاصطناعي"}}
+ }catch(e){}
+ if(!reply){reply=ruleReply(q);src="⚡ رد من المساعد السريع"}
+ wait.remove();addMsg(reply,"bot",src);
+ history.push({role:"assistant",content:reply});speak(reply);
+}
+$("scForm").addEventListener("submit",function(e){
+ e.preventDefault();var q=input.value.trim();if(!q)return;input.value="";ask(q);
+});
+Array.prototype.forEach.call(document.querySelectorAll("#scChips button"),function(b){
+ b.onclick=function(){ask(b.textContent.trim())};
+});
+/* ---- Voice input (free, browser-native) ---- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("scMic");
+if(!SR){mic.style.display="none"}
+else{
+ var rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.maxAlternatives=1;
+ var listening=false;
+ rec.onresult=function(e){var t=e.results[0][0].transcript.trim();if(t)ask(t)};
+ rec.onend=function(){listening=false;mic.classList.remove("listening")};
+ rec.onerror=function(){listening=false;mic.classList.remove("listening");
+  addMsg("معرفتش أسمعك كويس، جرّب تاني أو اكتب سؤالك.","bot")};
+ mic.onclick=function(){
+  if(listening){rec.stop();return}
+  try{rec.start();listening=true;mic.classList.add("listening")}catch(e){}
+ };
+}
+})();
+</script>
 </body>
 </html>
