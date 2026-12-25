@@ -38,6 +38,18 @@ main{padding-top:150px;max-width:1200px;margin:auto;padding-inline:16px}
 .controls input{flex:1;min-width:200px}
 .chip{border:1px solid #e5d9a8;background:#fff;border-radius:999px;padding:9px 16px}
 .chip.on{background:#facc15;border-color:#facc15;font-weight:700}
+
+/* اشتري حسب الفئة */
+.catTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin:14px 0 6px}
+.catTile{background:none;border:0;cursor:pointer;text-align:center;padding:0;font-family:inherit}
+.catTile img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #f0e3b2;border-radius:22px;padding:8px;box-sizing:border-box}
+.catTile span{display:block;margin-top:6px;font-size:14px;font-weight:700;color:#222;line-height:1.35}
+.catTile small{color:#999;font-size:11px}
+.catTile.on img{border-color:#facc15;box-shadow:0 0 0 3px #fef3c7}
+@media(min-width:700px){.catTiles{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:699px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card{padding:10px;border-radius:14px}.card img{height:130px}.card h3{font-size:14px;line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.price{font-size:17px}.buy{padding:9px;font-size:14px}.row button{font-size:12px;padding:7px 2px}}
+.card{position:relative}.heartBtn{position:absolute;top:8px;inset-inline-start:8px;background:#fff;border:1px solid #f0e3b2;border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer;z-index:2}
+.disc{color:#16a34a;font-weight:800;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{background:#fff;border:1px solid #f0e3b2;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .card img{width:100%;height:200px;object-fit:contain;background:#fff;border-radius:12px}
@@ -179,6 +191,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <main>
 <div class="page active" id="page-home" data-page="0" data-key="home">
 <div class="hero" id="scHero"><h1 id="scHeroTitle">اختار صح، وادفع أقل</h1><p id="scHeroText">ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على أمازون مصر ونون السعودية والإمارات، بأسعار مسجلة بتاريخ الفحص وقابلة للتغيير.</p><div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a></div></div>
+<section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
 <section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
 <div class="controls">
 <div class="searchWrap"><input id="q" type="search" autocomplete="off" placeholder="ابحث: ايفون، سامسونج، سماعات، بروتين..." oninput="render();scSuggest()" onfocus="scSuggest()"><div id="scSuggest" class="scSuggest" style="display:none"></div></div>
@@ -292,20 +305,25 @@ function scMatches(p,q){return !q||scScore(p,q)>=5}
 function scSuggest(){const inp=document.getElementById('q'),box=document.getElementById('scSuggest');if(!inp||!box)return;const q=inp.value.trim();if(q.length<2){box.style.display='none';return}const list=PRODUCTS.map(p=>[scScore(p,q),p]).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]||b[1].rating-a[1].rating).slice(0,7);if(!list.length){box.innerHTML='<button type="button">لا توجد اقتراحات — جرّب: ايفون، سامسونج، سماعات</button>';box.style.display='block';return}box.innerHTML=list.map(x=>{const p=x[1];return `<button type="button" onclick="document.getElementById('scSuggest').style.display='none';detail(${p.id})"><img src="${esc(p.imageUrl)}" alt=""><span><b>${esc(p.name)}</b><small>${MARKET[p.market]} · ${fmt(p.price)} ${CUR[p.currency]} · ${ratingHtml(p)}</small></span></button>`}).join('');box.style.display='block'}
 document.addEventListener('click',e=>{const b=document.getElementById('scSuggest');if(b&&!e.target.closest('.searchWrap'))b.style.display='none'});
 
+window.scCatGroup=null;
+const SC_TILES=[['إلكترونيات',['موبايلات','سماعات','لابتوبات','تابلت','ساعات ذكية','جيمنج','أجهزة منزلية']],['موبايلات',['موبايلات']],['سماعات',['سماعات']],['ساعات ذكية',['ساعات ذكية']],['مكياج وجمال',['مكياج وجمال']],['كرياتين وبروتين',['كرياتين ولياقة','بروتين ومكملات','مكملات رياضية']],['عناية شخصية',['عناية شخصية']],['المنزل',['المنزل']],['مطبخ',['مطبخ']],['أجهزة منزلية',['أجهزة منزلية']],['جيمنج وألعاب',['جيمنج','ألعاب']],['لابتوبات وتابلت',['لابتوبات','تابلت']],['إكسسوارات',['إكسسوارات']],['لبس نسائي',['ملابس نسائية','لبس نسائي','أزياء نسائية']],['عطور',['عطور','عطور نسائية']],['حنة وعناية',['حنة','حنة وعناية','حنة وعناية بنات']],['كل المنتجات',null]];
+function renderCatTiles(){const box=document.getElementById('catTiles');if(!box)return;box.innerHTML=SC_TILES.map(function(t,i){const cats=t[1];const list=cats?PRODUCTS.filter(p=>cats.includes(p.category)):PRODUCTS;if(!list.length)return '';const img=(list.find(p=>p.imageUrl)||{}).imageUrl||'';return '<button class="catTile" onclick="pickCat('+i+',this)"><img src="'+esc(img)+'" alt="'+esc(t[0])+'" loading="lazy"><span>'+esc(t[0])+'</span><small>'+list.length+' منتج</small></button>'}).join('')}
+window.pickCat=function(i,el){window.scCatGroup=SC_TILES[i][1];document.querySelectorAll('.catTile').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');document.getElementById('cat').value='';document.getElementById('scProductsTitle').textContent=SC_TILES[i][0];render();document.getElementById('products').scrollIntoView({behavior:'smooth'})};
+
 function render(){
  const q=document.getElementById('q').value.trim(),cat=document.getElementById('cat').value,sort=document.getElementById('sort').value;
- let list=PRODUCTS.filter(p=>(!market||p.market===market)&&(!cat||p.category===cat)&&(!wishOnly||wish.includes(p.id))&&scMatches(p,q)); if(q)list.sort((a,b)=>scScore(b,q)-scScore(a,q));
+ let list=PRODUCTS.filter(p=>(!market||p.market===market)&&(!cat||p.category===cat)&&(!window.scCatGroup||window.scCatGroup.includes(p.category))&&(!wishOnly||wish.includes(p.id))&&scMatches(p,q)); if(q)list.sort((a,b)=>scScore(b,q)-scScore(a,q));
  if(sort==='plo')list.sort((a,b)=>a.price*RATE[a.currency]-b.price*RATE[b.currency]);
  if(sort==='phi')list.sort((a,b)=>b.price*RATE[b.currency]-a.price*RATE[a.currency]);
  if(sort==='rate')list.sort((a,b)=>b.rating-a.rating);
  if(sort==='value')list.sort((a,b)=>b.valueScore-a.valueScore);
  document.getElementById('count').textContent=list.length+' منتج';
- document.getElementById('grid').innerHTML=list.map(p=>`<article class="card">
+ document.getElementById('grid').innerHTML=list.map(p=>`<article class="card"><button class="heartBtn" onclick="toggleWish(${p.id})" aria-label="مفضلة">${wish.includes(p.id)?'❤':'♡'}</button>
  <span class="badge">${MARKET[p.market]} · ${esc(p.category)}</span>
  <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">
  <h3>${esc(p.name)}</h3>
  <div class="stars">★ ${p.rating} <span style="color:#888">· قيمة مقابل سعر ${p.valueScore}/100</span></div>
- <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span> ${p.oldPrice?`<span class="old">${fmt(p.oldPrice)}</span>`:''}</div>
+ <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span> ${p.oldPrice?`<span class="old">${fmt(p.oldPrice)}</span> <span class="disc">خصم ${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}</div>
  ${buyBtn(p)}
  <div class="row"><button onclick="detail(${p.id})">التفاصيل</button><button onclick="toggleWish(${p.id})">${wish.includes(p.id)?'❤ في المفضلة':'♡ مفضلة'}</button><button onclick="toggleCmp(${p.id})">${cmp.includes(p.id)?'✓ مقارنة':'قارن'}</button></div>
  <div class="row">${alertBtn(p,'🔔 نبّهني عند نزول السعر')}${waBtn(p)}</div>
@@ -668,7 +686,7 @@ function validUrl(u){return !u||/^https?:\/\//i.test(u)||/^data:image\//i.test(u
 function applyCoupon(){document.querySelectorAll('.scCoupon').forEach(function(e){e.textContent=window.SC_COUPON})}
 function renderGuides(){var el=$('guideList');if(el)el.innerHTML=GUIDES.map(function(g){return '<article class="guide"><span class="badge">'+esc(g.category)+' · '+Number(g.readMinutes||1)+' دقائق</span><h3>'+esc(g.title)+'</h3><p>'+esc(g.excerpt)+'</p><details><summary>اقرأ الدليل كاملًا</summary><p>'+esc(g.body)+'</p></details></article>'}).join('')||'<p>لا توجد أدلة.</p>'}
 function refreshCats(){var sel=$('cat');if(!sel)return;var v=sel.value;var cs=[...new Set(PRODUCTS.map(function(p){return p.category}).filter(Boolean))];sel.innerHTML='<option value="">كل الفئات</option>'+cs.map(function(c){return '<option'+(c===v?' selected':'')+'>'+esc(c)+'</option>'}).join('')}
-function refreshSite(){applySettings();renderCustomPages();refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
+function refreshSite(){renderCatTiles();applySettings();renderCustomPages();refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
 function saveState(note){try{localStorage.setItem(STATE_KEY,JSON.stringify({products:PRODUCTS,guides:GUIDES,coupon:window.SC_COUPON,settings:SETTINGS,pages:PAGES,updatedAt:new Date().toISOString()}));refreshSite();renderAdmin();msg(note||'✓ اتحفظ التعديل على جهازك. صدّر JSON للنشر لكل الزوار.')}catch(e){msg('تعذر الحفظ: مساحة المتصفح ممتلئة أو الحفظ محظور.')}}
 function loadState(){try{var st=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(st&&Array.isArray(st.products)&&Array.isArray(st.guides)){PRODUCTS=st.products;GUIDES=st.guides;window.SC_COUPON=String(st.coupon||'EKHTYARAK');if(st.settings)SETTINGS=mergeSettings(st.settings);if(Array.isArray(st.pages))PAGES=st.pages}}catch(e){}}
 loadState();try{refreshSite()}catch(e){}
