@@ -178,7 +178,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <main>
 <div class="page active" id="page-home" data-page="0" data-key="home">
 <div class="hero" id="scHero"><h1 id="scHeroTitle">اختار صح، وادفع أقل</h1><p id="scHeroText">ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على أمازون مصر ونون السعودية والإمارات، بأسعار مسجلة بتاريخ الفحص وقابلة للتغيير.</p></div>
-<section id="products"><h2 id="scProductsTitle">المنتجات</h2>
+<section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
 <div class="controls">
 <div class="searchWrap"><input id="q" type="search" autocomplete="off" placeholder="ابحث: ايفون، سامسونج، سماعات، بروتين..." oninput="render();scSuggest()" onfocus="scSuggest()"><div id="scSuggest" class="scSuggest" style="display:none"></div></div>
 <select id="cat" onchange="render()"><option value="">كل الفئات</option></select>
@@ -307,7 +307,7 @@ function render(){
  <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span> ${p.oldPrice?`<span class="old">${fmt(p.oldPrice)}</span>`:''}</div>
  ${buyBtn(p)}
  <div class="row"><button onclick="detail(${p.id})">التفاصيل</button><button onclick="toggleWish(${p.id})">${wish.includes(p.id)?'❤ في المفضلة':'♡ مفضلة'}</button><button onclick="toggleCmp(${p.id})">${cmp.includes(p.id)?'✓ مقارنة':'قارن'}</button></div>
- <div class="row"><button onclick="priceAlert(${p.id})">${hasAlert(p.id)?'🔔 التنبيه مفعّل':'🔔 نبّهني عند نزول السعر'}</button>${waBtn(p)}</div>
+ <div class="row">${alertBtn(p,'🔔 نبّهني عند نزول السعر')}${waBtn(p)}</div>
  </article>`).join('')||'<p>لا توجد منتجات مطابقة.</p>';
 }
 function detail(id){const p=PRODUCTS.find(x=>x.id===id);
