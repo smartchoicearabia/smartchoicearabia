@@ -3840,5 +3840,367 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 9: generation detector, fair price, gain/lose alternatives, before-you-pay, glossary =====
+   Simplicity first: one small home section; the rest lives inside product/model pages, compact. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function quality(p){return p&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)}
+function byId(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}
+function hay(p){return (p.name+' '+p.category+' '+(p.subcategory||'')+' '+p.brand+' '+(p.description||'')+' '+(p.specs||'')+' '+(Array.isArray(p.pros)?p.pros.join(' '):(p.pros||''))).toLowerCase()}
+function disc(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
+function pct(a,b){return b?Math.round((a-b)/b*100):0}
+
+/* ===== 1) Generation detector (model-number families only; no invented release dates) =====
+   Only families where a higher number is the maker's next generation. Tier-numbered lines
+   (e.g. Galaxy A07/A17/A36 are price tiers, not a generation ladder) are deliberately excluded. */
+var ACC=/جراب|واقي|كفر|cover|case|screen protector|حافظة|شاحن|charger|كابل|cable|strap|سوار/i;
+var FAMILIES=[
+ ['iphone','iPhone',/\biphone\s*(\d{1,2})\b/i],
+ ['galaxy-s','Galaxy S',/\b(?:galaxy|جالاكسي)\s*s\s*(\d{1,2})\b/i],
+ ['galaxy-z-flip','Galaxy Z Flip',/\b(?:galaxy|جالاكسي)\s*z\s*flip\s*(\d{1,2})\b/i],
+ ['galaxy-z-fold','Galaxy Z Fold',/\b(?:galaxy|جالاكسي)\s*z\s*fold\s*(\d{1,2})\b/i],
+ ['airpods-pro','AirPods Pro',/\bairpods\s*pro\s*(\d)\b/i],
+ ['airpods','AirPods',/\bairpods\s*(\d)\b/i],
+ ['galaxy-buds','Galaxy Buds',/\bgalaxy\s*buds\s*(?:pro\s*)?(\d)\b/i],
+ ['redmi-buds','Redmi Buds',/\bredmi\s*buds\s*(\d)\b/i],
+ ['freebuds','FreeBuds',/\bfreebuds\s*(?:se\s*)?(\d)\b/i],
+ ['soundcore-liberty','Soundcore Liberty',/\bliberty\s*(\d)\b/i],
+ ['sony-wh-xm','Sony WH-1000XM',/\bwh-1000xm\s*(\d)\b/i],
+ ['sony-wf-xm','Sony WF-1000XM',/\bwf-1000xm\s*(\d)\b/i],
+ ['redmi-watch','Redmi Watch',/\bredmi\s*watch\s*(\d)\b/i],
+ ['galaxy-watch','Galaxy Watch',/\bgalaxy\s*watch\s*(\d)\b/i],
+ ['apple-watch','Apple Watch',/\bapple\s*watch\s*(?:series\s*)?(\d{1,2})\b/i],
+ ['huawei-watch-gt','HUAWEI WATCH GT',/\bwatch\s*gt\s*(\d)\b/i],
+ ['huawei-watch-fit','HUAWEI WATCH FIT',/\bwatch\s*fit\s*(\d)\b/i],
+ ['huawei-band','HUAWEI Band',/\bhuawei\s*band\s*(\d{1,2})\b/i],
+ ['macbook-air-m','MacBook Air (M)',/\bmacbook\s*air[^]*?\bm\s*(\d)\b/i],
+ ['macbook-pro-m','MacBook Pro (M)',/\bmacbook\s*pro[^]*?\bm\s*(\d)\b/i],
+ ['redmi-note','Redmi Note',/\bredmi\s*note\s*(\d{1,2})\b/i],
+ ['oppo-reno','OPPO Reno',/\breno\s*(\d{1,2})\b/i],
+ ['poco-f','POCO F',/\bpoco\s*f\s*(\d{1,2})\b/i],
+ ['poco-m','POCO M',/\bpoco\s*m\s*(\d{1,2})\b/i],
+ ['poco-x','POCO X',/\bpoco\s*x\s*(\d{1,2})\b/i],
+ ['playstation','PlayStation',/\bplaystation\s*(\d)\b/i],
+ ['jbl-flip','JBL Flip',/\bjbl\s*flip\s*(\d)\b/i],
+ ['jbl-charge','JBL Charge',/\bjbl\s*charge\s*(\d)\b/i],
+ ['jbl-go','JBL GO',/\bjbl\s*go\s*(\d)\b/i]
+];
+function generationOf(p){
+ if(!p||ACC.test(p.name))return null;
+ for(var i=0;i<FAMILIES.length;i++){
+  var m=p.name.match(FAMILIES[i][2]);
+  if(m)return {family:FAMILIES[i][0],label:FAMILIES[i][1],version:+m[1]};
+ }
+ return null;
+}
+function generationInfo(p){
+ var g=generationOf(p);if(!g)return null;
+ var kin=PRODUCTS.filter(function(x){
+  if(x.id===p.id||!quality(x))return false;
+  var gx=generationOf(x);return gx&&gx.family===g.family;
+ }).map(function(x){return {p:x,version:generationOf(x).version}});
+ function pick(list){
+  if(!list.length)return null;
+  var same=list.filter(function(x){return x.p.market===p.market});
+  var pool=same.length?same:list;
+  pool.sort(function(a,b){return a.p.price-b.p.price});
+  return pool[0];
+ }
+ var newerVers=kin.filter(function(x){return x.version>g.version}).map(function(x){return x.version});
+ var olderVers=kin.filter(function(x){return x.version<g.version}).map(function(x){return x.version});
+ var newer=newerVers.length?pick(kin.filter(function(x){return x.version===Math.min.apply(null,newerVers)})):null;
+ var older=olderVers.length?pick(kin.filter(function(x){return x.version===Math.max.apply(null,olderVers)})):null;
+ return {g:g,newer:newer,older:older,kinCount:kin.length};
+}
+function genLine(p,item,kind){
+ if(!item)return '';
+ var x=item.p,same=x.market===p.market;
+ var price=same
+  ? 'سعره المسجل '+fmt(x.price)+' '+CUR[x.currency]+' ('+(x.price>p.price?'أغلى من ده بـ'+fmt(x.price-p.price)+' '+CUR[p.currency]:x.price<p.price?'أرخص من ده بـ'+fmt(p.price-x.price)+' '+CUR[p.currency]:'نفس السعر المسجل')+')'
+  : 'موجود عندنا في '+MARKET[x.market]+' بسعر مسجل '+fmt(x.price)+' '+CUR[x.currency]+' (عملة وسوق مختلفين، فالمقارنة السعرية المباشرة مش دقيقة)';
+ return '<p>'+(kind==='newer'?'⬆️ فيه <b>جيل أحدث</b> في كتالوجنا: ':'⬇️ فيه <b>جيل أقدم</b> في كتالوجنا: ')
+  +'<a href="#product-'+x.id+'">'+esc(x.name)+'</a> — '+price+'.</p>';
+}
+function generationHtml(p){
+ var info=generationInfo(p);if(!info)return '';
+ var body='';
+ if(info.newer||info.older){
+  body=genLine(p,info.newer,'newer')+genLine(p,info.older,'older');
+ }else{
+  body='<p>ما فيش جيل أحدث أو أقدم من عائلة '+esc(info.g.label)+' في كتالوجنا حاليًا.</p>';
+ }
+ return '<section class="r9Box" id="scGeneration"><h3>🧬 جيل المنتج</h3>'
+  +'<p>ده <b>'+esc(info.g.label)+' '+info.g.version+'</b> حسب رقم الموديل في اسمه. الرقم الأعلى معناه جيل أحدث في ترقيم الشركة، وتاريخ الإصدار نفسه <b>غير مذكور عندنا</b> فمش هنخترعه.</p>'
+  +body+'</section>';
+}
+
+/* ===== 2) Fair-price reference (recorded prices only, declared confidence) ===== */
+function quantile(sorted,q){
+ if(!sorted.length)return 0;
+ var pos=(sorted.length-1)*q,base=Math.floor(pos),rest=pos-base;
+ return sorted[base+1]!==undefined?sorted[base]+rest*(sorted[base+1]-sorted[base]):sorted[base];
+}
+function fairPrice(p){
+ var sub=PRODUCTS.filter(function(x){return x.id!==p.id&&quality(x)&&x.market===p.market&&p.subcategory&&x.subcategory===p.subcategory});
+ var useSub=sub.length>=5;
+ /* لو الفئة الفرعية صغيرة، نقارن بقسم المنتج في نطاق سعري قريب (0.3×–3×) عشان ما نخلطش مستويات مختلفة تمامًا */
+ var pool=useSub?sub:PRODUCTS.filter(function(x){return x.id!==p.id&&quality(x)&&x.market===p.market&&x.category===p.category&&x.price>=p.price*0.3&&x.price<=p.price*3});
+ var poolLabel=useSub?('فئة «'+p.subcategory+'» في '+MARKET[p.market]):('منتجات قسم «'+p.category+'» في '+MARKET[p.market]+' في نطاق سعري قريب من سعره');
+ var prices=pool.map(function(x){return x.price}).sort(function(a,b){return a-b});
+ if(prices.length<5)return {ok:false,poolSize:prices.length,poolLabel:poolLabel};
+ var q1=quantile(prices,0.25),med=quantile(prices,0.5),q3=quantile(prices,0.75);
+ var pos=p.price<q1?'below':(p.price>q3?'above':'within');
+ var conf=prices.length>=25?'عالية نسبيًا':(prices.length>=10?'متوسطة':'منخفضة');
+ if(!useSub&&conf==='عالية نسبيًا')conf='متوسطة'; /* تجميعة القسم أوسع من الفئة الفرعية */
+ if(!p.oldPrice||p.oldPrice<=p.price){if(conf==='عالية نسبيًا')conf='متوسطة';else if(conf==='متوسطة')conf='منخفضة'}
+ return {ok:true,poolSize:prices.length,poolLabel:poolLabel,q1:Math.round(q1),median:Math.round(med),q3:Math.round(q3),
+  pos:pos,vsMedian:pct(p.price,med),confidence:conf,recordedDiscount:disc(p)};
+}
+function fairHtml(p){
+ var f=fairPrice(p);
+ if(!f.ok){
+  return '<section class="r9Box" id="scFair"><h3>⚖️ السعر العادل؟</h3>'
+   +'<p>بياناتنا عن '+esc(f.poolLabel)+' قليلة ('+f.poolSize+' منتج بس)، فمش هنحكم على السعر. قارن بنفسك على صفحة المتجر قبل الدفع.</p></section>';
+ }
+ var verdict=f.pos==='below'?'أقل من النطاق المرجعي لفئته عندنا — دي علامة سعر كويس، بس اتأكد من المواصفات والنسخة على المتجر.'
+  :f.pos==='above'?'أعلى من النطاق المرجعي لفئته عندنا — قارن بالبدائل تحت قبل ما تدفع، يمكن فيه قيمة أحسن.'
+  :'جوه النطاق المرجعي المعتاد لفئته عندنا.';
+ return '<section class="r9Box" id="scFair"><h3>⚖️ السعر العادل؟</h3>'
+  +'<p>سعره المسجل <b>'+fmt(p.price)+' '+CUR[p.currency]+'</b> '+verdict+'</p>'
+  +'<details><summary>إزاي حسبناها؟</summary>'
+  +'<p>النطاق المرجعي من أسعار '+f.poolSize+' منتج في '+esc(f.poolLabel)+' في كتالوجنا: من '+fmt(f.q1)+' لـ '+fmt(f.q3)+' '+CUR[p.currency]
+  +'، والوسيط '+fmt(f.median)+' '+CUR[p.currency]+' (سعر المنتج ده '+(f.vsMedian>0?'أعلى من الوسيط بـ'+f.vsMedian+'%':f.vsMedian<0?'أقل من الوسيط بـ'+Math.abs(f.vsMedian)+'%':'عند الوسيط بالظبط')+').'
+  +(f.recordedDiscount?' وعندنا سعر قديم مسجل أعلى، بخصم مسجل '+f.recordedDiscount+'%.':' وما عندناش سعر قديم مسجل ليه للمقارنة.')
+  +'</p><p>مستوى الثقة: <b>'+f.confidence+'</b>. ده تقدير من بياناتنا المسجلة بس، مش سعر سوق مؤكد ولا ضمان إن المتجر هيبيع بنفس السعر دلوقتي — الفئة الواحدة فيها موديلات بمستويات مختلفة، فخده إشارة مش حكم نهائي.</p>'
+  +'</details></section>';
+}
+
+/* ===== 3) Gain / lose alternatives map ===== */
+function alternatives(p){
+ var pool=PRODUCTS.filter(function(x){
+  return x.id!==p.id&&quality(x)&&x.market===p.market&&x.category===p.category
+   &&x.price>=p.price*0.4&&x.price<=p.price*2;
+ }).map(function(x){
+  var s=(x.subcategory&&x.subcategory===p.subcategory?3:0)+(x.brand===p.brand?1:0)
+   -Math.abs(Math.log(x.price/p.price))*2+(x.valueScore||0)/100;
+  return {p:x,s:s};
+ }).sort(function(a,b){return b.s-a.s});
+ var out=[],seen={};
+ function take(pred){
+  for(var i=0;i<pool.length;i++){if(!seen[pool[i].p.id]&&pred(pool[i].p)){seen[pool[i].p.id]=1;out.push(pool[i].p);return}}
+ }
+ take(function(x){return x.price<p.price*0.95});
+ take(function(x){return x.price>p.price*1.05});
+ take(function(){return true});
+ take(function(){return true});
+ return out.slice(0,3);
+}
+function gainLose(p,x){
+ var gain=[],lose=[];
+ var dp=pct(x.price,p.price);
+ if(x.price<p.price)gain.push('أرخص بـ'+fmt(p.price-x.price)+' '+CUR[p.currency]+' ('+Math.abs(dp)+'% أقل من السعر المسجل)');
+ else if(x.price>p.price)lose.push('أغلى بـ'+fmt(x.price-p.price)+' '+CUR[p.currency]+' ('+dp+'% زيادة على السعر المسجل)');
+ else gain.push('نفس السعر المسجل بالظبط');
+ if(p.rating&&x.rating){
+  if(x.rating>=p.rating+0.2)gain.push('تقييمه المسجل أعلى: '+x.rating+' مقابل '+p.rating);
+  else if(x.rating<=p.rating-0.2)lose.push('تقييمه المسجل أقل: '+x.rating+' مقابل '+p.rating);
+ }else if(x.rating&&!p.rating)gain.push('عنده تقييم مسجل '+x.rating+'، والمنتج الأصلي تقييمه غير مسجل عندنا');
+ else if(!x.rating&&p.rating)lose.push('تقييمه غير مسجل عندنا، والأصلي تقييمه '+p.rating);
+ var dv=(x.valueScore||0)-(p.valueScore||0);
+ if(dv>=5)gain.push('قيمته مقابل سعره عندنا أعلى ('+(x.valueScore||0)+'/100 مقابل '+(p.valueScore||0)+'/100)');
+ else if(dv<=-5)lose.push('قيمته مقابل سعره عندنا أقل ('+(x.valueScore||0)+'/100 مقابل '+(p.valueScore||0)+'/100)');
+ if(disc(x)>=disc(p)+5)gain.push('خصمه المسجل أكبر: '+disc(x)+'% مقابل '+disc(p)+'%');
+ var pro=scList(x.pros)[0];if(pro)gain.push('نقطة قوته المسجلة: '+pro);
+ var con=scList(x.cons)[0];if(con)lose.push('خد بالك منه: '+con);
+ if(!lose.length)lose.push('ما لقيناش تضحية واضحة في بياناتنا المسجلة — راجع مواصفاته على المتجر برضه');
+ return {gain:gain,lose:lose};
+}
+function gainLoseHtml(p){
+ var alts=alternatives(p);
+ if(!alts.length)return '';
+ return '<section class="r9Box" id="scGainLose"><h3>🗺️ لو بدّلت.. هتكسب إيه وتخسر إيه؟</h3>'
+  +'<p>بدائل من نفس القسم والسوق في كتالوجنا، والمقارنة من الأسعار والتقييمات والمواصفات المسجلة عندنا بس.</p>'
+  +alts.map(function(x){
+    var gl=gainLose(p,x);
+    return '<div class="r9Alt"><p><a href="#product-'+x.id+'"><b>'+esc(x.name)+'</b></a><br>'
+     +'<span class="price">'+fmt(x.price)+' '+CUR[x.currency]+'</span> <span class="priceDate">'+scPriceDate(x)+'</span></p>'
+     +'<p>✅ <b>هتكسب:</b> '+gl.gain.map(esc).join('؛ ')+'</p>'
+     +'<p>⚠️ <b>هتخسر / خد بالك:</b> '+gl.lose.map(esc).join('؛ ')+'</p>'
+     +buyBtn(x)+'</div>';
+   }).join('')
+  +'</section>';
+}
+
+/* ===== 4) Before-you-pay checklist ===== */
+var CHECK_GROUPS=[
+ ['🛡️ الضمان',['الضمان محلي ولا دولي؟ ومدته قد إيه؟','الضمان من الوكيل ولا من البائع نفسه؟','فيه فاتورة ضريبية هتوصلك مع المنتج؟']],
+ ['🏪 البائع',['مين البائع بالظبط على صفحة المنتج: المتجر نفسه ولا بائع خارجي؟','تقييم البائع وعدد تقييماته على المتجر عامل إزاي؟','النسخة دي بتاعة أي سوق؟ (محلية / شرق أوسط / دولية)']],
+ ['↩️ الإرجاع والاستبدال',['مدة الإرجاع كام يوم؟ وبأي حالة لازم يرجع المنتج؟','مين بيتحمل تكلفة الشحن في الإرجاع؟','لو وصل تالف أو غلط، إيه خطوات الاستبدال؟']],
+ ['📦 محتويات العبوة والمواصفات',['إيه اللي جوه العلبة بالظبط؟ (شاحن/كابل/جراب موجودين ولا لأ)','اللون والمساحة والمقاس اللي اخترتهم هم اللي في السلة؟','الفولت والفيشة مناسبين لبلدك؟ ولو جهاز: قدرته وواته مناسبين؟','لو مكمل أو منتج عناية: تاريخ الصلاحية والحجم مكتوبين؟']],
+ ['💰 السعر النهائي',['السعر النهائي بعد الشحن والرسوم هو اللي كنت متوقعه؟','لو بتشتري من نون السعودية أو الإمارات: طبّقت كود EKHTYARAK؟ (الكود لنون الخليج بس، مش لأمازون مصر)','السعر اللي شفته عندنا مسجل بتاريخه وقابل للتغيير — السعر اللي على المتجر دلوقتي هو المعتمد']]
+];
+function renderBeforeYouPay(){
+ var root=$('beforeYouPayRoot');if(!root)return;
+ root.innerHTML='<h2>🧾 قبل ما تدفع</h2>'
+  +'<p>دقيقة واحدة من التحقق قبل الدفع توفر عليك مرتجعات ووجع دماغ. دي قائمة عامة، مش حكم على بائع بعينه — الإجابات الحقيقية على صفحة المنتج عند المتجر.</p>'
+  +'<p><b id="r9CheckCount">علّمت على 0 من '+CHECK_GROUPS.reduce(function(a,g){return a+g[1].length},0)+'</b></p>'
+  +CHECK_GROUPS.map(function(g){
+    return '<div class="r9Box"><h3>'+g[0]+'</h3>'+g[1].map(function(item){
+      return '<label class="r9Check"><input type="checkbox" onchange="scR9CheckCount()"> '+esc(item)+'</label>';
+     }).join('')+'</div>';
+   }).join('')
+  +'<div class="r9Box"><h3>🔗 اتأكد من المصدر الرسمي</h3>'
+  +'<p>راجع صفحة المنتج والبائع وسياسة الإرجاع على المتجر نفسه قبل الدفع:</p>'
+  +'<div class="chipRow"><a class="chip" href="https://www.noon.com/" target="_blank" rel="noopener">نون الرسمي</a>'
+  +'<a class="chip" href="https://www.amazon.eg/" target="_blank" rel="noopener">أمازون مصر الرسمي</a>'
+  +'<a class="chip" href="#glossary">📖 قاموس المصطلحات</a>'
+  +'<a class="chip" href="#compare-link">🔗 قارن من رابط</a></div>'
+  +'<p class="priceDate">الأسعار عندنا مسجلة بتاريخها وقابلة للتغيير. كود EKHTYARAK لنون السعودية والإمارات بس.</p></div>';
+ if(typeof scTrack==='function')scTrack('before_you_pay_view',{section:'before_you_pay'});
+}
+window.scR9CheckCount=function(){
+ var boxes=document.querySelectorAll('#beforeYouPayRoot input[type=checkbox]');
+ var done=0;boxes.forEach(function(b){if(b.checked)done++});
+ var el=$('r9CheckCount');
+ if(el)el.textContent=done===boxes.length?'✅ خلصت القائمة كلها — ادفع وانت مطمن':'علّمت على '+done+' من '+boxes.length;
+};
+
+/* ===== 5) Glossary (simple explanations + real catalog products containing the term) ===== */
+var GLOSSARY=[
+ ['AMOLED',['amoled'],'نوع شاشة ألوانه قوية وسواده حقيقي، وبيوفر بطارية لما الشاشة غامقة.','يهمك لو بتتفرج فيديو كتير أو عايز شاشة واضحة في الشمس.'],
+ ['OLED',['oled','amoled'],'شاشة كل بكسل فيها بينور لوحده، فالأسود أسود فعلًا والتباين عالي.','ممتازة للأفلام والألعاب، وسعرها عادة أعلى من LCD.'],
+ ['LCD',['lcd'],'شاشة بإضاءة خلفية، أرخص عادة بس السواد فيها رمادي شوية.','اختيار اقتصادي كويس للاستخدام اليومي العادي.'],
+ ['ANC — عزل الضوضاء النشط',['anc','عزل ضوضاء','عزل الضوضاء'],'السماعة بتسمع الضوضاء اللي حواليك وتلغيها بصوت معاكس، فتسمع أوضح في الزحمة.','مهم في المواصلات والمكتب المفتوح، وأقل أهمية في مكان هادي.'],
+ ['GaN',['gan'],'تقنية شواحن أصغر حجمًا وأقل سخونية لنفس القدرة.','شاحن أصغر في الشنطة بيشحن بسرعة، بس اتأكد من الوات والمنافذ.'],
+ ['Inverter — إنفرتر',['inverter','انفرتر','إنفرتر'],'الموتور بيشتغل بسرعات متغيرة بدل تشغيل وفصل كامل، فبيوفر كهربا وبيبقى أهدى.','يفرق في التكييفات والغسالات والتلاجات اللي شغالة ساعات طويلة.'],
+ ['IP67',['ip67'],'مقاومة غبار كاملة، ومياه لحد متر لمدة 30 دقيقة حسب اختبار المعيار.','حماية من المطر والوقعات في المياه، مش دعوة للغطس أو السباحة بيه.'],
+ ['IP68',['ip68'],'مقاومة غبار كاملة ومياه أعمق من IP67 حسب ما الشركة معلنة.','أقوى في المياه من IP67، بس راجع عمق ومدة الشركة قبل أي تجربة.'],
+ ['mAh — مللي أمبير',['mah','مللي أمبير'],'سعة البطارية: الرقم الأكبر يعني شحن أكتر نظريًا.','في الباور بانك اللي بيوصلك فعليًا أقل من المكتوب بسبب فقد التحويل — جرّب حاسبة الباور بانك عندنا.'],
+ ['Hz — هرتز',['hz'],'معدل تحديث الشاشة في الثانية: 120Hz أنعم في التمرير من 60Hz.','يفرق في السلاسة والألعاب، وبيستهلك بطارية أكتر.'],
+ ['5G',['5g'],'جيل شبكات موبايل أسرع من 4G لو الشبكة والتغطية متاحين عندك.','ما تدفعش زيادة عشانه لو منطقتك لسه من غير تغطية 5G.'],
+ ['EDP — أو دو بارفان',['edp','أو دو بارفان','eau de parfum'],'تركيز عطر أعلى عادة من EDT، فثباته وفوحانه أقوى غالبًا.','لو عايز ثبات أطول اختار EDP، بس الثبات بيختلف من عطر لعطر وجلد لجلد.'],
+ ['EDT — أو دو تواليت',['edt','أو دو تواليت','eau de toilette'],'تركيز عطر أخف من EDP، مناسب للنهار والاستخدام اليومي.','أخف وأرخص غالبًا، بس ممكن يحتاج تجديد خلال اليوم.'],
+ ['Monohydrate — مونوهيدرات',['monohydrate','مونوهيدرات'],'الصورة الشائعة والمدروسة من الكرياتين كمكمل غذائي.','راجع الملصق والمكونات، والمكمل مش دواء — لو عندك حالة صحية اسأل مختص.'],
+ ['USB-C',['usb-c','type-c'],'منفذ شحن ونقل بيانات حديث، بيتركب على أي وش.','اتأكد إن الكابل والشاحن بيدعموا سرعة الشحن اللي جهازك بيقبلها.'],
+ ['Bluetooth — بلوتوث',['bluetooth','بلوتوث'],'اتصال لاسلكي قصير المدى للسماعات والساعات والإكسسوارات.','الإصدار الأحدث غالبًا ثبات ومدى وبطارية أحسن، بس التوافق مع جهازك هو الأساس.'],
+ ['SSD',['ssd'],'وحدة تخزين سريعة من غير أجزاء متحركة، بتسرّع فتح الجهاز والبرامج.','أهم ترقية لسرعة لابتوب قديم، وراجع نوع المنفذ والحجم قبل الشراء.'],
+ ['RAM — رام',['رام',' ram'],'ذاكرة مؤقتة للبرامج المفتوحة: الأكبر يعني تعدد مهام أنعم.','8 جيجا بداية كويسة للموبايل المتوسط، والألعاب والمونتاج بيحتاجوا أكتر.'],
+ ['SPF — عامل الحماية من الشمس',['spf'],'رقم حماية واقي الشمس من الأشعة فوق البنفسجية حسب اختبار المنتج.','الرقم لوحده مش كفاية: الكمية وإعادة الدهان حسب تعليمات العبوة أهم.'],
+ ['هيالورونيك أسيد',['هيالورونيك','hyaluronic'],'مكون مرطب بيجذب المياه للبشرة وبيخليها أنعم.','مناسب لمعظم أنواع البشرة، والنتيجة بتختلف حسب التركيبة كلها مش المكون لوحده.'],
+ ['فيتامين سي',['فيتامين سي','vitamin c'],'مكون شائع في منتجات العناية لتفتيح مظهر البشرة ودعم نضارتها.','ابدأ بتركيز خفيف لو بشرتك حساسة، وجرّب على منطقة صغيرة الأول.'],
+ ['عود',['عود'],'مكون عطري شرقي فخم، ريحته دافية وخشبية وثباته عالي غالبًا.','قوي ومناسب للمناسبات والليل، وممكن يبقى تقيل على اللي بيحب الروائح الخفيفة.'],
+ ['مسك',['مسك','musk'],'مكون عطري ناعم ونظيف، بيضيف ثبات ودفء للعطر.','مناسب للي بيحب ريحة هادية قريبة من الجلد.'],
+ ['شحن سريع',['شحن سريع','fast charging'],'شحن بقدرة وات أعلى من العادي، فالبطارية تتملي في وقت أقل.','لازم الشاحن والكابل والجهاز كلهم يدعموا نفس القدرة عشان تستفيد فعلًا.'],
+ ['وات W',['وات'],'وحدة قدرة الكهربا: في الشواحن الرقم الأعلى أسرع، وفي الأجهزة الرقم الأعلى استهلاك أكتر.','قارن الوات باحتياج جهازك، وما تشتريش شاحن أضعف من اللي جهازك بيقبله.']
+];
+function termHit(h,syn){
+ /* مصطلحات لاتينية قصيرة تتطابق ككلمة كاملة عشان ما تلقطش حروف جوه كلمات تانية */
+ if(/^[a-z0-9-]+$/.test(syn))return new RegExp('(^|[^a-z])'+syn.replace(/-/g,'\\-')+'\\b').test(h);
+ return h.indexOf(syn)>-1;
+}
+function glossaryProducts(term){
+ var syns=term[1];
+ return PRODUCTS.filter(function(p){
+  if(!quality(p))return false;
+  var h=hay(p);
+  return syns.some(function(s){return termHit(h,s)});
+ }).sort(function(a,b){return (b.valueScore||0)-(a.valueScore||0)});
+}
+function renderGlossary(){
+ var root=$('glossaryRoot');if(!root)return;
+ root.innerHTML='<h2>📖 قاموس المصطلحات</h2>'
+  +'<p>يعني إيه المصطلح ده، ويفرق معاك إمتى، ومنتجات من كتالوجنا مكتوب فيها المصطلح فعلًا.</p>'
+  +'<div class="r9Box"><label>دور على مصطلح<br><input id="r9GlossSearch" type="search" placeholder="مثال: ANC أو عود" oninput="scR9GlossFilter(this.value)"></label></div>'
+  +GLOSSARY.map(function(term,i){
+    var prods=glossaryProducts(term);
+    return '<div class="r9Box r9Term" data-term="'+esc((term[0]+' '+term[1].join(' ')).toLowerCase())+'">'
+     +'<h3>'+esc(term[0])+'</h3><p>'+esc(term[2])+'</p><p><b>يفرق معاك إمتى؟</b> '+esc(term[3])+'</p>'
+     +(prods.length
+       ?'<p class="priceDate">موجود في '+prods.length+' منتج في كتالوجنا، منها:</p><div class="chipRow">'
+        +prods.slice(0,4).map(function(p){return '<a class="chip" href="#product-'+p.id+'">'+esc(p.name.slice(0,45))+' — '+fmt(p.price)+' '+CUR[p.currency]+'</a>'}).join('')
+        +'</div>'
+       :'<p class="priceDate">ما عندناش منتج مكتوب فيه المصطلح ده في كتالوجنا حاليًا.</p>')
+     +'</div>';
+   }).join('')
+  +'<p class="priceDate">الأسعار مسجلة وقابلة للتغيير على المتجر.</p>';
+ if(typeof scTrack==='function')scTrack('glossary_view',{section:'glossary'});
+}
+window.scR9GlossFilter=function(q){
+ q=String(q||'').trim().toLowerCase();
+ document.querySelectorAll('.r9Term').forEach(function(el){
+  el.style.display=(!q||el.dataset.term.indexOf(q)>-1)?'':'none';
+ });
+};
+
+/* ===== Injection + pages + one small home section ===== */
+function injectProductExtras(){
+ var h=location.hash,id=null,root=null;
+ if(h.indexOf('#product-')===0){id=+h.slice(9);root=$('ppWrap')}
+ else if(h.indexOf('#model-')===0){id=+((h.match(/-(\d+)$/)||[])[1]);root=$('modelRoot')}
+ var p=byId(id);
+ if(!p||!root||root.querySelector('#scR9Extras'))return;
+ var div=document.createElement('div');div.id='scR9Extras';
+ div.innerHTML=generationHtml(p)+fairHtml(p)+gainLoseHtml(p);
+ root.appendChild(div);
+}
+function injectCss(){
+ if($('r9Css'))return;
+ var st=document.createElement('style');st.id='r9Css';
+ st.textContent='.r9Box{background:#fffdf4;border:1px solid #f0e3b2;border-radius:16px;padding:14px 16px;margin:14px 0}'
+ +'.r9Alt{border-top:1px dashed #e5d9a8;padding:10px 0}'
+ +'.r9Check{display:block;margin:8px 0;cursor:pointer}'
+ +'.r9Box input[type=search]{width:100%;max-width:320px;padding:10px;border-radius:10px;border:1px solid #ddd;margin-top:4px}';
+ document.head.appendChild(st);
+}
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ [['page-before-you-pay','before-you-pay','34','<section><div id="beforeYouPayRoot"></div></section>'],
+  ['page-glossary','glossary','35','<section><div id="glossaryRoot"></div></section>']
+ ].forEach(function(cfg){
+  if($(cfg[0]))return;
+  var d=document.createElement('div');d.className='page';d.id=cfg[0];
+  d.dataset.page=cfg[2];d.dataset.key=cfg[1];d.innerHTML=cfg[3];main.appendChild(d);
+ });
+ var home=$('page-home');
+ if(home&&!$('homeRound9')){
+  var sec=document.createElement('section');sec.id='homeRound9';
+  sec.innerHTML='<h2>🧾 قبل ما تدفع</h2>'
+   +'<p>قائمة تحقق سريعة للضمان والبائع والإرجاع، وقاموس بيشرح المصطلحات ببساطة. وفي صفحة كل منتج هتلاقي جيله، وحكم على سعره، وبدائله بمكسبها وتضحيتها.</p>'
+   +'<div class="chipRow"><a class="chip" href="#before-you-pay">🧾 قائمة قبل ما تدفع</a>'
+   +'<a class="chip" href="#glossary">📖 قاموس المصطلحات</a></div>';
+  var anchor=$('homeRound8');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
+ }
+}
+function round9Hash(){
+ var h=location.hash;
+ if(h==='#before-you-pay'){if(typeof showPage==='function')showPage('before-you-pay');renderBeforeYouPay();return true}
+ if(h==='#glossary'){if(typeof showPage==='function')showPage('glossary');renderGlossary();return true}
+ if(h.indexOf('#product-')===0||h.indexOf('#model-')===0){setTimeout(injectProductExtras,120);setTimeout(injectProductExtras,550)}
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round9Hash);
+ if(typeof MutationObserver!=='undefined'){
+  ['ppWrap','modelRoot'].forEach(function(id){
+   var el=$(id);if(!el)return;
+   new MutationObserver(function(){injectProductExtras()}).observe(el,{childList:true});
+  });
+ }
+ round9Hash();
+}
+window.scR9={generationOf:generationOf,generationInfo:generationInfo,generationHtml:generationHtml,
+ fairPrice:fairPrice,fairHtml:fairHtml,alternatives:alternatives,gainLose:gainLose,gainLoseHtml:gainLoseHtml,
+ glossary:GLOSSARY,glossaryProducts:glossaryProducts,checkGroups:CHECK_GROUPS,
+ renderBeforeYouPay:renderBeforeYouPay,renderGlossary:renderGlossary};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 </body>
 </html>
