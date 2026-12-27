@@ -5455,5 +5455,467 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 14: weekly top 3, high-click diagnosis, worth-the-difference, smart guide links =====
+   Simplicity first: no new home sections; two light footer links only.
+   Honesty rules:
+   - "Top 3 of the week" is computed from recorded catalog data (value score,
+     recorded rating, recorded discount). It is NOT sales data and not a claim
+     that prices were re-checked today; every card shows its recorded price/date.
+   - The site does not know orders. High buy-clicks with "no known orders" only
+     means no order is visible to us here; noon affiliate orders appear delayed
+     (~15 days) and Amazon orders live in Associates reports.
+   - Worth-the-difference verdicts are analytical, from recorded data only.
+   - EKHTYARAK = noon Saudi Arabia + UAE only, never Amazon. Affiliate links
+     are never modified. New products enter automatically via PRODUCTS, but
+     only quality-gated products can be featured. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc14(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function guides(){return (typeof GUIDES!=='undefined'&&Array.isArray(GUIDES))?GUIDES:[]}
+function byId(id){return prods().filter(function(p){return p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR14={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR14[p.currency]||p.currency)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function disc(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,disc(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc14(p.imageUrl)+'" alt="'+esc14(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc14(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc14(price(p))+'</b> <span>'+esc14(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc14(MKT[p.market]||p.market)+' · '+esc14(p.category||'')+'</p>'
+  +(extra||'')+buy(p)+'</article>';
+}
+function couponNote(){
+ return '<p class="r11Note">الأسعار مسجلة بتاريخ فحصها وقابلة للتغيير، والسعر النهائي على المتجر. '
+  +'في السعودية والإمارات على نون جرّب كود <b>EKHTYARAK</b> — <a href="#coupon">شروط الكوبون</a>. '
+  +'الكود مش لأمازون مصر.</p>';
+}
+
+/* ---------- 1) #top3-week: best 3 per category and country, with reasons ---------- */
+function reasons(p,rank){
+ var out=[];
+ if(rank===0)out.push('الأعلى ترتيبًا في فئته وبلده ببياناتنا المسجلة');
+ if(p.valueScore>=85)out.push('قيمة عالية '+p.valueScore+'/100');
+ else if(p.valueScore)out.push('قيمة '+p.valueScore+'/100');
+ if(p.rating>=4.5)out.push('تقييم مسجل ★ '+p.rating);
+ else if(p.rating)out.push('تقييم مسجل ★ '+p.rating);
+ else out.push('تقييم غير مسجل عندنا');
+ if(disc(p)>=20)out.push('أقل '+disc(p)+'% من سعره القديم المسجل');
+ if(mainPro(p))out.push(mainPro(p));
+ if(p.suitableFor)out.push('يناسب: '+p.suitableFor);
+ return out.slice(0,4);
+}
+function top3Data(){
+ var groups={};
+ prods().filter(function(p){return p.price>0&&quality(p)&&p.category&&MKT[p.market]})
+  .forEach(function(p){
+   var k=p.market+'|'+p.category;
+   if(!groups[k])groups[k]={market:p.market,category:p.category,items:[]};
+   groups[k].items.push(p);
+  });
+ return Object.keys(groups).map(function(k){
+   var g=groups[k];
+   g.count=g.items.length;
+   g.items=g.items.sort(function(a,b){return score(b)-score(a)||(b.rating||0)-(a.rating||0)||a.price-b.price})
+    .slice(0,3).map(function(p,i){return {p:p,rank:i,reasons:reasons(p,i)}});
+   return g;
+  }).sort(function(a,b){
+   var order={egypt:0,saudi:1,uae:2};
+   return order[a.market]-order[b.market]||a.category.localeCompare(b.category,'ar');
+  });
+}
+var t3State={market:'egypt',category:''};
+window.scR14Top3Market=function(m){t3State.market=m;t3State.category='';renderTop3($('top3WeekRoot'))};
+window.scR14Top3Category=function(c){t3State.category=c;renderTop3($('top3WeekRoot'))};
+function renderTop3(root){
+ if(!root)return;
+ var all=top3Data(),groups=all.filter(function(g){return g.market===t3State.market});
+ if(!t3State.category||!groups.some(function(g){return g.category===t3State.category}))
+  t3State.category=groups.length?groups[0].category:'';
+ var group=groups.filter(function(g){return g.category===t3State.category})[0];
+ var marketChips=['egypt','saudi','uae'].map(function(m){
+  return '<button type="button" class="r12Chip'+(t3State.market===m?' on':'')
+   +'" onclick="scR14Top3Market(\''+m+'\')">'+MKT[m]+'</button>';
+ }).join('');
+ var catChips=groups.map(function(g){
+  return '<button type="button" class="r12Chip'+(t3State.category===g.category?' on':'')
+   +'" onclick="scR14Top3Category(\''+esc14(g.category).replace(/'/g,'')+'\')">'
+   +esc14(g.category)+' ('+g.items.length+')</button>';
+ }).join('');
+ var body=group
+  ?'<h3>أفضل '+group.items.length+' — '+esc14(group.category)+' في '+MKT[group.market]+'</h3>'
+   +(group.items.length<3?'<p>الفئة دي فيها '+group.items.length+' منتج بس ببيانات كاملة في البلد ده حاليًا، فمش هنكمل العدد بمنتجات ناقصة.</p>':'')
+   +'<div class="r11Grid">'+group.items.map(function(x){
+      return card(x.p,'<p class="r11Meta"><b>#'+(x.rank+1)+'</b></p><ul class="r14Reasons">'
+       +x.reasons.map(function(r){return '<li>'+esc14(r)+'</li>'}).join('')+'</ul>'
+       +'<p class="r11Meta">⚠ أهم عيب مسجل: '+esc14(mainCon(x.p))+'</p>');
+     }).join('')+'</div>'
+  :'<p>لسه ما فيش فئات ببيانات كاملة في البلد ده.</p>';
+ var summary='<h3>كل الفئات في '+MKT[t3State.market]+' — رقم 1 في كل فئة</h3><div class="r11Links">'
+  +groups.map(function(g){
+    return '<a href="#top3-week" onclick="scR14Top3Category(\''+esc14(g.category).replace(/'/g,'')+'\');return false">'
+     +esc14(g.category)+': '+esc14(g.items[0].p.name)+'</a>';
+   }).join('')+'</div>';
+ root.innerHTML='<h2>🏆 أفضل 3 هذا الأسبوع</h2>'
+  +'<p>ترتيب محسوب من <b>بياناتنا المسجلة</b> (القيمة والتقييم والخصم المسجلين) لكل فئة وبلد — '
+  +'ده مش ترتيب مبيعات، والأسعار بتاريخ فحصها وقابلة للتغيير. المنتج الجديد بيدخل الترتيب تلقائيًا '
+  +'بس لو بياناته كاملة.</p>'
+  +'<div class="r12Chips">'+marketChips+'</div>'
+  +'<div class="r12Chips r14CatChips">'+catChips+'</div>'
+  +body+summary+couponNote();
+}
+
+/* ---------- 2) Sales diagnosis: high clicks, no orders known to us ---------- */
+var HIGH_CLICKS=3;
+function highClickData(metrics){
+ var map={};
+ Object.keys(metrics||{}).forEach(function(k){
+  if(k==='_last')return;
+  var parts=k.split('|');
+  if(parts[0]!=='buy_click'||!parts[3])return;
+  var id=String(parts[3]);
+  if(!map[id])map[id]={id:+id,buys:0};
+  map[id].buys+=+metrics[k]||0;
+ });
+ return Object.keys(map).map(function(k){
+   var x=map[k];x.p=byId(x.id);return x;
+  }).filter(function(x){return x.p&&x.buys>=HIGH_CLICKS})
+   .sort(function(a,b){return b.buys-a.buys||score(b.p)-score(a.p)})
+   .slice(0,10);
+}
+function readMetrics(){
+ try{return JSON.parse(localStorage.getItem('sc_metrics_v1')||'{}')}catch(e){return {}}
+}
+function checklistHtml(){
+ var items=[
+  'افتح صفحة المنتج عندنا وقارن السعر المسجل وتاريخه بسعر المتجر دلوقتي — لو اتغير، حدّث السعر قبل ما تروج له.',
+  'اضغط زر الشراء واتأكد إن الرابط بيفتح نفس المنتج والموديل واللون/المقاس، ومتجر البلد الصح (نون السعودية/الإمارات أو أمازون مصر).',
+  'اتأكد إن الصورة والعنوان عندنا مطابقين لصفحة المتجر، وإن المنتج متوفر مش خارج المخزون.',
+  'لمنتجات نون: جرّب كود EKHTYARAK في السلة واتأكد إنه شغال حسب شروطه (10% حتى 75) — وما تذكرش الكود لأمازون مصر.',
+  'راجع البائع والضمان والإرجاع على صفحة المتجر، ولو حاجة اتغيرت عدّل الحكم/العيوب عندنا.',
+  'قارن ضغطات فترة معينة بطلبات نفس الفترة بعد ما تعدي مهلة ظهور بيانات نون (~15 يوم)، وما تحكمش من صفر طلبات ظاهر دلوقتي.'
+ ];
+ return '<h4>✅ قائمة مراجعة السعر والرابط</h4><ul class="r14Check">'
+  +items.map(function(x){return '<li><label><input type="checkbox"> '+esc14(x)+'</label></li>'}).join('')
+  +'</ul>';
+}
+function highClickHtml(items){
+ var head='<div class="r9Box" id="scR14HighClicks"><h3>🖱 ضغطات شراء عالية — وطلبات غير معروفة لينا هنا</h3>'
+  +'<p>الموقع نفسه <b>ما يعرفش الطلبات</b>: ضغطة الشراء معناها الزائر راح المتجر، مش إنه اشترى. '
+  +'طلبات نون بتظهر في لوحة الأفلييت متأخرة حوالي <b>15 يوم</b>، وطلبات أمازون في تقارير Associates، '
+  +'فـ«مافيش طلبات معروفة» هنا مش إثبات إن مافيش مبيعات. الأرقام دي من الجهاز والمتصفح ده بس.</p>';
+ if(!items.length)
+  return head+'<p>لسه ما فيش منتج وصل '+HIGH_CLICKS+' ضغطات شراء أو أكتر على الجهاز ده. '
+   +'لما منتج يعدي الحد ده هيظهر هنا للمراجعة.</p>'+checklistHtml()+'</div>';
+ return head+'<ul>'+items.map(function(x){
+   var p=x.p;
+   return '<li><a href="#product-'+p.id+'">'+esc14(p.name)+'</a> — <b>'+x.buys+' ضغط شراء</b> على الجهاز ده · '
+    +esc14(MKT[p.market]||p.market)+' · سعر مسجل '+esc14(price(p))+' ('+esc14(date(p))+') · '
+    +(p.noonUrl?'نون — راجع EKHTYARAK وشروطه':'أمازون مصر — من غير كود نون')+'</li>';
+  }).join('')+'</ul>'+checklistHtml()+'</div>';
+}
+function injectDiagnosis(){
+ var root=$('salesDiagnosisRoot');
+ if(!root||root.querySelector('#scR14HighClicks'))return;
+ var d=document.createElement('div');
+ d.innerHTML=highClickHtml(highClickData(readMetrics()));
+ /* put it right after the funnel/leak area: before "حسب المنتج" if present */
+ var heads=root.querySelectorAll('h3'),anchor=null;
+ heads.forEach(function(h){if(!anchor&&h.textContent.indexOf('حسب المنتج')>=0)anchor=h});
+ if(anchor)root.insertBefore(d.firstChild,anchor);else root.appendChild(d.firstChild);
+}
+
+/* ---------- 3) Worth the price difference? Real close pairs ---------- */
+function nameTokens(p){
+ var stop={'مع':1,'من':1,'في':1,'على':1,'لون':1,'أسود':1,'أبيض':1,'جديد':1,'أصلي':1};
+ return String(p.name||'').toLowerCase().split(/[^a-z0-9\u0600-\u06FF]+/)
+  .filter(function(w){return w.length>=4&&!stop[w]&&w!==String(p.brand||'').toLowerCase()&&!/^\d+$/.test(w)});
+}
+function reallyClose(a,b){
+ var tb={};nameTokens(b).forEach(function(w){tb[w]=1});
+ return nameTokens(a).some(function(w){return tb[w]});
+}
+function worthPairs(limit){
+ var groups={};
+ prods().filter(function(p){return p.price>0&&quality(p)&&p.category&&p.subcategory})
+  .forEach(function(p){
+   var k=p.market+'|'+p.category+'|'+p.subcategory;
+   if(!groups[k])groups[k]=[];groups[k].push(p);
+  });
+ var cand=[];
+ Object.keys(groups).forEach(function(k){
+  var arr=groups[k].sort(function(a,b){return a.price-b.price});
+  for(var i=0;i<arr.length;i++)for(var j=i+1;j<Math.min(arr.length,i+4);j++){
+   var cheap=arr[i],dear=arr[j],ratio=dear.price/cheap.price;
+   if(ratio<1.12||ratio>2.2||!reallyClose(cheap,dear))continue;
+   cand.push({cheap:cheap,dear:dear,ratio:ratio,
+    rank:score(cheap)+score(dear)-Math.abs(ratio-1.4)*25});
+  }
+ });
+ cand.sort(function(a,b){return b.rank-a.rank});
+ var out=[],used={},catCount={};
+ cand.forEach(function(x){
+  if(out.length>=(limit||24))return;
+  if(used[x.cheap.id]||used[x.dear.id])return;
+  var ck=x.cheap.market+'|'+x.cheap.category;
+  if((catCount[ck]||0)>=3)return;
+  used[x.cheap.id]=1;used[x.dear.id]=1;catCount[ck]=(catCount[ck]||0)+1;
+  x.slug=x.cheap.id+'-'+x.dear.id;out.push(x);
+ });
+ return out;
+}
+function worthVerdict(x){
+ var cheap=x.cheap,dear=x.dear,diff=dear.price-cheap.price,pct=Math.round((x.ratio-1)*100);
+ var adv=[];
+ if((dear.valueScore||0)>(cheap.valueScore||0))adv.push('قيمة أعلى ('+dear.valueScore+' مقابل '+cheap.valueScore+')');
+ if(dear.rating&&cheap.rating&&dear.rating>cheap.rating)adv.push('تقييم مسجل أعلى (★ '+dear.rating+' مقابل ★ '+cheap.rating+')');
+ if(mainPro(dear))adv.push(mainPro(dear));
+ var verdict;
+ if(score(dear)>=score(cheap)+8&&adv.length>=2)
+  verdict='الفرق يستحق غالبًا لو المزايا دي تهمك فعلًا — بس لو استخدامك بسيط، الأرخص هيقضي الغرض وتوفر '+Math.round(diff)+' '+(CUR14[cheap.currency]||'')+'.';
+ else if(score(cheap)>=score(dear))
+  verdict='غالبًا لا يستحق: الأرخص قيمته/تقييمه المسجلين مش أقل، فادفع الزيادة بس لو ميزة بعينها في الأغلى محتاجها فعلًا.';
+ else
+  verdict='على حسب استخدامك: الزيادة '+pct+'% مقابل مزايا مسجلة محدودة — لو الميزة الأساسية تفرق معاك يوميًا ادفعها، غير كده خليك في الأرخص.';
+ return {diff:diff,pct:pct,adv:adv,verdict:verdict};
+}
+function worthCard(p,label){
+ return card(p,'<p class="r11Meta"><b>'+label+'</b></p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc14(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ أهم عيب مسجل: '+esc14(mainCon(p))+'</p>'
+  +(p.suitableFor?'<p class="r11Meta">يناسب: '+esc14(p.suitableFor)+'</p>':''));
+}
+function renderWorth(root,slug){
+ if(!root)return;
+ var pairs=worthPairs(24);
+ if(slug){
+  var x=pairs.filter(function(y){return y.slug===slug})[0];
+  if(!x){
+   /* allow any real pair by ids, even if not in the featured list */
+   var ids=slug.split('-').map(Number),a=byId(ids[0]),b=byId(ids[1]);
+   if(a&&b&&a.market===b.market&&a.price>0&&b.price>0){
+    var cheap=a.price<=b.price?a:b,dear=cheap===a?b:a;
+    x={cheap:cheap,dear:dear,ratio:dear.price/cheap.price,slug:slug};
+   }
+  }
+  if(!x){root.innerHTML='<h2>هل يستحق فرق السعر؟</h2><p>المقارنة دي مش موجودة في كتالوجنا الحالي.</p><p><a href="#worth-it">شوف كل المقارنات</a></p>';return}
+  var v=worthVerdict(x);
+  root.innerHTML='<h2>هل يستحق فرق السعر؟</h2>'
+   +'<p><b>'+esc14(x.dear.name)+'</b> أغلى من <b>'+esc14(x.cheap.name)+'</b> بحوالي '
+   +'<b>'+esc14(Math.round(v.diff)+' '+(CUR14[x.cheap.currency]||''))+'</b> ('+v.pct+'%) '
+   +'بالأسعار المسجلة في '+esc14(MKT[x.cheap.market]||x.cheap.market)+' — '+esc14(x.cheap.category)+' / '+esc14(x.cheap.subcategory)+'.</p>'
+   +'<div class="r11Grid">'+worthCard(x.cheap,'الأرخص')+worthCard(x.dear,'الأغلى')+'</div>'
+   +'<div class="r9Box"><h3>هتكسب إيه بالزيادة؟</h3>'
+   +(v.adv.length?'<ul>'+v.adv.map(function(a){return '<li>'+esc14(a)+'</li>'}).join('')+'</ul>'
+                 :'<p>مش باين في بياناتنا المسجلة ميزة واضحة تبرر الزيادة.</p>')
+   +'<h3>حكمنا</h3><p>'+esc14(v.verdict)+'</p>'
+   +'<p class="r11Note">حكم تحليلي من الأسعار والتقييمات والقيمة المسجلين، مش تجربة شخصية. '
+   +'اتأكد من المواصفات والسعر النهائي على المتجر قبل الشراء.</p></div>'
+   +'<p><a href="#worth-it">← كل مقارنات فرق السعر</a> · <a href="#top3-week">أفضل 3 هذا الأسبوع</a></p>'
+   +couponNote();
+  return;
+ }
+ root.innerHTML='<h2>💸 هل يستحق فرق السعر؟</h2>'
+  +'<p>أزواج متقاربة حقيقية من كتالوجنا: نفس البلد والفئة الفرعية وسعر قريب، '
+  +'وبنحكم بصراحة الزيادة تستحق ولا الأرخص يكفي — من البيانات المسجلة بس.</p>'
+  +'<div class="r11Links">'+pairs.map(function(x){
+     var v=worthVerdict(x);
+     return '<a href="#worth-'+x.slug+'">'+esc14(x.cheap.name)+' ولا '+esc14(x.dear.name)
+      +'؟ (فرق '+v.pct+'% — '+esc14(MKT[x.cheap.market]||'')+')</a>';
+    }).join('')+'</div>'
+  +couponNote();
+}
+function injectWorthLink(){
+ if(location.hash.indexOf('#product-')!==0)return;
+ var root=$('ppWrap');if(!root||root.querySelector('#scR14Worth'))return;
+ var id=+location.hash.slice(9);
+ var x=worthPairs(24).filter(function(y){return y.cheap.id===id||y.dear.id===id})[0];
+ if(!x)return;
+ var d=document.createElement('p');d.id='scR14Worth';d.className='r14WorthLink';
+ d.innerHTML='💸 <a href="#worth-'+x.slug+'">هل يستحق فرق السعر مقارنة بـ'
+  +esc14(x.cheap.id===id?x.dear.name:x.cheap.name)+'؟</a>';
+ var anchor=root.querySelector('#scR13FollowRow')||root.querySelector('#scR12Share');
+ if(anchor&&anchor.nextSibling)root.insertBefore(d,anchor.nextSibling);else root.appendChild(d);
+}
+
+/* ---------- 4) Smart internal links inside guides ---------- */
+var GUIDE_KEYS={
+ 'موبايلات':['موبايل','هاتف','كاميرا','بطارية','شاشة'],
+ 'سماعات':['سماعة','عزل','ضوضاء','مذاكرة'],
+ 'لابتوبات':['لابتوب','جامعة','طالب'],
+ 'ساعات ذكية':['ساعة ذكية','ساعة'],
+ 'مطبخ':['قلاية','خلاط','مطبخ','فرن'],
+ 'أجهزة منزلية':['تكييف','انفرتر','مروحة','جهاز'],
+ 'إكسسوارات':['باور بانك','شاحن','كابل','حامل'],
+ 'أدوات كمبيوتر':['شاشة','مكتب','كيبورد','ماوس','لابتوب'],
+ 'رياضة ولياقة':['حذاء','جري','تمرين','رياضة']
+};
+function guideKeywords(g){
+ var base=GUIDE_KEYS[g.category]||[g.category];
+ var titleWords=String(g.title||'').split(/[\s:؟?،]+/).filter(function(w){return w.length>=4});
+ return base.concat(titleWords);
+}
+function guideRelated(g){
+ var keys=guideKeywords(g);
+ var scored=prods().filter(function(p){return p.price>0&&quality(p)}).map(function(p){
+   var hay=(p.name+' '+p.category+' '+(p.subcategory||'')+' '+(p.pros||'')+' '+(p.suitableFor||''));
+   var s=0;
+   if(p.category===g.category)s+=6;
+   keys.forEach(function(k){if(k&&hay.indexOf(k)>=0)s+=2});
+   return {p:p,s:s};
+  }).filter(function(x){return x.s>=6})
+   .sort(function(a,b){return b.s-a.s||score(b.p)-score(a.p)});
+ var products=[],seenMarket={};
+ scored.forEach(function(x){
+  if(products.length>=3)return;
+  /* prefer one per market first for breadth, then fill */
+  if(seenMarket[x.p.market]&&scored.length>6&&products.length<2)return;
+  seenMarket[x.p.market]=1;products.push(x.p);
+ });
+ if(products.length<3)scored.forEach(function(x){
+  if(products.length<3&&products.indexOf(x.p)<0)products.push(x.p);
+ });
+ var comparisons=[];
+ try{
+  if(typeof COMPARISONS!=='undefined'&&Array.isArray(COMPARISONS)){
+   comparisons=COMPARISONS.map(function(c){
+     var hay=(c.title||'')+' '+(c.cat||'');
+     var s=0;keys.forEach(function(k){if(k&&hay.indexOf(k)>=0)s+=2});
+     if(c.cat&&g.category&&c.cat.indexOf(g.category)>=0)s+=4;
+     return {c:c,s:s};
+    }).filter(function(x){return x.s>=4}).sort(function(a,b){return b.s-a.s})
+     .slice(0,2).map(function(x){return x.c});
+  }
+ }catch(e){}
+ var versus=[];
+ try{
+  if(window.scR5&&window.scR5.pairs){
+   versus=window.scR5.pairs().map(function(x){
+     var hay=(x.q||'')+' '+((x.a&&x.a.category)||'');
+     var s=0;keys.forEach(function(k){if(k&&hay.indexOf(k)>=0)s+=2});
+     if(x.a&&x.a.category===g.category)s+=4;
+     return {x:x,s:s};
+    }).filter(function(y){return y.s>=4}).sort(function(a,b){return b.s-a.s})
+     .slice(0,2).map(function(y){return y.x});
+  }
+ }catch(e){}
+ return {products:products,comparisons:comparisons,versus:versus};
+}
+function guideLinksHtml(g){
+ var r=guideRelated(g);
+ if(!r.products.length&&!r.comparisons.length&&!r.versus.length)return '';
+ return '<div class="r14GuideLinks"><h4>🔗 من كتالوجنا — مرتبط بالدليل ده</h4>'
+  +(r.products.length?'<div class="r11Links">'+r.products.map(function(p){
+     return '<a href="#product-'+p.id+'">'+esc14(p.name)+' — '+esc14(price(p))+' ('+esc14(MKT[p.market]||p.market)+')</a>';
+    }).join('')+'</div>':'')
+  +(r.comparisons.length?'<div class="r11Links">'+r.comparisons.map(function(c){
+     return '<a href="#compare-'+esc14(c.id)+'">⚖ '+esc14(c.title)+'</a>';
+    }).join('')+'</div>':'')
+  +(r.versus.length?'<div class="r11Links">'+r.versus.map(function(x){
+     return '<a href="#vs-'+esc14(x.slug)+'">🥊 '+esc14(x.q)+'</a>';
+    }).join('')+'</div>':'')
+  +'<p class="r11Note">الأسعار مسجلة وقابلة للتغيير؛ شوف الحكم والعيوب قبل الشراء. '
+  +'EKHTYARAK لنون السعودية والإمارات بس.</p></div>';
+}
+function injectGuideLinks(){
+ var listEl=$('guideList');if(!listEl)return;
+ var articles=listEl.querySelectorAll('article.guide');
+ var gs=guides();
+ articles.forEach(function(article,i){
+  if(article.querySelector('.r14GuideLinks'))return;
+  var g=gs[i];if(!g)return;
+  var html=guideLinksHtml(g);if(!html)return;
+  var d=document.createElement('div');d.innerHTML=html;
+  article.appendChild(d.firstChild);
+ });
+}
+
+/* ---------- pages, css, routing ---------- */
+function injectCss(){
+ if($('r14Css'))return;
+ var st=document.createElement('style');st.id='r14Css';
+ st.textContent='.r14Reasons{margin:0;padding-inline-start:18px;line-height:1.8;color:#444;font-size:14px}'
+ +'.r14CatChips{flex-wrap:wrap}'
+ +'.r14Check{line-height:2;padding-inline-start:20px}'
+ +'.r14Check input{width:18px;height:18px;vertical-align:middle}'
+ +'.r14GuideLinks{margin-top:12px;border-top:1px dashed #e5d48a;padding-top:10px}'
+ +'.r14GuideLinks h4{margin:0 0 8px}'
+ +'.r14WorthLink{margin:12px 0;font-size:16px}';
+ document.head.appendChild(st);
+}
+var PAGES=[
+ {key:'top3-week',root:'top3WeekRoot'},
+ {key:'worth-it',root:'worthItRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(54+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r14FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r14FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#top3-week">أفضل 3 هذا الأسبوع</a> · <a href="#worth-it">هل يستحق فرق السعر؟</a>';
+  footer.appendChild(nav);
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round14Hash(){
+ var h=location.hash;
+ if(h==='#top3-week'){if(typeof showPage==='function')showPage('top3-week');
+  renderTop3($('top3WeekRoot'));setTitle('أفضل 3 هذا الأسبوع | Smart Choice');return true}
+ if(h==='#worth-it'){if(typeof showPage==='function')showPage('worth-it');
+  renderWorth($('worthItRoot'));setTitle('هل يستحق فرق السعر؟ | Smart Choice');return true}
+ if(h.indexOf('#worth-')===0){if(typeof showPage==='function')showPage('worth-it');
+  renderWorth($('worthItRoot'),h.slice(7));setTitle('هل يستحق فرق السعر؟ | Smart Choice');return true}
+ if(h==='#sales-diagnosis'){setTimeout(injectDiagnosis,150);setTimeout(injectDiagnosis,600)}
+ if(h==='#guides'){setTimeout(injectGuideLinks,150);setTimeout(injectGuideLinks,600)}
+ if(h.indexOf('#product-')===0){setTimeout(injectWorthLink,250);setTimeout(injectWorthLink,800)}
+ return false;
+}
+function init(){
+ injectCss();injectPages();injectGuideLinks();
+ addEventListener('hashchange',round14Hash);
+ var diag=$('salesDiagnosisRoot');
+ if(diag&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectDiagnosis()}).observe(diag,{childList:true});
+ var gl=$('guideList');
+ if(gl&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectGuideLinks()}).observe(gl,{childList:true});
+ var pp=$('ppWrap');
+ if(pp&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectWorthLink()}).observe(pp,{childList:true});
+ round14Hash();
+}
+window.scR14={top3Data:top3Data,reasons:reasons,highClickData:highClickData,
+ highClickHtml:highClickHtml,checklistHtml:checklistHtml,worthPairs:worthPairs,
+ worthVerdict:worthVerdict,guideRelated:guideRelated,guideLinksHtml:guideLinksHtml,
+ renderTop3:renderTop3,renderWorth:renderWorth,HIGH_CLICKS:HIGH_CLICKS};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
