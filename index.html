@@ -301,6 +301,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <button class="chip" id="wishBtn" onclick="toggleWishOnly(this)">❤ المفضلة</button>
 </div>
 </div>
+<div class="scHeroAsk"><button type="button" onclick="window.scOpenAssistant&&window.scOpenAssistant()">🛍️ محتار؟ خليني أختارلك</button></div>
 <div class="trustStrip"><span>✓ مميزات وعيوب صريحة</span><span>✓ أسعار بتاريخ الفحص</span><span>✓ تحليل تحريري مش تجربة شخصية</span><span>✓ الشراء والدفع على أمازون أو نون</span></div>
 <div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></div>
 <section id="weeklyPick" class="weeklyPick" aria-label="اختيار الأسبوع"></section>
@@ -703,41 +704,60 @@ renderXCompare();
 render();
 </script>
 <style>
-#scChatBtn{position:fixed;bottom:18px;inset-inline-start:18px;z-index:80;background:#f59e0b;color:#fff;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+/* ===== Shopping consultant assistant 2026-12-27 ===== */
+#scChatBtn{position:fixed;bottom:88px;inset-inline-start:12px;z-index:80;background:#f59e0b;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
 #scChatBtn:hover{background:#d97706}
-#scChat{position:fixed;bottom:78px;inset-inline-start:18px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 110px));background:#fffdf4;border:1px solid #f3e5b8;border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
+#scInvite{position:fixed;bottom:140px;inset-inline-start:12px;z-index:80;background:#fff;border:1px solid #e5d9a8;border-radius:14px;padding:10px 12px;font-size:13.5px;box-shadow:0 10px 28px rgba(0,0,0,.18);display:none;max-width:230px}
+#scChat{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:90;width:min(400px,100vw);height:100dvh;background:#fffdf4;border-inline-end:1px solid #f3e5b8;box-shadow:16px 0 44px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
 #scChat.open{display:flex}
-#scChatHead{background:#fff3c4;padding:12px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f3e5b8}
+#scChatHead{background:#fff3c4;padding:12px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #f3e5b8}
 #scChatHead b{flex:1;font-size:16px}
-#scChatHead button{background:#fff;border:1px solid #e5d9a8;border-radius:10px;padding:5px 10px;font-size:15px}
+#scChatHead button{background:#fff;border:1px solid #e5d9a8;border-radius:10px;padding:5px 9px;font-size:14px;cursor:pointer}
 #scMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
-.scMsg{max-width:88%;padding:10px 12px;border-radius:14px;line-height:1.65;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.scMsg{max-width:92%;padding:10px 12px;border-radius:14px;line-height:1.65;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
 .scMsg.me{align-self:flex-start;background:#f59e0b;color:#fff;border-bottom-inline-start-radius:4px}
 .scMsg.bot{align-self:flex-end;background:#fff;border:1px solid #f0e2ae;border-bottom-inline-end-radius:4px}
 .scSrc{display:block;font-size:11px;color:#a16207;margin-top:6px}
-#scChips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
-#scChips button{background:#fff8d6;border:1px solid #e5d9a8;border-radius:999px;padding:6px 11px;font-size:13px}
+#scChips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 12px 10px}
+#scChips button{background:#fff8d6;border:1px solid #e5d9a8;border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer;font-family:inherit}
+#scChips button:hover{background:#ffe98a}
 #scForm{display:flex;gap:7px;padding:10px;border-top:1px solid #f3e5b8;background:#fff}
 #scInput{flex:1;border:1px solid #e5d9a8;border-radius:12px;padding:11px;font-size:15px;font-family:inherit;min-width:0}
-#scForm button{border:0;border-radius:12px;padding:0 15px;font-size:16px;background:#f59e0b;color:#fff;font-weight:700}
+#scForm button{border:0;border-radius:12px;padding:0 14px;font-size:15px;background:#f59e0b;color:#fff;font-weight:700;cursor:pointer}
 #scMic{background:#fff3c4!important;color:#92400e!important}
 #scMic.listening{background:#dc2626!important;color:#fff!important}
+.scCards{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.scCard{flex:0 0 218px;scroll-snap-align:start;background:#fff;border:1px solid #f0e2ae;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.scCard img{width:100%;height:130px;object-fit:contain;background:#fff;border-radius:10px}
+.scRole{align-self:flex-start;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.scCard h4{margin:0;font-size:14px;line-height:1.5}
+.scPrice{font-weight:900;font-size:16px}
+.scDate{font-size:11.5px;color:#777}
+.scWhy{font-size:13px;line-height:1.6}
+.scPro{font-size:12.5px;color:#166534}.scCon{font-size:12.5px;color:#b91c1c}
+.scCardBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.scCardBtns a,.scCardBtns button{text-align:center;border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none}
+.scBuy{background:#f59e0b;color:#fff!important;border:0;grid-column:1/-1}
+.scAlt{background:#fff8d6;color:#92400e;border:1px solid #e5d9a8}
+.scCmpTable{border-collapse:collapse;width:100%;font-size:12.5px}
+.scCmpTable td,.scCmpTable th{border:1px solid #f0e2ae;padding:6px;text-align:right;vertical-align:top}
+.scHeroAsk{margin:14px auto 2px}
+.scHeroAsk button{background:#f59e0b;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,.35)}
+@media(max-width:640px){#scChat{width:100vw}#scChatBtn{bottom:82px;padding:9px 13px;font-size:13px}}
 </style>
-<button id="scChatBtn" type="button" aria-label="افتح المساعد الذكي">💬 اسأل المساعد الذكي</button>
-<section id="scChat" aria-label="المساعد الذكي">
- <div id="scChatHead"><b>🤖 مساعد اختيارك الذكي</b>
+<button id="scChatBtn" type="button" aria-label="ساعدني أختار">🛍️ ساعدني أختار</button>
+<div id="scInvite" role="status">محتار تشتري إيه؟ دوس «ساعدني أختار» وأرشحلك من منتجاتنا الحقيقية.</div>
+<section id="scChat" aria-label="مساعد التسوق">
+ <div id="scChatHead"><b>🛍️ مساعد اختيارك الذكي</b>
   <button id="scSpeak" type="button" title="تشغيل/كتم صوت الردود" aria-label="تشغيل أو كتم صوت الردود">🔇</button>
+  <button id="scStopSpeak" type="button" title="إيقاف الصوت" aria-label="إيقاف الصوت">⏹</button>
+  <button id="scReplay" type="button" title="إعادة آخر رد صوتيًا" aria-label="إعادة آخر رد صوتيًا">↻</button>
   <button id="scClose" type="button" aria-label="إغلاق">✕</button></div>
  <div id="scMsgs"></div>
- <div id="scChips">
-  <button type="button">أفضل موبايل للتصوير؟</button>
-  <button type="button">عايز باور بانك قوي</button>
-  <button type="button">قلاية هوائية في الإمارات</button>
-  <button type="button">سماعات بعزل ضوضاء في السعودية</button>
- </div>
+ <div id="scChips"></div>
  <form id="scForm">
   <button id="scMic" type="button" title="اتكلم بدل ما تكتب" aria-label="إدخال صوتي">🎤</button>
-  <input id="scInput" type="text" placeholder="اسأل عن منتج أو ميزانية…" maxlength="500" autocomplete="off">
+  <input id="scInput" type="text" placeholder="اكتب أو اتكلم: موبايل تحت 10 آلاف للكاميرا…" maxlength="500" autocomplete="off">
   <button type="submit">ابعت</button>
  </form>
 </section>
@@ -745,123 +765,455 @@ render();
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var panel=$("scChat"),msgs=$("scMsgs"),input=$("scInput"),history=[],speakOn=false,greeted=false;
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var panel=$("scChat"),msgs=$("scMsgs"),input=$("scInput"),chipsBox=$("scChips");
+var CUR2={EGP:"جنيه",SAR:"ريال",AED:"درهم"},MKT={egypt:"مصر",saudi:"السعودية",uae:"الإمارات"};
+var speakOn=false,lastSpoken="",greeted=false,msgTimes=[],comparePair=[],lastPicks=[];
+var state={mode:null,cat:null,market:null,budget:null,priority:null,brand:null,gender:null};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")}
+function track(ev,params){try{if(typeof scTrack==="function")scTrack(ev,params||{})}catch(e){}}
+function priceDate(p){try{return scPriceDate(p)}catch(e){return "السعر مسجل بتاريخ الفحص وقابل للتغيير"}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function firstItem(v){try{var l=scList(v);return l[0]||""}catch(e){return String(v||"").split(/\n|•/)[0]||""}}
+function fmtN(n){return Number(n).toLocaleString("ar-EG",{maximumFractionDigits:2})}
+
+/* ---------- catalog config ---------- */
+var CATS=[
+ {id:"phones",label:"📱 موبايل",cats:["موبايلات"],k:["موبايل","هاتف","ايفون","iphone","galaxy","سامسونج موبايل"],pr:[["camera","الكاميرا والتصوير"],["gaming","الألعاب والأداء"],["battery","البطارية"],["value","أفضل قيمة"]]},
+ {id:"earbuds",label:"🎧 سماعات",cats:["سماعات"],k:["سماع","ايربودز","airpods","earbuds","هيدفون"],pr:[["sound","جودة الصوت"],["anc","عزل الضوضاء"],["calls","المكالمات"],["battery","البطارية"]]},
+ {id:"watches",label:"⌚ ساعة ذكية",cats:["ساعات ذكية"],k:["ساعه ذكيه","ساعة ذكية","smart watch","باند","سوار"],pr:[["android","مع أندرويد"],["iphone","مع آيفون"],["battery","البطارية"],["sport","الرياضة والصحة"]]},
+ {id:"laptops",label:"💻 لابتوب",cats:["لابتوبات","تابلت"],k:["لابتوب","ماك بوك","macbook","كمبيوتر","تابلت"],pr:[["study","الدراسة"],["work","الشغل"],["gaming","الألعاب"],["value","أفضل قيمة"]]},
+ {id:"perfumes",label:"🌸 عطور",cats:["عطور نسائية","عناية شخصية"],sub:["عطور","برفان","سبراي"],k:["عطر","برفان","perfume"],pr:[["men","رجالي"],["women","نسائي"],["daily","استخدام يومي"],["occasion","مناسبات"]]},
+ {id:"makeup",label:"💄 مكياج وجمال",cats:["مكياج وجمال"],k:["مكياج","ميكاب","ماسكارا","فاونديشن","روج","بلاشر"],pr:[["value","أفضل قيمة"],["rating","الأعلى تقييمًا"],["daily","استخدام يومي"]]},
+ {id:"skincare",label:"🧴 عناية بالبشرة والشعر",cats:["عناية شخصية","مكياج وجمال","حنة وعناية بنات"],sub:["بشرة","شعر","سيروم","غسول","حنة"],k:["بشره","سيروم","غسول","شعر","شامبو","حنه"],pr:[["skin","البشرة"],["hair","الشعر"],["value","أفضل قيمة"]]},
+ {id:"supplements",label:"💪 مكملات وبروتين",cats:["مكملات رياضية","بروتين ومكملات","كرياتين ولياقة"],k:["كرياتين","بروتين","واي","مكمل","creatine","protein"],pr:[["muscle","بناء عضلات"],["value","أفضل قيمة"],["creatine","كرياتين بس"],["protein","بروتين بس"]]},
+ {id:"airfryer",label:"🍟 قلاية هوائية",cats:["مطبخ"],sub:["قلايات"],k:["قلايه","اير فراير","air fryer"],pr:[["family","عيلة كبيرة"],["small","مساحة صغيرة"],["value","أفضل قيمة"]]},
+ {id:"kitchen",label:"🍳 أجهزة مطبخ",cats:["مطبخ"],k:["خلاط","مطبخ","غلايه","كبه","عجان"],pr:[["value","أفضل قيمة"],["power","القوة"],["daily","استخدام يومي"]]},
+ {id:"appliances",label:"🏠 أجهزة منزلية",cats:["أجهزة منزلية","المنزل"],k:["مكنسه","مكواه","جهاز منزلي","تنظيف"],pr:[["value","أفضل قيمة"],["power","القوة"],["daily","استخدام يومي"]]},
+ {id:"gaming",label:"🎮 جيمنج",cats:["جيمنج","ألعاب"],k:["جيمنج","بلايستيشن","ps5","يد تحكم","دراع","اكس بوكس","xbox"],pr:[["ps","بلايستيشن"],["xbox","إكس بوكس"],["pc","كمبيوتر"],["value","أفضل قيمة"]]},
+ {id:"power",label:"🔋 باور بانك وإكسسوارات",cats:["إكسسوارات"],k:["باور بانك","شاحن","كابل","حامل"],pr:[["capacity","سعة كبيرة"],["fast","شحن سريع"],["value","أفضل قيمة"]]},
+ {id:"fashion",label:"👕 ملابس",cats:["ملابس نسائية","ملابس رجالية"],k:["ملابس","لبس","حجاب","طرحه","هودي","تيشيرت"],pr:[["women","نسائي"],["men","رجالي"],["value","أفضل قيمة"]]}
+];
+var PRIORITY_WORDS={camera:["كاميرا","تصوير","صوره"],gaming:["العاب","جيمنج","اداء","معالج"],battery:["بطاريه","شحن"],value:["قيمه","رخيص","اقتصادي","سعر"],sound:["صوت","باس"],anc:["عزل","ضوضاء"],calls:["مكالمات","مايك"],android:["اندرويد","سامسونج"],iphone:["ايفون","ابل"],sport:["رياضه","صحه","جري"],study:["دراسه","جامعه","مذاكره"],work:["شغل","عمل","مونتاج"],men:["رجالي","للرجال"],women:["نسائي","للبنات","حريمي"],daily:["يومي","كل يوم"],occasion:["مناسبات","سهره","فرح"],rating:["تقييم"],skin:["بشره","وجه"],hair:["شعر"],muscle:["عضلات","تضخيم"],creatine:["كرياتين"],protein:["بروتين","واي"],family:["عيله","عائله","كبيره"],small:["صغيره","فردين"],power:["قوه","واط","قوي"],ps:["بلايستيشن","ps"],xbox:["اكس بوكس","xbox"],pc:["كمبيوتر","pc"],capacity:["سعه","mah","ملي امبير"],fast:["سريع","شحن سريع"]};
+var BRANDS=["samsung","سامسونج","apple","ابل","ايفون","xiaomi","شاومي","honor","هونر","oppo","اوبو","realme","ريلمي","huawei","هواوي","sony","سوني","jbl","anker","انكر","soundcore","philips","فيليبس","kenwood","كينوود","moulinex","مولينكس","tornado","تورنيدو","maybelline","ميبيلين","loreal","لوريال","adidas","اديداس","nike","نايك"];
+function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return null}
+
+/* ---------- parsing ---------- */
+function parseBudget(q){
+ var nq=norm(q),m=nq.match(/(\d[\d,\.]*)\s*(الاف|الف|k)?/);
+ if(!m)return null;var n=parseFloat(m[1].replace(/,/g,""));if(m[2])n*=1000;
+ if(!(n>0))return null;
+ if(n<20)return null; /* likely a model number, not a budget */
+ return n;
+}
+function parseText(q){
+ var nq=norm(q),out={};
+ for(var i=0;i<CATS.length;i++){var c=CATS[i];
+  if(c.k.some(function(k){return nq.indexOf(norm(k))>-1})){out.cat=c.id;break}}
+ if(/امارات|دبي|uae/.test(nq))out.market="uae";
+ else if(/سعود|رياض|جده|saudi/.test(nq))out.market="saudi";
+ else if(/مصر|قاهره|egypt/.test(nq))out.market="egypt";
+ var b=parseBudget(q);if(b)out.budget=b;
+ for(var pr in PRIORITY_WORDS){if(PRIORITY_WORDS[pr].some(function(k){return nq.indexOf(norm(k))>-1})){out.priority=pr;break}}
+ for(var j=0;j<BRANDS.length;j++){if(nq.indexOf(norm(BRANDS[j]))>-1){out.brand=BRANDS[j];break}}
+ if(/محتار|اقارن|مقارنه|ولا/.test(nq))out.mode="compare";
+ return out;
+}
+function applyParsed(p){["cat","market","budget","priority","brand","mode"].forEach(function(k){if(p[k]!=null)state[k]=p[k]})}
+function siteMarket(){try{if(typeof market!=="undefined"&&market)return market}catch(e){}
+ try{var m=localStorage.getItem("sc_market");if(m)return m}catch(e){}return null}
+
+/* ---------- recommendation engine: real catalog only ---------- */
+function inCat(p,c){
+ if(!c)return true;
+ if(c.cats.indexOf(p.category)>-1){
+  if(c.id==="perfumes")return /عطر|برفان|سبراي|perfume/i.test(p.name+" "+(p.subcategory||""));
+  if(c.id==="airfryer")return /قلاي|air fryer/i.test(p.name+" "+(p.subcategory||""));
+  if(c.id==="earbuds")return !/speaker|سبيكر|مكبر صوت/i.test(p.name+" "+(p.subcategory||""));
+  if(c.id==="skincare")return /بشر|شعر|سيروم|غسول|حنة|شامبو/i.test(p.name+" "+(p.subcategory||""));
+  return true;
+ }
+ return false;
+}
+function priorityHit(p,pr){
+ if(!pr||pr==="value")return 0;
+ var words=PRIORITY_WORDS[pr]||[],hay=norm(p.name+" "+(p.specs||"")+" "+(p.pros||"")+" "+(p.suitableFor||"")+" "+(p.subcategory||""));
+ return words.some(function(w){return hay.indexOf(norm(w))>-1})?1:0;
+}
+function score(p,st){
+ var s=0;
+ s+=(p.valueScore||0)*0.45;
+ s+=(p.rating||0)*8;
+ if(p.oldPrice&&p.oldPrice>p.price)s+=Math.min(15,(1-p.price/p.oldPrice)*40);
+ if(priorityHit(p,st.priority))s+=22;
+ if(st.brand){var ALIAS={"سامسونج":"samsung","ابل":"apple","ايفون":"iphone","شاومي":"xiaomi","هونر":"honor","اوبو":"oppo","ريلمي":"realme","هواوي":"huawei","سوني":"sony","انكر":"anker","فيليبس":"philips","كينوود":"kenwood","مولينكس":"moulinex","تورنيدو":"tornado","ميبيلين":"maybelline","لوريال":"loreal","اديداس":"adidas","نايك":"nike"};
+  var bb=ALIAS[st.brand]||st.brand;
+  if(norm(p.brand+" "+p.name).indexOf(norm(st.brand))>-1||norm(p.brand+" "+p.name).indexOf(bb)>-1)s+=35;}
+ if(st.budget&&p.price<=st.budget)s+=Math.max(0,10-(st.budget-p.price)/st.budget*10);
+ if(p.imageUrl)s+=3; if(p.specs)s+=3; if(p.pros&&p.cons)s+=4;
+ return s;
+}
+function recommend(st){
+ var c=catById(st.cat);
+ var pool=PRODUCTS.filter(function(p){
+  return quality(p)&&inCat(p,c)&&(!st.market||p.market===st.market);
+ });
+ /* brand is a preference (score boost), not a hard filter, so alternatives still show */
+ if(st.cat==="phones"&&(st.priority==="camera"||st.priority==="gaming"))pool=pool.filter(function(p){return !/بسيطة|بزراير/.test(p.subcategory||"")});
+ if(st.priority==="creatine")pool=pool.filter(function(p){return /كرياتين|creatine/i.test(p.name+" "+p.category)});
+ if(st.priority==="protein")pool=pool.filter(function(p){return /بروتين|protein|whey/i.test(p.name+" "+p.category)});
+ if(st.priority==="men"&&st.cat==="perfumes")pool=pool.filter(function(p){return !/نسائي|للبنات|women/i.test(p.name+" "+p.category)});
+ if(st.priority==="women"&&st.cat==="perfumes")pool=pool.filter(function(p){return p.category==="عطور نسائية"||/نسائي|women/i.test(p.name)});
+ var over=false,none=false;
+ if(st.budget){
+  var under=pool.filter(function(p){return p.price<=st.budget});
+  if(under.length)pool=under;
+  else{
+   var near=pool.filter(function(p){return p.price<=st.budget*1.2});
+   if(near.length){pool=near;over=true}else none=true;
+  }
+ }
+ if(none||!pool.length)return{picks:[],over:over,none:true,poolSize:pool.length};
+ var scored=pool.map(function(p){return{p:p,s:score(p,st)}}).sort(function(a,b){return b.s-a.s});
+ var picks=[],used={};
+ function take(pred,role){for(var i=0;i<scored.length;i++){var x=scored[i];
+  if(!used[x.p.id]&&pred(x)){used[x.p.id]=1;picks.push({p:x.p,role:role,s:x.s});return}}}
+ take(function(){return true},"الأفضل لاحتياجك");
+ var byValue=scored.slice().sort(function(a,b){return (b.s/Math.sqrt(b.p.price||1))-(a.s/Math.sqrt(a.p.price||1))});
+ for(var i=0;i<byValue.length&&picks.length<2;i++){var x=byValue[i];
+  if(!used[x.p.id]){used[x.p.id]=1;picks.push({p:x.p,role:"أفضل قيمة",s:x.s})}}
+ take(function(x){return picks.every(function(y){return y.p.brand!==x.p.brand})},"بديل مختلف");
+ if(picks.length<3)take(function(){return true},"بديل مختلف");
+ return{picks:picks.slice(0,3),over:over,none:false,poolSize:pool.length};
+}
+function findByName(q){
+ var nq=norm(q),toks=nq.split(/\s+/).filter(function(t){return t.length>2});
+ return PRODUCTS.filter(function(p){return quality(p)})
+  .map(function(p){var hay=norm(p.name+" "+p.brand);
+   var hit=toks.filter(function(t){return hay.indexOf(t)>-1}).length;
+   return{p:p,hit:hit}})
+  .filter(function(x){return x.hit>=Math.min(2,toks.length)&&x.hit>0})
+  .sort(function(a,b){return b.hit-a.hit}).slice(0,3).map(function(x){return x.p});
+}
+
+/* ---------- UI ---------- */
+function saveSession(){
+ try{sessionStorage.setItem("sc_assistant_v1",JSON.stringify({html:msgs.innerHTML,state:state,greeted:greeted}))}catch(e){}
+}
+function restoreSession(){
+ try{var d=JSON.parse(sessionStorage.getItem("sc_assistant_v1")||"null");
+  if(d&&d.html){msgs.innerHTML=d.html;state=d.state||state;greeted=!!d.greeted;bindCards();return true}}catch(e){}
+ return false;
+}
 function addMsg(text,who,src){
  var d=document.createElement("div");d.className="scMsg "+who;
  d.innerHTML=esc(text)+(src?'<span class="scSrc">'+esc(src)+"</span>":"");
- msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;saveSession();return d;
+}
+function setChips(list){
+ chipsBox.innerHTML="";
+ (list||[]).forEach(function(item){
+  var b=document.createElement("button");b.type="button";b.textContent=item.label;
+  b.onclick=function(){item.fn()};chipsBox.appendChild(b);
+ });
+}
+function userSay(text){addMsg(text,"me")}
+function botSay(text,chips){addMsg(text,"bot");if(chips)setChips(chips);speak(text)}
+function cardHtml(x){
+ var p=x.p,url=p.noonUrl||p.amazonUrl,store=p.noonUrl?("نون "+MKT[p.market]):"أمازون مصر";
+ var why=x.role==="أفضل قيمة"?"قيمته مقابل سعره من الأقوى في اختياراتنا المسجلة.":
+  x.role==="بديل مختلف"?"بديل مختلف لو عايز اتجاه تاني غير أول اختيار.":
+  "أقرب اختيار لطلبك حسب بياناتنا المسجلة"+(state.priority?" وأولويتك":"")+".";
+ return '<article class="scCard"><span class="scRole">'+esc(x.role)+'</span>'+
+  (p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy">':"")+
+  "<h4>"+esc(p.name)+"</h4>"+
+  '<div class="scPrice">'+fmtN(p.price)+" "+esc(CUR2[p.currency]||p.currency)+" · "+esc(MKT[p.market])+"</div>"+
+  '<div class="scDate">'+esc(priceDate(p))+(p.rating?" · ★ "+p.rating:" · التقييم غير مسجل عندنا")+"</div>"+
+  '<div class="scWhy">'+esc(why)+"</div>"+
+  (firstItem(p.pros)?'<div class="scPro">✓ '+esc(firstItem(p.pros))+"</div>":"")+
+  (firstItem(p.cons)?'<div class="scCon">✕ '+esc(firstItem(p.cons))+"</div>":"")+
+  '<div class="scCardBtns">'+
+  '<a class="scBuy" href="'+esc(url)+'" target="_blank" rel="nofollow sponsored noopener" data-sc-buy="'+p.id+'">اشتري من '+esc(store)+"</a>"+
+  '<button type="button" class="scAlt" data-sc-detail="'+p.id+'">تفاصيل</button>'+
+  '<button type="button" class="scAlt" data-sc-compare="'+p.id+'">قارن</button>'+
+  '<button type="button" class="scAlt" data-sc-ask="'+p.id+'">اسأل عنه</button>'+
+  "</div></article>";
+}
+function bindCards(){
+ Array.prototype.forEach.call(msgs.querySelectorAll("[data-sc-buy]"),function(a){
+  if(a._bound)return;a._bound=1;
+  a.addEventListener("click",function(){
+   var p=PRODUCTS.find(function(x){return x.id==a.getAttribute("data-sc-buy")});
+   if(p){track("buy_click",{store:p.noonUrl?"noon":"amazon",country:p.market,product_id:p.id,section:"assistant"});
+         track("assistant_buy_click",{store:p.noonUrl?"noon":"amazon",country:p.market,product_id:p.id});}
+  });
+ });
+ Array.prototype.forEach.call(msgs.querySelectorAll("[data-sc-detail]"),function(b){
+  if(b._bound)return;b._bound=1;
+  b.onclick=function(){panel.classList.remove("open");
+   if(typeof detail==="function")detail(+b.getAttribute("data-sc-detail"))};
+ });
+ Array.prototype.forEach.call(msgs.querySelectorAll("[data-sc-compare]"),function(b){
+  if(b._bound)return;b._bound=1;
+  b.onclick=function(){addToCompare(+b.getAttribute("data-sc-compare"))};
+ });
+ Array.prototype.forEach.call(msgs.querySelectorAll("[data-sc-ask]"),function(b){
+  if(b._bound)return;b._bound=1;
+  b.onclick=function(){askAbout(+b.getAttribute("data-sc-ask"))};
+ });
+}
+function showPicks(res){
+ lastPicks=res.picks;
+ var wrap=document.createElement("div");wrap.className="scCards";
+ wrap.innerHTML=res.picks.map(cardHtml).join("");
+ msgs.appendChild(wrap);bindCards();msgs.scrollTop=msgs.scrollHeight;
+ res.picks.forEach(function(x){track("assistant_recommendation",{country:x.p.market,product_id:x.p.id,store:x.p.noonUrl?"noon":"amazon"})});
+ saveSession();
+}
+function addToCompare(id){
+ var p=PRODUCTS.find(function(x){return x.id===id});if(!p)return;
+ if(comparePair.indexOf(id)>-1){botSay("المنتج ده موجود أصلًا في المقارنة. اختار منتج تاني من الكروت.");return}
+ comparePair.push(id);
+ if(comparePair.length<2){botSay("تمام، ضفت «"+p.name+"» للمقارنة. دوس «قارن» على منتج تاني وأنا أقارنلك بينهم.");return}
+ var a=PRODUCTS.find(function(x){return x.id===comparePair[0]}),b=p;comparePair=[];
+ var rows=[["السعر المسجل",fmtN(a.price)+" "+(CUR2[a.currency]||a.currency),fmtN(b.price)+" "+(CUR2[b.currency]||b.currency)],
+  ["البلد",MKT[a.market],MKT[b.market]],
+  ["التقييم المسجل",a.rating?"★ "+a.rating:"غير مسجل",b.rating?"★ "+b.rating:"غير مسجل"],
+  ["قيمة مقابل سعر",(a.valueScore||0)+"/100",(b.valueScore||0)+"/100"],
+  ["أهم ميزة",firstItem(a.pros)||"غير مذكورة",firstItem(b.pros)||"غير مذكورة"],
+  ["أهم عيب",firstItem(a.cons)||"غير مذكور",firstItem(b.cons)||"غير مذكور"]];
+ var d=document.createElement("div");d.className="scMsg bot";d.style.maxWidth="100%";
+ d.innerHTML="<b>مقارنة سريعة</b><table class='scCmpTable'><tr><th></th><th>"+esc(a.name)+"</th><th>"+esc(b.name)+"</th></tr>"+
+  rows.map(function(r){return "<tr><td><b>"+esc(r[0])+"</b></td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td></tr>"}).join("")+"</table>";
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;saveSession();
+ var lean=(a.valueScore||0)>=(b.valueScore||0)?a:b;
+ botSay("لو هختار واحد على طول: «"+lean.name+"» لأنه الأقوى قيمة مقابل سعر في بياناتنا المسجلة. ولو أولويتك مختلفة قولي وأنا أظبط الترشيح.",
+  [{label:"خليني أختارلك من الأول",fn:function(){restart()}}]);
+}
+function askAbout(id){
+ var p=PRODUCTS.find(function(x){return x.id===id});if(!p)return;
+ userSay("اسأل عنه: "+p.name);
+ botSay(p.name+"\nالسعر المسجل: "+fmtN(p.price)+" "+(CUR2[p.currency]||p.currency)+" في "+MKT[p.market]+"، "+priceDate(p)+"."+
+  (p.rating?"\nالتقييم المسجل: ★ "+p.rating+".":"\nالتقييم غير مسجل عندنا.")+
+  (firstItem(p.pros)?"\nأهم ميزة: "+firstItem(p.pros):"")+
+  (firstItem(p.cons)?"\nأهم عيب: "+firstItem(p.cons):"")+
+  (p.suitableFor?"\nيناسب: "+p.suitableFor:"")+
+  (p.notSuitableFor?"\nما يناسبش: "+p.notSuitableFor:"")+
+  (p.market!=="egypt"?"\nومتنساش كود نون "+(window.SC_COUPON||"EKHTYARAK")+" خصم 10% لحد 75 "+(CUR2[p.currency]||"")+" حسب شروط العرض.":""),
+  [{label:"قارنه بغيره",fn:function(){addToCompare(p.id)}},
+   {label:"خليني أختارلك",fn:function(){restart()}}]);
+}
+
+/* ---------- guided flow ---------- */
+function budgetChips(){
+ var cur=state.market==="egypt"?"جنيه":"ريال/درهم";
+ var vals=state.market==="egypt"?[1000,3000,5000,10000,20000,50000]:[100,300,500,1000,2000,5000];
+ return vals.map(function(v){return{label:"لحد "+fmtN(v)+" "+cur,fn:function(){
+   userSay("لحد "+fmtN(v)+" "+cur);state.budget=v;nextStep()}}})
+  .concat([{label:"الميزانية مش فارقة",fn:function(){userSay("الميزانية مش فارقة");state.budget=null;state._budgetAsked=1;nextStep()}}]);
+}
+function nextStep(){
+ if(!state.cat){
+  botSay("بتدور على إيه بالظبط؟ اختار أو اكتب/اتكلم براحتك.",
+   CATS.map(function(c){return{label:c.label,fn:function(){userSay(c.label);state.cat=c.id;nextStep()}}}));
+  return;
+ }
+ if(!state.market){
+  var sm=siteMarket();if(sm){state.market=sm}
+  else{botSay("هتشتري منين؟",[
+   {label:"🇪🇬 مصر · أمازون",fn:function(){userSay("مصر");state.market="egypt";nextStep()}},
+   {label:"🇸🇦 السعودية · نون",fn:function(){userSay("السعودية");state.market="saudi";nextStep()}},
+   {label:"🇦🇪 الإمارات · نون",fn:function(){userSay("الإمارات");state.market="uae";nextStep()}}]);
+  return;}
+ }
+ if(state.budget==null&&!state._budgetAsked){
+  botSay("ميزانيتك لحد كام؟",budgetChips());return;
+ }
+ var c=catById(state.cat);
+ if(!state.priority&&c&&c.pr&&!state._priorityAsked){
+  botSay("إيه أهم حاجة عندك؟",c.pr.map(function(pr){return{label:pr[1],fn:function(){
+    userSay(pr[1]);state.priority=pr[0];nextStep()}}})
+   .concat([{label:"مش فارقة، اختارلي",fn:function(){userSay("مش فارقة، اختارلي");state._priorityAsked=1;nextStep()}}]));
+  return;
+ }
+ doRecommend();
+}
+function doRecommend(){
+ var res=recommend(state);
+ var c=catById(state.cat);
+ if(res.none||!res.picks.length){
+  botSay("بصراحة: مفيش عندنا "+(c?c.label.replace(/^\S+\s/,""):"منتج")+" مناسب في "+(MKT[state.market]||"البلد دي")+
+   (state.budget?" لحد "+fmtN(state.budget)+" "+(state.market==="egypt"?"جنيه":"ريال/درهم"):"")+
+   " ببيانات كاملة ورابط شراء. مش هخترعلك منتج. تحب تزود الميزانية أو نجرّب بلد تانية؟",
+   [{label:"زوّد الميزانية",fn:function(){state.budget=null;state._budgetAsked=0;nextStep()}},
+    {label:"غيّر البلد",fn:function(){state.market=null;nextStep()}},
+    {label:"ابدأ من الأول",fn:function(){restart()}}]);
+  return;
+ }
+ var intro=(res.over?"مفيش حاجة تحت ميزانيتك بالظبط، دي أقرب اختيارات فوقها بحاجة بسيطة:":"تمام، دي أنسب اختيارات لقيتها في كتالوجنا الحقيقي:");
+ if(state.cat==="supplements")intro+="\nتنبيه: دي مكملات غذائية مش أدوية، ومش هقدر أدي نصيحة طبية أو جرعات.";
+ botSay(intro);
+ showPicks(res);
+ var lean=res.picks[0].p;
+ var tail="لو هختارلك واحد: «"+lean.name+"» بسعر مسجل "+fmtN(lean.price)+" "+(CUR2[lean.currency]||lean.currency)+". الأسعار بتاريخ الفحص وقابلة للتغيير، والسعر النهائي على المتجر.";
+ if(lean.market!=="egypt")tail+=" ومتنساش كود نون "+(window.SC_COUPON||"EKHTYARAK")+" خصم 10% لحد 75 "+(CUR2[lean.currency]||"")+" حسب شروط العرض.";
+ if(res.picks.length<3)tail+=" لقيت "+res.picks.length+" بس مناسبين ببيانات كاملة، فعرضتهم زي ما هم من غير ما أزوّد من عندي.";
+ var chips=[];
+ if(res.picks.length>=2)chips.push({label:"قارنلي بين أول اختيارين",fn:function(){
+   comparePair=[res.picks[0].p.id];addToCompare(res.picks[1].p.id)}});
+ chips.push({label:"غيّر الميزانية",fn:function(){state.budget=null;state._budgetAsked=0;nextStep()}});
+ chips.push({label:"خليني أختارلك من الأول",fn:function(){restart()}});
+ botSay(tail,chips);
+ polishWithModel(res);
+}
+function polishWithModel(res){
+ /* Optional phrasing only; cards already shown from catalog. Validate strictly. */
+ try{
+  var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},6000);
+  fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},
+   body:JSON.stringify({message:"اكتب جملة مصرية قصيرة واحدة تلخص ليه أول منتج مناسب، من غير أي سعر أو اسم منتج جديد.",
+    history:[],products:res.picks.map(function(x){return{id:x.p.id,name:x.p.name,category:x.p.category,market:x.p.market,price:x.p.price,currency:x.p.currency,rating:x.p.rating,valueScore:x.p.valueScore}})}),
+   signal:ctrl.signal}).then(function(r){clearTimeout(t);return r.ok?r.json():null})
+  .then(function(d){
+   if(!d||!d.reply)return;
+   var txt=String(d.reply).trim();
+   if(txt.length>220)return;
+   if(/\d/.test(txt))return; /* any number could be an invented price */
+   if(/https?:|www\./i.test(txt))return;
+   addMsg(txt,"bot","🤖 صياغة المساعد");
+  }).catch(function(){});
+ }catch(e){}
+}
+function restart(){
+ state={mode:null,cat:null,market:siteMarket(),budget:null,priority:null,brand:null,gender:null};
+ comparePair=[];nextStep();
+}
+function welcome(){
+ botSay("أهلًا بيك 👋 أنا مساعدك في اختيارك الذكي. قولي بتدور على إيه وميزانيتك وبلدك، وأرشحلك منتجات حقيقية من عندنا بمميزاتها وعيوبها. تقدر تكتب أو تدوس 🎤 وتتكلم.",
+  [{label:"بدور على منتج معين",fn:function(){userSay("بدور على منتج معين");state.mode="specific";
+     botSay("اكتب اسم المنتج أو الماركة اللي بتدور عليها.",[])}},
+   {label:"أفضل حاجة في حدود ميزانيتي",fn:function(){userSay("أفضل حاجة في حدود ميزانيتي");restart()}},
+   {label:"محتار بين كذا منتج",fn:function(){userSay("محتار بين كذا منتج");state.mode="compare";
+     botSay("اكتب أسماء المنتجات اللي محتار بينها، أو اختار فئة وأنا أجيبلك 3 اختيارات أقارن بينهم.",
+      [{label:"اختارلي فئة",fn:function(){restart()}}])}},
+   {label:"خليني أختارلك",fn:function(){userSay("خليني أختارلك");restart()}}]);
+}
+
+/* ---------- free text / voice handling ---------- */
+function handleText(q){
+ q=String(q||"").trim().slice(0,500);if(!q)return;
+ var now=Date.now();msgTimes=msgTimes.filter(function(t){return now-t<300000});
+ if(msgTimes.length>=20){botSay("وصلنا لحد الرسائل المؤقت، استنى شوية وكمّل. تقدر في الوقت ده تتصفح المنتجات والمقارنات.");return}
+ msgTimes.push(now);
+ userSay(q);
+ var parsed=parseText(q);
+ if(state.mode==="specific"&&!parsed.cat){
+  var found=findByName(q);
+  if(found.length){state.mode=null;
+   botSay("لقيت دول في كتالوجنا:");
+   showPicks({picks:found.map(function(p,i){return{p:p,role:i===0?"الأقرب لطلبك":"بديل مختلف"}})});
+   botSay("تحب أقارنلك بين أول اختيارين؟",found.length>=2?[{label:"أيوه، قارن",fn:function(){
+     comparePair=[found[0].id];addToCompare(found[1].id)}}]:[]);
+   return;
+  }
+  botSay("مش لاقي منتج بالاسم ده عندنا دلوقتي، ومش هخترع واحد. جرّب اسم أقصر أو قولي نوع المنتج وميزانيتك وأرشحلك بدائل حقيقية.",
+   [{label:"خليني أختارلك",fn:function(){restart()}}]);
+  return;
+ }
+ applyParsed(parsed);
+ if(parsed.budget)state._budgetAsked=1;
+ if(parsed.priority)state._priorityAsked=1;
+ if(!state.cat){
+  var found2=findByName(q);
+  if(found2.length>=1&&q.split(/\s+/).length>=2){
+   botSay("لقيت دول قريبين من طلبك في كتالوجنا:");
+   showPicks({picks:found2.map(function(p,i){return{p:p,role:i===0?"الأقرب لطلبك":"بديل مختلف"}})});
+   return;
+  }
+ }
+ nextStep();
+}
+$("scForm").addEventListener("submit",function(e){
+ e.preventDefault();var q=input.value.trim();if(!q)return;input.value="";handleText(q);
+});
+
+/* ---------- voice out ---------- */
+function pickVoice(){
+ try{var vs=speechSynthesis.getVoices();
+  return vs.filter(function(v){return /^ar[-_]EG/i.test(v.lang)})[0]||
+         vs.filter(function(v){return /^ar/i.test(v.lang)})[0]||null}catch(e){return null}
 }
 function speak(text){
+ lastSpoken=String(text||"");
  if(!speakOn||!("speechSynthesis" in window))return;
  try{
   speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(String(text).replace(/[*#_`]/g,""));
-  u.lang="ar-EG";u.rate=1;
-  var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)})[0];
-  if(v){u.voice=v;u.lang=v.lang}
-  speechSynthesis.speak(u);
+  var clean=lastSpoken.replace(/https?:\/\/\S+/g,"").replace(/[*#_`]/g,"").slice(0,420);
+  var u=new SpeechSynthesisUtterance(clean);
+  var v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="ar-EG";
+  u.rate=1;speechSynthesis.speak(u);
  }catch(e){}
 }
-if("speechSynthesis" in window)speechSynthesis.getVoices();
+if("speechSynthesis" in window){speechSynthesis.getVoices();
+ if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()};}
 $("scSpeak").onclick=function(){
  speakOn=!speakOn;this.textContent=speakOn?"🔊":"🔇";
  if(!speakOn&&"speechSynthesis" in window)speechSynthesis.cancel();
- if(speakOn)speak("تمام، هقرأ لك الردود بصوت عالٍ");
+ if(speakOn)speak("تمام، هقرأ لك ردودي بصوت عالٍ. دوس إيقاف في أي وقت.");
 };
+$("scStopSpeak").onclick=function(){if("speechSynthesis" in window)speechSynthesis.cancel()};
+$("scReplay").onclick=function(){
+ if(!lastSpoken){botSay("لسه مفيش رد أعيده.");return}
+ var was=speakOn;speakOn=true;speak(lastSpoken);speakOn=was;
+};
+
+/* ---------- voice in ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("scMic"),rec=null,listening=false;
+mic.onclick=function(){
+ if(!SR){botSay("الإدخال الصوتي مش مدعوم في متصفحك ده. تقدر تكتب سؤالك عادي، أو جرّب متصفح كروم.");return}
+ if(listening&&rec){rec.stop();return}
+ try{
+  rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.maxAlternatives=1;
+  rec.onresult=function(e){var t=e.results[0][0].transcript.trim();if(t)handleText(t)};
+  rec.onend=function(){listening=false;mic.classList.remove("listening")};
+  rec.onerror=function(ev){listening=false;mic.classList.remove("listening");
+   botSay(ev&&ev.error==="not-allowed"?"محتاج إذن الميكروفون عشان أسمعك. فعّله من إعدادات المتصفح أو اكتب سؤالك.":"معرفتش أسمعك كويس، جرّب تاني أو اكتب سؤالك.")};
+  rec.start();listening=true;mic.classList.add("listening");
+ }catch(e){botSay("الإدخال الصوتي مش متاح دلوقتي، اكتب سؤالك وأنا أرد عليك.")}
+};
+
+/* ---------- open/close, invite, hero entry ---------- */
 function openChat(){
- panel.classList.add("open");
- if(!greeted){greeted=true;addMsg("أهلًا بيك 👋 قولي بتدور على إيه وميزانيتك كام وفي أي بلد (مصر، السعودية، الإمارات)، وأرشح لك أنسب منتجات عندنا. تقدر تكتب أو تدوس 🎤 وتتكلم.","bot")}
+ panel.classList.add("open");$("scInvite").style.display="none";
+ try{sessionStorage.setItem("sc_assistant_invited","1")}catch(e){}
+ if(!greeted){greeted=true;welcome()}
  input.focus();
 }
+window.scOpenAssistant=openChat;
 $("scChatBtn").onclick=function(){panel.classList.contains("open")?panel.classList.remove("open"):openChat()};
-$("scClose").onclick=function(){panel.classList.remove("open");if("speechSynthesis" in window)speechSynthesis.cancel()};
+$("scClose").onclick=function(){panel.classList.remove("open");
+ if("speechSynthesis" in window)speechSynthesis.cancel();saveSession()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")panel.classList.remove("open")});
+var restored=restoreSession();
+if(restored&&greeted)setChips([{label:"خليني أختارلك",fn:function(){restart()}}]);
+try{
+ if(!sessionStorage.getItem("sc_assistant_invited")){
+  setTimeout(function(){
+   if(!panel.classList.contains("open")){
+    $("scInvite").style.display="block";
+    sessionStorage.setItem("sc_assistant_invited","1");
+    setTimeout(function(){$("scInvite").style.display="none"},9000);
+   }},8000);
+ }
+}catch(e){}
 
-/* ---- Rule-based fallback engine ---- */
-var CATS=[
- {k:["موبايل","هاتف","ايفون","آيفون","iphone","تصوير","كاميرا"],c:"موبايلات"},
- {k:["سماع","ايربودز","airpods","عزل"],c:"سماعات"},
- {k:["ساعة","ساعه","سوار","باند","watch"],c:"ساعات ذكية"},
- {k:["باور","شاحن","بطارية متنقلة"],c:"إكسسوارات",sub:"باور بانك"},
- {k:["قلاية","قلايه","اير فراير","air fryer"],c:"مطبخ"},
- {k:["مكنسة","مكنسه","تنظيف"],c:"أجهزة منزلية"},
- {k:["لابتوب","ماك بوك","macbook","كمبيوتر"],c:"لابتوبات"},
- {k:["يد تحكم","دراع","بلايستيشن","ps5","dualsense","جيمنج"],c:"جيمنج"},
- {k:["حلاقة","حلاقه","ماكينة","تريمر","تشذيب","عطر","برفان","مزيل"],c:"عناية شخصية"},
- {k:["مكياج","ميكاب","ماسكارا","فاونديشن","بشرة","شعر","سيروم","غسول"],c:"مكياج وجمال"},
- {k:["منزل","تنظيف","مناديل","مسحوق","غسيل","مطبخ","أطباق"],c:"المنزل"}
-];
-var MARKETS=[{k:["امارات","إمارات","دبي","uae"],m:"uae",label:"الإمارات"},{k:["سعود","رياض","جدة","saudi"],m:"saudi",label:"السعودية"},{k:["مصر","قاهرة","egypt"],m:"egypt",label:"مصر"}];
-var CUR2={EGP:"جنيه",SAR:"ريال",AED:"درهم"},MKT={egypt:"مصر",saudi:"السعودية",uae:"الإمارات"};
-function norm(s){return String(s).toLowerCase().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")}
-function parseBudget(q){
- var m=q.match(/(\d[\d,\.]*)\s*(الف|ألف|k)?/);
- if(!m)return null;var n=parseFloat(m[1].replace(/,/g,""));if(m[2])n*=1000;
- return n>0?n:null;
-}
-function scoreProducts(q){
- var nq=norm(q),cat=null,sub=null,market=null,budget=parseBudget(nq);
- CATS.forEach(function(x){if(!cat&&x.k.some(function(k){return nq.indexOf(norm(k))>-1})){cat=x.c;sub=x.sub||null}});
- MARKETS.forEach(function(x){if(!market&&x.k.some(function(k){return nq.indexOf(norm(k))>-1}))market=x.m});
- var list=PRODUCTS.filter(function(p){return(!cat||p.category===cat)&&(!sub||p.subcategory===sub)&&(!market||p.market===market)});
- var over=false;
- if(budget){var under=list.filter(function(p){return p.price<=budget});
-  if(under.length)list=under;else over=true}
- if(over)list.sort(function(a,b){return a.price-b.price});else list.sort(function(a,b){return(b.valueScore+b.rating*4)-(a.valueScore+a.rating*4)});
- return{list:list.slice(0,3),cat:cat,market:market,budget:budget,over:over};
-}
-function ruleReply(q){
- var r=scoreProducts(q);
- if(!r.list.length)return "مش لاقي منتج مطابق عندنا دلوقتي. جرّب تقولي نوع المنتج والبلد والميزانية، زي: سماعات في السعودية تحت 500 ريال.";
- var lines=r.list.map(function(p,i){return (i+1)+") "+p.name+"\n   "+Number(p.price).toLocaleString("ar-EG")+" "+(CUR2[p.currency]||p.currency)+" · "+MKT[p.market]+" · تقييم "+(p.rating?"★"+p.rating:"غير مسجل")+" · قيمة مقابل سعر "+p.valueScore+"/100"});
- var tail=r.list.some(function(p){return p.market!=="egypt"})?"\n\nومتنساش كود خصم نون "+(window.SC_COUPON||"EKHTYARAK")+" لو هتشتري من السعودية أو الإمارات.":"";
- return (r.over?"مفيش حاجة تحت ميزانيتك في القسم ده، دي أقرب اختيارات فوقها بشوية:\n":"دي أنسب ترشيحات عندنا:\n")+lines.join("\n")+"\n\nالأسعار قابلة للتغيير على أمازون مصر ونون، دوس على المنتج في الموقع عشان تشوف التفاصيل وتشتري."+tail;
-}
-function relevantProducts(q){
- var r=scoreProducts(q),seen={},out=[];
- r.list.concat(PRODUCTS.slice().sort(function(a,b){return b.valueScore-a.valueScore})).forEach(function(p){
-  if(!seen[p.id]&&out.length<16){seen[p.id]=1;out.push({id:p.id,name:p.name,category:p.category,market:p.market,price:p.price,currency:p.currency,rating:p.rating,valueScore:p.valueScore})}
- });
- return out;
-}
-async function ask(q){
- addMsg(q,"me");history.push({role:"user",content:q});
- var wait=addMsg("بيفكر…","bot");
- var reply=null,src=null;
- try{
-  var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},20000);
-  var res=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},
-   body:JSON.stringify({message:q,history:history.slice(-7,-1),products:relevantProducts(q)}),signal:ctrl.signal});
-  clearTimeout(t);
-  if(res.ok){var data=await res.json();if(data&&data.reply){reply=data.reply;src="🤖 رد من الذكاء الاصطناعي"}}
- }catch(e){}
- if(!reply){reply=ruleReply(q);src="⚡ رد من المساعد السريع"}
- wait.remove();addMsg(reply,"bot",src);
- history.push({role:"assistant",content:reply});speak(reply);
-}
-$("scForm").addEventListener("submit",function(e){
- e.preventDefault();var q=input.value.trim();if(!q)return;input.value="";ask(q);
-});
-Array.prototype.forEach.call(document.querySelectorAll("#scChips button"),function(b){
- b.onclick=function(){ask(b.textContent.trim())};
-});
-/* ---- Voice input (free, browser-native) ---- */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("scMic");
-if(!SR){mic.style.display="none"}
-else{
- var rec=new SR();rec.lang="ar-EG";rec.interimResults=false;rec.maxAlternatives=1;
- var listening=false;
- rec.onresult=function(e){var t=e.results[0][0].transcript.trim();if(t)ask(t)};
- rec.onend=function(){listening=false;mic.classList.remove("listening")};
- rec.onerror=function(){listening=false;mic.classList.remove("listening");
-  addMsg("معرفتش أسمعك كويس، جرّب تاني أو اكتب سؤالك.","bot")};
- mic.onclick=function(){
-  if(listening){rec.stop();return}
-  try{rec.start();listening=true;mic.classList.add("listening")}catch(e){}
- };
-}
+/* test hooks (no UI effect) */
+window.SCAssistant={parseText:parseText,recommend:recommend,findByName:findByName,
+ _setState:function(s){state=Object.assign(state,s);return state}};
 })();
+</script>
 
+<script>
 /* ===== Comparison pages: 3 same-country same-subcategory products ===== */
 const COMPARISONS=[
 {id:'midrange-phones-egypt',cat:'موبايلات متوسطة',market:'egypt',title:'أفضل 3 موبايلات متوسطة في مصر: مقارنة وحكم نهائي',intro:'ثلاثة موبايلات متوسطة من أمازون مصر بأسعار مسجلة مختلفة: متوازن بتحديثات طويلة، وقيمة ببطارية ضخمة، وخيار كاميرا وبطارية.',items:[{pid:30,role:'الأفضل إجمالًا',need:'شاشة ممتازة وتحديثات طويلة وضمان محلي'},{pid:282,role:'أفضل قيمة',need:'أكبر بطارية ومساحة بسعر أقل'},{pid:407,role:'الأفضل لاحتياج محدد',need:'كاميرا 108MP وبطارية 6500mAh'}]},
