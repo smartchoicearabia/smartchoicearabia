@@ -3371,5 +3371,474 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<script>
+/* round8 */
+/* ===== Smart Choice Round 8: calculators, similar models, ownership cost, trust card, compare-from-link ===== */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function quality(p){return p&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)&&p.pros&&p.cons}
+function disc(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
+function byId(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}
+function hay(p){return (p.name+' '+p.category+' '+(p.subcategory||'')+' '+p.brand+' '+(p.description||'')+' '+(p.specs||'')+' '+(p.pros||'')).toLowerCase()}
+function score(p){return (p.valueScore||0)+(p.rating||0)*8+disc(p)*0.4}
+function num(v,d){var n=parseFloat(v);return isNaN(n)?d:n}
+function priceHtml(p){
+ return '<span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span>'
+ +(disc(p)?' <span class="old">'+fmt(p.oldPrice)+'</span> <span class="r8Disc">خصم مسجل '+disc(p)+'%</span>':'')
+ +'<div class="priceDate">'+scPriceDate(p)+' · '+MARKET[p.market]+'</div>';
+}
+function prodCard(p,role,why){
+ return '<article class="card r8Card"><span class="cmpRole">'+esc(role)+'</span>'
+ +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+ +'<div>'+priceHtml(p)+'</div>'
+ +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+' · قيمة مقابل سعر '+(p.valueScore||0)+'/100</p>'
+ +(why?'<p><b>ليه ده؟</b> '+esc(why)+'</p>':'')
+ +'<p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p>'+buyBtn(p)
+ +'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button></div></article>';
+}
+function tiers(list,roles,whyFn){
+ var c=list.slice().sort(function(a,b){return a.price-b.price});
+ if(!c.length)return '';
+ var idx=[0,Math.floor((c.length-1)/2),c.length-1],out=[],seen={};
+ idx.forEach(function(i){
+  var win=c.slice(Math.max(0,i-2),Math.min(c.length,i+3)).filter(function(p){return !seen[p.id]});
+  if(!win.length)return;
+  win.sort(function(a,b){return score(b)-score(a)});
+  seen[win[0].id]=1;out.push(win[0]);
+ });
+ return '<div class="r8Grid">'+out.map(function(p,i){return prodCard(p,roles[i]||roles[roles.length-1],whyFn?whyFn(p):scList(p.pros)[0])}).join('')+'</div>';
+}
+/* ===== 1) Calculators ===== */
+function powerbankCapacity(p){
+ var m=hay(p).match(/(\d{4,6})\s*(mah|مللي أمبير|مللي امبير)/i);
+ return m?+m[1]:0;
+}
+function calcPowerbank(batt,charges){
+ var eff=0.65; /* افتراض معلن: 65% من السعة الاسمية يوصل فعليًا */
+ var need=Math.ceil(batt*charges/eff/1000)*1000;
+ var pool=PRODUCTS.filter(function(p){return quality(p)&&p.market==='egypt'&&powerbankCapacity(p)>0});
+ var fit=pool.filter(function(p){return powerbankCapacity(p)>=need});
+ return {need:need,eff:eff,fit:fit,pool:pool};
+}
+function phoneStorage(p){
+ var t=p.name+' '+(p.specs||'');
+ var m=t.match(/\/\s*(\d{2,4})\s*(جيجا|gb)/i)||t.match(/ذاكرة\s*(\d{2,4})\s*(جيجا|gb)/i)||t.match(/(\d{3,4})\s*(جيجا|gb)\s*(تخزين|ذاكرة)/i);
+ if(m)return +m[1];
+ var all=t.match(/(\d{2,4})\s*(جيجا|gb)/gi);
+ if(all){var vals=all.map(function(x){return +x.match(/\d+/)[0]}).filter(function(v){return v>=64});if(vals.length)return Math.max.apply(null,vals)}
+ return 0;
+}
+function calcStorage(photosPerMonth,videoMinPerMonth,appsGb,years){
+ var photoMb=4,videoMbPerMin=150,systemGb=20; /* افتراضات معلنة */
+ var mediaGb=(photosPerMonth*photoMb+videoMinPerMonth*videoMbPerMin)*12*years/1024;
+ var total=mediaGb+appsGb+systemGb;
+ var tiersGb=[64,128,256,512,1024];
+ var tier=tiersGb.filter(function(t){return t>=total*1.2})[0]||1024; /* هامش 20% */
+ var pool=PRODUCTS.filter(function(p){return quality(p)&&p.market==='egypt'&&p.category==='موبايلات'&&phoneStorage(p)>=tier});
+ return {mediaGb:Math.round(mediaGb),total:Math.round(total),tier:tier,pool:pool,assumptions:{photoMb:photoMb,videoMbPerMin:videoMbPerMin,systemGb:systemGb}};
+}
+function calcAc(area,sunny,topFloor,people){
+ var btu=area*700; /* قاعدة استرشادية معلنة لمناخ حار */
+ if(sunny)btu*=1.15;
+ if(topFloor)btu*=1.1;
+ btu+=Math.max(0,people-2)*400;
+ var tons=btu/12000;
+ var hp=tons*1.5;
+ var fans=PRODUCTS.filter(function(p){return quality(p)&&p.market==='egypt'&&(p.subcategory==='مراوح'||/مروحة/.test(p.name))});
+ return {btu:Math.round(btu/500)*500,tons:Math.round(tons*10)/10,hp:Math.round(hp*10)/10,fans:fans};
+}
+function airfryerLiters(p){
+ var m=(p.name+' '+(p.specs||'')).match(/(\d+(?:\.\d+)?)\s*لتر/);
+ return m?parseFloat(m[1]):0;
+}
+function calcAirfryer(family){
+ var liters=family<=2?4:family<=4?6:family<=6?8:10;
+ var pool=PRODUCTS.filter(function(p){return quality(p)&&p.market==='egypt'&&p.subcategory==='قلايات هوائية'&&airfryerLiters(p)>=liters-1});
+ var all=PRODUCTS.filter(function(p){return quality(p)&&p.market==='egypt'&&p.subcategory==='قلايات هوائية'});
+ return {liters:liters,pool:pool.length?pool:all,exact:pool.length>0};
+}
+function renderCalculators(){
+ var root=$('calculatorsRoot');if(!root)return;
+ root.innerHTML='<h2>🧮 حاسبات اختيارك الذكي</h2>'
+ +'<p>احسب احتياجك الأول، وبعدين شوف ترشيحات حقيقية من الكتالوج. كل حاسبة معلنة افتراضاتها، والنتيجة استرشادية مش ضمان.</p>'
+ +'<div class="r8Box"><h3>🔋 سعة الباور بانك</h3>'
+ +'<label>بطارية موبايلك (mAh)<br><input id="r8PbBatt" type="number" value="5000" min="1000" step="500"></label>'
+ +'<label>عايز تشحنه كام مرة؟<br><input id="r8PbCharges" type="number" value="2" min="1" step="0.5"></label>'
+ +'<button type="button" class="bigBtn" onclick="scR8RunPowerbank()">احسب ورشّح</button><div id="r8PbOut"></div></div>'
+ +'<div class="r8Box"><h3>📱 مساحة تخزين الموبايل</h3>'
+ +'<label>صور في الشهر<br><input id="r8StPhotos" type="number" value="200" min="0" step="50"></label>'
+ +'<label>فيديو في الشهر (دقائق)<br><input id="r8StVideo" type="number" value="15" min="0" step="5"></label>'
+ +'<label>تطبيقات وألعاب (جيجا)<br><input id="r8StApps" type="number" value="30" min="0" step="5"></label>'
+ +'<label>هتستخدمه كام سنة؟<br><input id="r8StYears" type="number" value="3" min="1" max="6"></label>'
+ +'<button type="button" class="bigBtn" onclick="scR8RunStorage()">احسب ورشّح</button><div id="r8StOut"></div></div>'
+ +'<div class="r8Box"><h3>❄️ قدرة التكييف حسب مساحة الأوضة</h3>'
+ +'<label>مساحة الأوضة (متر مربع)<br><input id="r8AcArea" type="number" value="16" min="6" step="1"></label>'
+ +'<label>عدد الأفراد غالبًا<br><input id="r8AcPeople" type="number" value="2" min="1"></label>'
+ +'<label><input id="r8AcSunny" type="checkbox"> الأوضة شمسها قوية / واجهة غربية</label>'
+ +'<label><input id="r8AcTop" type="checkbox"> دور أخير / سقف معرض للشمس</label>'
+ +'<button type="button" class="bigBtn" onclick="scR8RunAc()">احسب القدرة</button><div id="r8AcOut"></div></div>'
+ +'<div class="r8Box"><h3>🍟 سعة القلاية الهوائية حسب العيلة</h3>'
+ +'<label>عدد أفراد العيلة<br><input id="r8AfFamily" type="number" value="4" min="1" max="12"></label>'
+ +'<button type="button" class="bigBtn" onclick="scR8RunAirfryer()">احسب ورشّح</button><div id="r8AfOut"></div></div>'
+ +'<p class="priceDate">الأسعار مسجلة وقابلة للتغيير على المتجر. كود EKHTYARAK لنون السعودية والإمارات بس.</p>';
+ if(typeof scTrack==='function')scTrack('calculators_view',{section:'calculators'});
+}
+window.scR8RunPowerbank=function(){
+ var batt=num(($('r8PbBatt')||{}).value,5000),charges=num(($('r8PbCharges')||{}).value,2);
+ var r=calcPowerbank(batt,charges),out=$('r8PbOut');if(!out)return;
+ out.innerHTML='<p>محتاج باور بانك بسعة اسمية حوالي <b>'+fmt(r.need)+'mAh</b> أو أكبر. '
+ +'الافتراض المعلن: اللي بيوصلك فعليًا حوالي 65% من السعة المكتوبة بسبب فقد التحويل والحرارة، فحسبنا على كده.</p>'
+ +(r.fit.length?tiers(r.fit,['💚 اقتصادي','💛 متوازن','🧡 أقوى'],function(p){return 'سعته المسجلة '+fmt(powerbankCapacity(p))+'mAh، تكفي حوالي '+(Math.floor(powerbankCapacity(p)*r.eff/batt*10)/10)+' شحنة لموبايلك بالافتراض اللي فوق.'})
+   :'<p>ما عندناش باور بانك بالسعة دي في الكتالوج حاليًا. أكبر المتاح عندنا:</p>'+tiers(r.pool.slice().sort(function(a,b){return powerbankCapacity(b)-powerbankCapacity(a)}).slice(0,3),['الأكبر عندنا','بديل','بديل']));
+ if(typeof scTrack==='function')scTrack('calculator_run',{section:'powerbank'});
+};
+window.scR8RunStorage=function(){
+ var r=calcStorage(num(($('r8StPhotos')||{}).value,200),num(($('r8StVideo')||{}).value,15),num(($('r8StApps')||{}).value,30),num(($('r8StYears')||{}).value,3));
+ var out=$('r8StOut');if(!out)return;
+ out.innerHTML='<p>صورك وفيديوهاتك هتاخد حوالي <b>'+fmt(r.mediaGb)+' جيجا</b>، والإجمالي مع التطبيقات والنظام حوالي <b>'+fmt(r.total)+' جيجا</b>. '
+ +'الأنسب ليك مساحة <b>'+(r.tier>=1024?'1 تيرا':r.tier+' جيجا')+'</b> على الأقل (ضفنا هامش أمان 20%).</p>'
+ +'<p class="priceDate">افتراضات معلنة: الصورة حوالي 4MB، دقيقة الفيديو 1080p حوالي 150MB، والنظام والتحديثات حوالي 20 جيجا. لو بتصور 4K الأرقام هتزيد.</p>'
+ +(r.pool.length?tiers(r.pool,['💚 اقتصادي','💛 متوازن','🧡 أقوى'],function(p){return 'مساحته المسجلة '+phoneStorage(p)+' جيجا، تغطي احتياجك المحسوب.'})
+   :'<p>ما عندناش موبايلات بالمساحة دي مسجلة في كتالوج مصر حاليًا — فكّر في تخزين سحابي أو نقل الصور أول بأول.</p>');
+ if(typeof scTrack==='function')scTrack('calculator_run',{section:'storage'});
+};
+window.scR8RunAc=function(){
+ var r=calcAc(num(($('r8AcArea')||{}).value,16),($('r8AcSunny')||{}).checked,($('r8AcTop')||{}).checked,num(($('r8AcPeople')||{}).value,2));
+ var out=$('r8AcOut');if(!out)return;
+ out.innerHTML='<p>القدرة الاسترشادية لأوضتك حوالي <b>'+fmt(r.btu)+' BTU</b>، يعني تقريبًا <b>'+r.tons+' طن تبريد</b> (حوالي '+r.hp+' حصان).</p>'
+ +'<p class="priceDate">قاعدة استرشادية معلنة: حوالي 700 BTU لكل متر مربع في مناخ حار، +15% للشمس القوية، +10% للدور الأخير، و400 BTU لكل فرد زيادة عن اتنين. العزل وارتفاع السقف والأجهزة في الأوضة بيغيّروا النتيجة، فأكّد مع فني قبل الشراء والتركيب.</p>'
+ +'<p><b>بصراحة:</b> كتالوجنا ما فيهوش تكييفات حاليًا، فمش هنرشحلك موديل تكييف من عندنا. اللي عندنا مراوح حقيقية تنفع حل مؤقت أو مساعد، وهي مش بديل عن التكييف:</p>'
+ +(r.fans.length?tiers(r.fans,['مروحة من كتالوجنا','بديل'],function(p){return scList(p.pros)[0]||''}):'<p>ما عندناش مراوح مسجلة حاليًا.</p>');
+ if(typeof scTrack==='function')scTrack('calculator_run',{section:'ac'});
+};
+window.scR8RunAirfryer=function(){
+ var fam=num(($('r8AfFamily')||{}).value,4),r=calcAirfryer(fam),out=$('r8AfOut');if(!out)return;
+ out.innerHTML='<p>لعيلة '+fmt(fam)+' أفراد دور على سعة حوالي <b>'+r.liters+' لتر</b> عشان تطبخ في دفعة واحدة غالبًا. '
+ +'القاعدة: 1–2 فرد 4 لتر، 3–4 أفراد 6 لتر، 5–6 أفراد 8 لتر، وأكتر من كده 10 لتر أو طبخ على دفعتين.</p>'
+ +(r.exact?'':'<p>ما عندناش السعة دي بالظبط مسجلة، دي أقرب القلايات عندنا:</p>')
+ +tiers(r.pool,['💚 اقتصادي','💛 متوازن','🧡 أقوى'],function(p){return 'سعتها المسجلة '+(airfryerLiters(p)||'غير مذكورة')+' لتر.'});
+ if(typeof scTrack==='function')scTrack('calculator_run',{section:'airfryer'});
+};
+/* ===== 2) Similar-model detector ===== */
+var STOP=['لتر','جيجا','وات','أسود','ابيض','أبيض','نسخة','جديد','اصلي','أصلي','مع','في','من','الى','إلى','لون','مقاس','حجم','عدد','قطع','قطعة'];
+function tokens(p){
+ return (p.brand+' '+p.name).toLowerCase().replace(/[^؀-ۿa-z0-9 ]/g,' ')
+  .split(/\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0});
+}
+function similarity(a,b){
+ var ta=tokens(a),tb=tokens(b);
+ if(!ta.length||!tb.length)return 0;
+ var common=ta.filter(function(w){return tb.indexOf(w)>=0}).length;
+ var sim=common/Math.min(ta.length,tb.length);
+ if(a.brand&&b.brand&&a.brand.toLowerCase()===b.brand.toLowerCase())sim+=0.15;
+ if(a.subcategory&&a.subcategory===b.subcategory)sim+=0.1;
+ return Math.min(1,Math.round(sim*100)/100);
+}
+function nearDuplicates(p,limit){
+ return PRODUCTS.filter(function(x){return x.id!==p.id&&x.market===p.market&&x.category===p.category&&quality(x)})
+  .map(function(x){return {p:x,sim:similarity(p,x)}})
+  .filter(function(x){return x.sim>=0.45})
+  .sort(function(a,b){return b.sim-a.sim||score(b.p)-score(a.p)})
+  .slice(0,limit||3);
+}
+function worthVerdict(a,b){
+ /* هل فرق السعر بين شبيهين يستاهل؟ من البيانات المسجلة بس */
+ var cheap=a.price<=b.price?a:b,exp=cheap===a?b:a;
+ var diffPct=cheap.price?Math.round((exp.price-cheap.price)/cheap.price*100):0;
+ var valueDiff=(exp.valueScore||0)-(cheap.valueScore||0);
+ var ratingDiff=((exp.rating||0)-(cheap.rating||0));
+ var text;
+ if(diffPct<=5)text='الأسعار قريبة جدًا (فرق '+diffPct+'%)، اختار الأعلى قيمة مسجلة: '+((a.valueScore||0)>=(b.valueScore||0)?a.name:b.name)+'.';
+ else if(valueDiff<=0&&ratingDiff<=0)text='الأغلى مش متفوق في بياناتنا: «'+cheap.name+'» أرخص بـ'+diffPct+'% وقيمته وتقييمه المسجلين مش أقل، ففرق السعر غالبًا ما يستاهلش إلا لو فيه مواصفة معينة تهمك في الأغلى.';
+ else if(valueDiff>=10||ratingDiff>=0.5)text='الأغلى «'+exp.name+'» متفوق في بياناتنا (قيمة '+(valueDiff>0?'+'+valueDiff:'مش أعلى')+(ratingDiff>0?'، تقييم +'+ratingDiff.toFixed(1):'')+') مقابل فرق سعر '+diffPct+'% — يستاهل لو التفوق ده في حاجة تهمك فعلًا.';
+ else text='فرق السعر '+diffPct+'% مقابل تفوق بسيط في البيانات المسجلة للأغلى. لمعظم الناس الأرخص «'+cheap.name+'» كفاية، والأغلى يستاهل بس لو مواصفة بعينها فارقة معاك.';
+ return {cheap:cheap,exp:exp,diffPct:diffPct,text:text};
+}
+function similarHtml(p){
+ var near=nearDuplicates(p,3);
+ var html='<div class="r8Box" id="scSimilar"><h3>🔍 موديلات شبيهة جدًا — هل فرق السعر يستاهل؟</h3>';
+ if(!near.length){
+  html+='<p>ما لقيناش موديل شبيه جدًا للمنتج ده في نفس البلد والفئة في كتالوجنا حاليًا.</p>';
+ }else{
+  html+=near.map(function(x){
+   var v=worthVerdict(p,x.p);
+   return '<div class="r8Pair"><p><b>'+esc(x.p.name)+'</b> — '+fmt(x.p.price)+' '+CUR[x.p.currency]
+   +' (تشابه '+Math.round(x.sim*100)+'% في الاسم والفئة، '+scPriceDate(x.p)+')</p>'
+   +'<p>'+esc(v.text)+'</p>'
+   +'<div class="row"><button type="button" onclick="detail('+x.p.id+')">شوف الشبيه</button></div>'+buyBtn(x.p)+'</div>';
+  }).join('');
+ }
+ html+='<p class="priceDate">التشابه محسوب من الاسم والماركة والفئة الفرعية في بياناتنا، والحكم من السعر والقيمة والتقييم المسجلين — مش تجربة شخصية. راجع المواصفات على المتجر قبل القرار.</p></div>';
+ return html;
+}
+function topPairs(){
+ var pairs=[],seen={};
+ PRODUCTS.filter(quality).forEach(function(p){
+  nearDuplicates(p,1).forEach(function(x){
+   var key=[Math.min(p.id,x.p.id),Math.max(p.id,x.p.id)].join('-');
+   if(seen[key])return;seen[key]=1;
+   pairs.push({a:p,b:x.p,sim:x.sim});
+  });
+ });
+ return pairs.sort(function(x,y){return y.sim-x.sim}).slice(0,12);
+}
+function renderSimilar(q){
+ var root=$('similarRoot');if(!root)return;
+ var pairs=topPairs();
+ root.innerHTML='<h2>🔍 كاشف الموديلات الشبيهة</h2>'
+ +'<p>موديلات شبه بعض في الكتالوج بأسعار مختلفة — بنقولك فرق السعر يستاهل ولا لا من بياناتنا المسجلة.</p>'
+ +'<label>دور على منتج بعينه<br><input id="r8SimQ" type="search" placeholder="اكتب اسم المنتج" value="'+esc(q||'')+'" oninput="scR8SimilarSearch(this.value)"></label>'
+ +'<div id="r8SimResults"></div>'
+ +'<h3>أقرب أزواج شبيهة في الكتالوج</h3>'
+ +pairs.map(function(pr){
+   var v=worthVerdict(pr.a,pr.b);
+   return '<div class="r8Box"><p><b>'+esc(pr.a.name)+'</b> — '+fmt(pr.a.price)+' '+CUR[pr.a.currency]+' ('+MARKET[pr.a.market]+')<br>'
+   +'ضد <b>'+esc(pr.b.name)+'</b> — '+fmt(pr.b.price)+' '+CUR[pr.b.currency]+' · تشابه '+Math.round(pr.sim*100)+'%</p>'
+   +'<p>'+esc(v.text)+'</p>'
+   +'<div class="row"><button type="button" onclick="detail('+pr.a.id+')">الأول</button><button type="button" onclick="detail('+pr.b.id+')">التاني</button></div></div>';
+  }).join('');
+ if(q)window.scR8SimilarSearch(q);
+ if(typeof scTrack==='function')scTrack('similar_view',{section:'similar'});
+}
+window.scR8SimilarSearch=function(q){
+ var out=$('r8SimResults');if(!out)return;
+ q=String(q||'').trim().toLowerCase();
+ if(q.length<3){out.innerHTML='';return}
+ var hits=PRODUCTS.filter(function(p){return quality(p)&&hay(p).indexOf(q)>=0}).slice(0,3);
+ out.innerHTML=hits.length?hits.map(function(p){return '<h3>'+esc(p.name)+'</h3>'+similarHtml(p)}).join('')
+  :'<p>ما لقيناش منتج بالاسم ده في الكتالوج.</p>';
+};
+/* ===== 3) Ownership cost ===== */
+function watts(p){
+ var m=(p.name+' '+(p.specs||'')+' '+(p.description||'')).match(/(\d{2,4})\s*(وات|watt|\bw\b)/i);
+ return m?+m[1]:0;
+}
+function isAppliance(p){
+ return ['مطبخ','أجهزة منزلية'].indexOf(p.category)>=0||/قلاية|خلاط|مكنسة|غلاية|سخان|مروحة|مكواة|قهوة|ميكروويف|ثلاجة|غسالة/.test(p.name);
+}
+function consumables(p){
+ var t=hay(p);
+ if(/قلاية/.test(t))return ['ورق إير فراير (لو بتستخدمه)','تنظيف السلة والدهون دوريًا'];
+ if(/مكنسة/.test(t))return ['أكياس أو فلاتر حسب الموديل','تنظيف الفلتر دوريًا'];
+ if(/قهوة/.test(t))return ['بن وفلاتر حسب النوع','إزالة ترسبات دوريًا'];
+ if(/غلاية|كاتل/.test(t))return ['إزالة ترسبات الكلس دوريًا'];
+ if(/فلتر مياه|فلاتر مياه/.test(t))return ['شمعات فلتر بديلة حسب الجدول'];
+ if(/مكواة/.test(t))return ['مية مقطرة لو الشركة بتوصي بيها'];
+ if(/سخان/.test(t))return ['صيانة وفحص أمان دوري'];
+ return ['صيانة دورية حسب تعليمات الشركة'];
+}
+function ownershipEstimate(p,hoursPerDay,daysPerMonth,pricePerKwh){
+ var w=watts(p);
+ if(!w)return null;
+ var kwh=w/1000*hoursPerDay*daysPerMonth;
+ return {watts:w,kwh:Math.round(kwh*10)/10,cost:Math.round(kwh*pricePerKwh),yearCost:Math.round(kwh*pricePerKwh*12)};
+}
+function ownershipHtml(p){
+ if(!isAppliance(p))return '';
+ var w=watts(p);
+ var html='<div class="r8Box" id="scOwnership"><h3>🧾 تكلفة التشغيل التقديرية</h3>';
+ if(w){
+  html+='<p>قدرته المسجلة عندنا <b>'+fmt(w)+' وات</b>. عدّل أرقامك واحسب:</p>'
+  +'<label>ساعات تشغيل في اليوم<br><input id="r8OwHours" type="number" value="1" min="0" step="0.25"></label>'
+  +'<label>أيام في الشهر<br><input id="r8OwDays" type="number" value="26" min="0" max="31"></label>'
+  +'<label>سعر الكيلووات ساعة عندك ('+CUR[p.currency]+')<br><input id="r8OwPrice" type="number" value="1.5" min="0" step="0.1"></label>'
+  +'<button type="button" class="bigBtn" onclick="scR8RunOwnership('+p.id+')">احسب التكلفة</button><div id="r8OwOut"></div>'
+  +'<p class="priceDate">سعر الكهربا الافتراضي 1.5 مجرد مثال قابل للتعديل — حط سعر شريحتك الفعلي. الحساب: الوات ÷ 1000 × الساعات × الأيام.</p>';
+ }else{
+  html+='<p>القدرة بالوات غير مذكورة في بياناتنا للمنتج ده، فمش هنخترع رقم. شوفها على صفحة المتجر واستخدم <a href="#ownership-cost">حاسبة تكلفة التشغيل</a>.</p>';
+ }
+ html+='<p><b>مستهلكات وصيانة متوقعة:</b> '+consumables(p).map(esc).join('، ')+' — أسعارها بتتغير، اتأكد منها قبل الشراء.</p>'
+ +'<p class="priceDate">ده تقدير استرشادي بافتراضات معلنة، مش ضمان لفاتورتك: الاستهلاك الفعلي بيختلف حسب الاستخدام والجهد وكفاءة الجهاز.</p></div>';
+ return html;
+}
+window.scR8RunOwnership=function(id){
+ var p=byId(id),out=$('r8OwOut');if(!p||!out)return;
+ var r=ownershipEstimate(p,num(($('r8OwHours')||{}).value,1),num(($('r8OwDays')||{}).value,26),num(($('r8OwPrice')||{}).value,1.5));
+ out.innerHTML=r?'<p>استهلاك تقديري حوالي <b>'+r.kwh+' كيلووات ساعة في الشهر</b>، بتكلفة حوالي <b>'+fmt(r.cost)+' '+CUR[p.currency]+' شهريًا</b> ('+fmt(r.yearCost)+' '+CUR[p.currency]+' في السنة بنفس الاستخدام).</p>'
+  +'<p>يعني سعر الشراء المسجل '+fmt(p.price)+' '+CUR[p.currency]+' + تشغيل سنة تقديري '+fmt(r.yearCost)+' = حوالي <b>'+fmt(p.price+r.yearCost)+' '+CUR[p.currency]+'</b> أول سنة، من غير مستهلكات وصيانة.</p>'
+  :'<p>القدرة غير مذكورة عندنا.</p>';
+ if(typeof scTrack==='function')scTrack('ownership_calc',{product_id:p.id});
+};
+function renderOwnership(){
+ var root=$('ownershipRoot');if(!root)return;
+ root.innerHTML='<h2>🧾 تكلفة امتلاك الجهاز</h2>'
+ +'<p>سعر الشراء مش كل الحكاية: الكهربا والمستهلكات والصيانة بيفرقوا على مدار السنة. على صفحة كل جهاز منزلي أو مطبخ عندنا هتلاقي حاسبة تشغيل بافتراضات معلنة.</p>'
+ +'<div class="r8Box"><h3>حاسبة عامة لأي جهاز</h3>'
+ +'<label>قدرة الجهاز (وات)<br><input id="r8GenW" type="number" value="1500" min="1" step="50"></label>'
+ +'<label>ساعات في اليوم<br><input id="r8GenH" type="number" value="1" min="0" step="0.25"></label>'
+ +'<label>أيام في الشهر<br><input id="r8GenD" type="number" value="26" min="0" max="31"></label>'
+ +'<label>سعر الكيلووات ساعة عندك<br><input id="r8GenP" type="number" value="1.5" min="0" step="0.1"></label>'
+ +'<button type="button" class="bigBtn" onclick="scR8RunGenericOwnership()">احسب</button><div id="r8GenOut"></div></div>'
+ +'<div class="r8Box"><h3>ازاي تقارن صح؟</h3><ul>'
+ +'<li>جهاز أرخص بـ500 جنيه بس بيستهلك ضعف الكهربا ممكن يكلفك أكتر في سنة.</li>'
+ +'<li>اسأل عن سعر المستهلكات (فلاتر، أكياس، شمعات) قبل الشراء مش بعده.</li>'
+ +'<li>الضمان وتوفر قطع الغيار جزء من التكلفة الحقيقية.</li>'
+ +'<li>أرقامنا تقديرية بافتراضات معلنة، مش وعود بفاتورة معينة.</li></ul></div>';
+ if(typeof scTrack==='function')scTrack('ownership_view',{section:'ownership'});
+}
+window.scR8RunGenericOwnership=function(){
+ var w=num(($('r8GenW')||{}).value,1500),h=num(($('r8GenH')||{}).value,1),d=num(($('r8GenD')||{}).value,26),pr=num(($('r8GenP')||{}).value,1.5);
+ var kwh=w/1000*h*d,out=$('r8GenOut');if(!out)return;
+ out.innerHTML='<p>استهلاك تقديري <b>'+(Math.round(kwh*10)/10)+' كيلووات ساعة شهريًا</b> بتكلفة حوالي <b>'+fmt(Math.round(kwh*pr))+'</b> شهريًا و<b>'+fmt(Math.round(kwh*pr*12))+'</b> سنويًا بنفس الاستخدام والسعر اللي دخلته.</p>';
+};
+/* ===== 4) Trust card per spec ===== */
+function trustHtml(p){
+ var store=p.noonUrl?'نون':'أمازون';
+ var srcDomain='';
+ if(p.sourceUrl){var m=String(p.sourceUrl).match(/^https?:\/\/([^\/]+)/);if(m)srcDomain=m[1]}
+ var specs=scList(p.specs);
+ var rows=specs.map(function(s){
+  return '<li>✅ <b>'+esc(s)+'</b> — مسجلة عندنا من بيانات '+store+' '+MARKET[p.market]+(srcDomain?' (مصدر البيانات: '+esc(srcDomain)+')':'')+'، '+scPriceDate(p)+'.</li>';
+ }).join('');
+ var missing=[];
+ if(!specs.length)missing.push('المواصفات التفصيلية غير مذكورة عندنا');
+ if(!p.rating)missing.push('تقييم المشترين غير مسجل عندنا');
+ if(!(p.oldPrice&&p.oldPrice>p.price))missing.push('سعر قديم/خصم غير مسجل عندنا');
+ if(!p.sourceUrl)missing.push('رابط مصدر البيانات غير محفوظ عندنا');
+ return '<div class="r8Box" id="scTrust"><h3>🛡️ بطاقة ثقة المواصفات</h3>'
+ +(rows?'<ul>'+rows+'</ul>':'<p>المواصفات التفصيلية غير مذكورة في بياناتنا للمنتج ده.</p>')
+ +'<p><b>السعر:</b> '+fmt(p.price)+' '+CUR[p.currency]+' مسجل على '+store+' '+MARKET[p.market]+'، '+scPriceDate(p)+' — السعر النهائي والتوافر على المتجر وقت الشراء.</p>'
+ +(missing.length?'<p><b>غير متوفر عندنا:</b> '+missing.map(esc).join('، ')+'. ما بنملاش الفراغات بتخمين.</p>':'<p>كل البيانات الأساسية مسجلة عندنا للمنتج ده.</p>')
+ +'<p class="priceDate">«مسجلة عندنا» معناها منقولة من بيانات المتجر وقت التسجيل، مش قياس أو تجربة مننا. لو لقيت غلطة بلّغنا من زر الإبلاغ في الصفحة.</p></div>';
+}
+/* ===== 5) Compare from any link ===== */
+function parseLink(url){
+ url=String(url||'').trim();
+ var out={asin:'',sku:'',words:[],store:''};
+ if(!url)return out;
+ var asin=url.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)||url.match(/[?&]asin=([A-Z0-9]{10})/i);
+ if(asin)out.asin=asin[1].toUpperCase();
+ var sku=url.match(/\/([A-Z][A-Z0-9]{9,})\/?(?:p\/|\?|$)/i);
+ if(sku&&/noon/i.test(url))out.sku=sku[1].toUpperCase();
+ if(/amazon/i.test(url))out.store='amazon';
+ else if(/noon/i.test(url))out.store='noon';
+ var path=url.replace(/^https?:\/\/[^\/]+/,'').split('?')[0];
+ var slug=path.split('/').filter(function(s){return s.length>3&&!/^(dp|gp|product|p|en|ar|uae-en|saudi-en|uae-ar|saudi-ar)$/i.test(s)}).join(' ');
+ try{slug=decodeURIComponent(slug)}catch(e){}
+ out.words=slug.toLowerCase().replace(/[-_]+/g,' ').replace(/[^؀-ۿa-z0-9 ]/g,' ')
+  .split(/\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0&&!/^[a-z0-9]{10,}$/.test(w)});
+ return out;
+}
+function matchLink(url){
+ var parsed=parseLink(url);
+ var exact=null;
+ if(parsed.asin)exact=PRODUCTS.filter(function(p){return (p.amazonUrl&&p.amazonUrl.toUpperCase().indexOf(parsed.asin)>=0)||(p.sourceUrl&&p.sourceUrl.toUpperCase().indexOf(parsed.asin)>=0)})[0];
+ if(!exact&&parsed.sku)exact=PRODUCTS.filter(function(p){return p.sourceUrl&&p.sourceUrl.toUpperCase().indexOf(parsed.sku)>=0})[0];
+ var SYN={samsung:'سامسونج',galaxy:'جالاكسي',iphone:'آيفون',xiaomi:'شاومي',redmi:'ريدمي',honor:'هونر',sony:'سوني',apple:'آبل',huawei:'هواوي',oppo:'أوبو',realme:'ريلمي',infinix:'إنفينكس',tecno:'تكنو',vivo:'فيفو',nokia:'نوكيا',lenovo:'لينوفو',philips:'فيليبس',kenwood:'كينوود',tornado:'تورنيدو',moulinex:'مولينكس',anker:'أنكر',oraimo:'أورايمو',soundcore:'ساوندكور',maybelline:'ميبيلين',loreal:'لوريال'};
+ var words=parsed.words.concat(parsed.words.map(function(w){return SYN[w]}).filter(Boolean));
+ var scored=PRODUCTS.filter(quality).map(function(p){
+  var t=tokens(p),common=words.reduce(function(acc,w){return acc+((t.indexOf(w)>=0||hay(p).indexOf(w)>=0)?(/^[a-z]+\d/.test(w)?5:1):0)},0);
+  return {p:p,common:common};
+ }).filter(function(x){return x.common>=2}).sort(function(a,b){return b.common-a.common||((a.p.category==='إكسسوارات')-(b.p.category==='إكسسوارات'))||score(b.p)-score(a.p)});
+ return {parsed:parsed,exact:exact||null,close:scored.slice(0,3)};
+}
+function renderCompareLink(){
+ var root=$('compareLinkRoot');if(!root)return;
+ root.innerHTML='<h2>🔗 قارن من أي رابط</h2>'
+ +'<p>الصق رابط منتج من نون أو أمازون وهنطابقه مع كتالوجنا ونوريك أقرب مقارنة عندنا.</p>'
+ +'<div class="r8Box"><p><b>بصراحة عن الطريقة:</b> ما بنفتحش الرابط ولا بنجيب بيانات من المتجر (المتصفح بيمنع ده)، إحنا بنقرأ نص الرابط نفسه بس — كود المنتج ASIN أو SKU واسم المنتج اللي في الرابط — وبنطابقه مع كتالوجنا. لو الرابط مختصر أو من غير اسم، المطابقة ممكن ما تنفعش.</p>'
+ +'<label>رابط المنتج<br><textarea id="r8LinkInput" class="r8Code" placeholder="https://www.noon.com/... أو https://www.amazon.eg/dp/..."></textarea></label>'
+ +'<button type="button" class="bigBtn" onclick="scR8RunCompareLink()">طابق وقارن</button><div id="r8LinkOut"></div></div>';
+ if(typeof scTrack==='function')scTrack('compare_link_view',{section:'compare_link'});
+}
+window.scR8RunCompareLink=function(){
+ var url=(($('r8LinkInput')||{}).value||'').trim(),out=$('r8LinkOut');if(!out)return;
+ if(!url){out.innerHTML='<p>الصق رابط الأول.</p>';return}
+ var r=matchLink(url);
+ var head='<p>اللي قريناه من نص الرابط: '
+ +(r.parsed.asin?'كود أمازون <b>'+esc(r.parsed.asin)+'</b> ':'')
+ +(r.parsed.sku?'كود نون <b>'+esc(r.parsed.sku)+'</b> ':'')
+ +(r.parsed.words.length?'كلمات الاسم: '+esc(r.parsed.words.slice(0,8).join('، ')):'ما فيش اسم واضح في الرابط')+'</p>';
+ if(r.exact){
+  var alts=nearDuplicates(r.exact,2);
+  out.innerHTML=head+'<p>✅ <b>لقينا نفس المنتج في كتالوجنا:</b></p>'
+  +'<div class="r8Grid">'+prodCard(r.exact,'نفس المنتج عندنا',scList(r.exact.pros)[0])
+  +alts.map(function(x){return prodCard(x.p,'بديل شبيه عندنا',worthVerdict(r.exact,x.p).text)}).join('')+'</div>'
+  +similarHtml(r.exact);
+ }else if(r.close.length){
+  out.innerHTML=head+'<p>ما لقيناش نفس المنتج بالكود، دي <b>أقرب منتجات شبيهة</b> عندنا بالاسم:</p>'
+  +'<div class="r8Grid">'+r.close.map(function(x){return prodCard(x.p,'قريب بالاسم ('+x.common+' كلمات مشتركة)',scList(x.p.pros)[0])}).join('')+'</div>'
+  +'<p class="priceDate">دي منتجات شبيهة مش نفس المنتج، قارن المواصفات قبل القرار.</p>';
+ }else{
+  out.innerHTML=head+'<p>❌ ما لقيناش المنتج ده ولا شبيه قريب ليه في كتالوجنا حاليًا. جرّب رابط صفحة المنتج الكامل (مش رابط مختصر)، أو دور بالاسم في بحث الموقع.</p>'
+  +'<div class="row"><a class="chip" href="#request-compare">اطلب مقارنة للموديل ده</a><a class="chip" href="#similar">كاشف الموديلات الشبيهة</a></div>';
+ }
+ if(typeof scTrack==='function')scTrack('compare_link_run',{section:'compare_link',found:r.exact?'exact':(r.close.length?'close':'none')});
+};
+/* ===== Injection + pages + home ===== */
+function injectProductExtras(){
+ var h=location.hash,id=null,root=null;
+ if(h.indexOf('#product-')===0){id=+h.slice(9);root=$('ppWrap')}
+ else if(h.indexOf('#model-')===0){id=+((h.match(/-(\d+)$/)||[])[1]);root=$('modelRoot')}
+ var p=byId(id);
+ if(!p||!root||root.querySelector('#scTrust'))return;
+ var div=document.createElement('div');
+ div.innerHTML=trustHtml(p)+similarHtml(p)+ownershipHtml(p);
+ while(div.firstChild)root.appendChild(div.firstChild);
+}
+function injectCss(){
+ if($('r8Css'))return;
+ var st=document.createElement('style');st.id='r8Css';
+ st.textContent='.r8Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}'
+ +'.r8Card img{width:100%;height:160px;object-fit:contain}.r8Disc{color:#b26a00;font-weight:800}'
+ +'.r8Box{background:#fffdf4;border:1px solid #f0e3b2;border-radius:16px;padding:16px;margin:16px 0}'
+ +'.r8Box label{display:block;margin:10px 0}.r8Box input[type=number],.r8Box input[type=search]{width:100%;max-width:320px;padding:10px;border-radius:10px;border:1px solid #ddd;margin-top:4px}'
+ +'.r8Code{width:100%;min-height:80px;font-size:13px;padding:10px;border-radius:12px;border:1px solid #ddd}'
+ +'.r8Pair{border-top:1px dashed #e5d9a8;padding:10px 0}';
+ document.head.appendChild(st);
+}
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ [['page-calculators','calculators','30','<section><div id="calculatorsRoot"></div></section>'],
+  ['page-similar','similar','31','<section><div id="similarRoot"></div></section>'],
+  ['page-ownership','ownership','32','<section><div id="ownershipRoot"></div></section>'],
+  ['page-compare-link','compare-link','33','<section><div id="compareLinkRoot"></div></section>']
+ ].forEach(function(cfg){
+  if($(cfg[0]))return;
+  var d=document.createElement('div');d.className='page';d.id=cfg[0];
+  d.dataset.page=cfg[2];d.dataset.key=cfg[1];d.innerHTML=cfg[3];main.appendChild(d);
+ });
+ var home=$('page-home');
+ if(home&&!$('homeRound8')){
+  var sec=document.createElement('section');sec.id='homeRound8';
+  sec.innerHTML='<h2>🧮 احسب قبل ما تشتري</h2>'
+   +'<p>حاسبات سعة باور بانك ومساحة موبايل وقدرة تكييف وسعة قلاية، وكاشف موديلات شبيهة، ومقارنة من أي رابط.</p>'
+   +'<div class="chipRow"><a class="chip" href="#calculators">🧮 الحاسبات</a>'
+   +'<a class="chip" href="#similar">🔍 موديلات شبيهة</a>'
+   +'<a class="chip" href="#compare-link">🔗 قارن من رابط</a>'
+   +'<a class="chip" href="#ownership-cost">🧾 تكلفة التشغيل</a></div>';
+  var anchor=$('homeRound7')||$('cats');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
+ }
+}
+function round8Hash(){
+ var h=location.hash;
+ if(h==='#calculators'){if(typeof showPage==='function')showPage('calculators');renderCalculators();return true}
+ if(h==='#similar'){if(typeof showPage==='function')showPage('similar');renderSimilar();return true}
+ if(h==='#ownership-cost'){if(typeof showPage==='function')showPage('ownership');renderOwnership();return true}
+ if(h==='#compare-link'){if(typeof showPage==='function')showPage('compare-link');renderCompareLink();return true}
+ if(h.indexOf('#product-')===0||h.indexOf('#model-')===0){setTimeout(injectProductExtras,80);setTimeout(injectProductExtras,450)}
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round8Hash);
+ if(typeof MutationObserver!=='undefined'){
+  ['ppWrap','modelRoot'].forEach(function(id){
+   var el=$(id);if(!el)return;
+   new MutationObserver(function(){injectProductExtras()}).observe(el,{childList:true});
+  });
+ }
+ round8Hash();
+}
+window.scR8={calcPowerbank:calcPowerbank,calcStorage:calcStorage,calcAc:calcAc,calcAirfryer:calcAirfryer,
+ nearDuplicates:nearDuplicates,worthVerdict:worthVerdict,topPairs:topPairs,ownershipEstimate:ownershipEstimate,
+ trustHtml:trustHtml,similarHtml:similarHtml,ownershipHtml:ownershipHtml,parseLink:parseLink,matchLink:matchLink,
+ powerbankCapacity:powerbankCapacity,phoneStorage:phoneStorage,airfryerLiters:airfryerLiters,watts:watts,isAppliance:isAppliance};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
 </body>
 </html>
