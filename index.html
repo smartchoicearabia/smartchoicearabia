@@ -7885,5 +7885,471 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 19: cheaper alternatives, used-vs-new guide,
+   category blocking question, partner src pack, upgrade worth it =====
+   Simplicity first: no new home sections; two light footer links, the rest
+   lives inside product pages or behind direct routes.
+   Honesty rules:
+   - Cheaper alternatives / upgrade pairs are computed from recorded catalog
+     data only (same market + category, quality-gated). Saving is versus the
+     recorded price; sacrifice is the recorded main con + recorded
+     rating/value difference. No invented specs.
+   - Used-vs-new is a general decision guide. We have NO used-market prices,
+     so none are claimed; hygiene categories are flagged buy-new.
+   - Category question answers cite counts from our own catalog data
+     (how many products mention warranty, how many have a recorded rating).
+     Missing data is said plainly, never guessed.
+   - Partner links only add ?src=creator-<name> to our own site URLs; the
+     existing source tracking captures it. No commission is promised; any
+     share is by agreement with Ahmed after real sales.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. EKHTYARAK is noon Saudi/UAE only. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc19(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR19={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+var STORE={egypt:'أمازون مصر',saudi:'نون السعودية',uae:'نون الإمارات'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR19[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(Math.round(v*100)/100)+' '+CUR[cur]}catch(e){return Math.round(v*100)/100+' '+(CUR19[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function isSupplement(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')}
+function supplementNote(p){return isSupplement(p)?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc19(p.imageUrl)+'" alt="'+esc19(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc19(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc19(price(p))+'</b> <span>'+esc19(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc19(MKT[p.market]||p.market)+' · '+esc19(STORE[p.market]||'')+'</p>'
+  +(extra||'')+supplementNote(p)+buy(p)+'</article>';
+}
+
+/* ---------- 1) Cheaper alternatives if your budget is lower ---------- */
+function cheaperAlternatives(p){
+ if(!p||!(p.price>0))return [];
+ var pool=prods().filter(function(x){
+  return x.id!==p.id&&x.market===p.market&&x.category===p.category
+   &&quality(x)&&x.price>0&&x.price<p.price&&x.price>=p.price*0.2;
+ });
+ pool.sort(function(a,b){
+  var sa=(a.subcategory===p.subcategory?1000:0)+score(a)-Math.abs(Math.log(a.price/p.price))*10;
+  var sb=(b.subcategory===p.subcategory?1000:0)+score(b)-Math.abs(Math.log(b.price/p.price))*10;
+  return sb-sa;
+ });
+ /* Prefer two distinct price steps when possible. */
+ var out=[],seen={};
+ pool.forEach(function(x){
+  if(out.length>=2)return;
+  var band=Math.round((x.price/p.price)*4);
+  if(out.length===1&&seen[band]&&pool.length>2)return;
+  seen[band]=1;out.push(x);
+ });
+ if(out.length<2)pool.forEach(function(x){if(out.length<2&&out.indexOf(x)<0)out.push(x)});
+ return out;
+}
+function sacrificeLine(p,alt){
+ var bits=[];
+ bits.push('التنازل المسجل: '+mainCon(alt));
+ if(p.rating&&alt.rating&&alt.rating<p.rating)
+  bits.push('تقييمه المسجل أقل ('+alt.rating+' ضد '+p.rating+')');
+ if((alt.valueScore||0)<(p.valueScore||0))
+  bits.push('درجة قيمته عندنا أقل ('+(alt.valueScore||0)+' ضد '+(p.valueScore||0)+')');
+ if(mainPro(alt))bits.push('وفي المقابل ميزته: '+mainPro(alt));
+ return bits.join(' · ');
+}
+function cheaperHtml(p){
+ var alts=cheaperAlternatives(p);
+ if(!alts.length)return '';
+ var cards=alts.map(function(alt){
+  var save=p.price-alt.price,pct=Math.round(save/p.price*100);
+  var extra='<p class="r11Meta">💸 توفير مسجل: <b>'+esc19(money(save,p.currency))+'</b> ('+pct+'% أقل من سعر المنتج ده المسجل)</p>'
+   +'<p class="r11Meta">'+esc19(sacrificeLine(p,alt))+'</p>';
+  return card(alt,extra);
+ }).join('');
+ return '<section class="r11Box" id="scR19Cheaper"><h3>💸 ميزانيتك أقل؟ بديلين أرخص</h3>'
+  +'<p class="r11Note">نفس البلد والفئة وببيانات كاملة، والتوفير محسوب من الأسعار المسجلة بتاريخها — '
+  +'اتأكد من السعر النهائي على المتجر قبل الشراء.</p>'
+  +'<div class="r11Grid">'+cards+'</div></section>';
+}
+
+/* ---------- 2) Used vs new: general guide, no used prices claimed ---------- */
+var BUY_NEW_CATS=['عناية شخصية','مكياج وجمال','حنة وعناية بنات','مكملات رياضية',
+ 'بروتين ومكملات','كرياتين ولياقة','أطفال ورضع'];
+function usedVsNewHtml(){
+ var buyNew=BUY_NEW_CATS.filter(function(c){
+  return prods().some(function(p){return p.category===c});
+ });
+ return '<h2>♻️ مستعمل ولا جديد؟ دليل قرار عام</h2>'
+  +'<p class="r11Note">إحنا ما عندناش أسعار سوق مستعمل موثقة، فمش هنقولك المستعمل أرخص بكام. '
+  +'الدليل ده أسئلة قرار بس: لو الإجابات في صالح المستعمل وفّر، ولو لا اشتري جديد وارتاح. '
+  +'الأسعار اللي عندنا للجديد مسجلة بتاريخها وقابلة للتغيير.</p>'
+  +'<h3>✅ اشتري جديد لو</h3><ul class="r11Note">'
+  +'<li>المنتج بيتلبس على الجلد أو بيتحط على الجسم أو بيتاكل: '+esc19(buyNew.join('، '))
+  +' — النظافة والصلاحية هنا أهم من أي توفير.</li>'
+  +'<li>البطارية هي قلب المنتج (موبايل، سماعة، ساعة، باور بانك) ومش هتعرف صحتها الحقيقية قبل الشراء.</li>'
+  +'<li>الضمان وخدمة ما بعد البيع فارقين معاك، أو المنتج غالي وتصليحه مكلف.</li>'
+  +'<li>البائع مش موثوق، أو مفيش إمكانية فحص وإرجاع واضحة قبل الدفع.</li></ul>'
+  +'<h3>🔍 المستعمل ممكن ينفع لو</h3><ul class="r11Note">'
+  +'<li>جهاز بسيط قليل الأعطال (كيبورد، ماوس، حامل، قطعة أثاث/منزل) وتقدر تفحصه بنفسك.</li>'
+  +'<li>في فاتورة وضمان ساري قابل للنقل، واتأكدت من الرقم التسلسلي بنفسك.</li>'
+  +'<li>جربت كل وظيفة أساسية قدام البائع: شاشة، أزرار، منافذ، شحن، صوت.</li>'
+  +'<li>السعر بعد حساب أي تصليح أو بطارية أو إكسسوار ناقص لسه أوفر بفرق يستاهل المخاطرة — احسبها بأرقام حقيقية من السوق، مش تخمين.</li></ul>'
+  +'<h3>🧾 قبل ما تدفع في مستعمل</h3><ul class="r11Note">'
+  +'<li>قابل في مكان عام، وما تحوّلش مقدم لحد ما تعرفوش.</li>'
+  +'<li>اطلب فاتورة الشراء الأصلية وصوّر الرقم التسلسلي.</li>'
+  +'<li>اسأل: سبب البيع؟ اتصلح قبل كده؟ في أي عيب مش باين في الصور؟</li>'
+  +'<li>لو البائع رفض الفحص أو استعجلك، امشِ — دي علامة خطر.</li></ul>'
+  +'<p class="r11Note">عايز جديد بميزانية أقل؟ شوف <a href="#budget-picks">أفضل اختيار اقتصادي لكل فئة</a> '
+  +'أو <a href="#budget">صفحات الميزانيات</a>، وكل منتج عندنا تحته بديلين أرخص لو متاحين.</p>'
+  +couponNote();
+}
+function renderUsedVsNew(root){if(root)root.innerHTML=usedVsNewHtml()}
+
+/* ---------- 3) The question that stops the purchase, per category ---------- */
+var CATEGORY_QUESTIONS={
+ 'موبايلات':{q:'الضمان محلي والتحديثات هتوصلني كام سنة؟',
+  check:'دور في المواصفات المسجلة على كلمة ضمان وعدد تحديثات النظام، واتأكد من صفحة المتجر قبل الدفع.'},
+ 'سماعات':{q:'هتثبت في ودني ومكالماتي هتبقى واضحة في الشارع؟',
+  check:'راجع العيوب المسجلة عن الثبات والمايك، ولو مكالماتك كتير قدّم وضوح المايك على البيز.'},
+ 'ساعات ذكية':{q:'بطاريتها هتعيش قد إيه وتطبيقاتها محدودة ولا كاملة؟',
+  check:'قارن أيام البطارية المسجلة وحدود التطبيقات في العيوب، وما تتوقعش تجربة ساعة أغلى منها بكتير.'},
+ 'جيمنج':{q:'متوافقة مع جهازي بالظبط ولا هحتاج محوّل؟',
+  check:'اتأكد من التوافق المذكور في الاسم والوصف مع منصتك، والتوافق غير المؤكد اسأل عنه في صفحة المتجر.'},
+ 'أجهزة منزلية':{q:'استهلاكها للكهربا وصيانتها وضمانها عاملين إزاي؟',
+  check:'دور على الواط والضمان في المواصفات المسجلة؛ لو مش مذكورين عندنا اتأكد من المتجر قبل الشراء.'},
+ 'عناية شخصية':{q:'مناسبة لنوع بشرتي/شعري ولا هتهيّجني؟',
+  check:'راجع يناسب مين وما يناسبش مين في بياناتنا، وجرّب على جزء صغير الأول لو بشرتك حساسة.'},
+ 'إكسسوارات':{q:'متوافقة مع جهازي ومقاسها/قدرتها كفاية؟',
+  check:'طابق القدرة والمقاس والمنفذ من المواصفات المسجلة مع جهازك قبل ما تطلب.'},
+ 'لابتوبات':{q:'رام وتخزين يكفوني كام سنة وضمانه إيه؟',
+  check:'قارن الرام والتخزين المسجلين بشغلك الفعلي، ودور على الضمان في المواصفات.'},
+ 'مكياج وجمال':{q:'الدرجة دي هتناسب لون بشرتي؟',
+  check:'اسم الدرجة في عنوان المنتج؛ الصورة تقريبية، ولو متردد اختار درجة أفتح/أغمق حسب تجربتك السابقة.'},
+ 'المنزل':{q:'مقاسها هيناسب مكاني فعلًا؟',
+  check:'قيس مكانك وقارن بالأبعاد لو مذكورة في المواصفات؛ لو مش مذكورة عندنا اتأكد من المتجر.'},
+ 'مكملات رياضية':{q:'ده مكمل غذائي مناسب لهدفي ولا بديل أرخص يكفي؟',
+  check:'قارن الوزن وعدد الجرعات بالسعر المسجل، وافتكر: مكمل غذائي وليس دواء.'},
+ 'ألعاب':{q:'مناسبة لسن اللي هيلعب بيها وخامتها آمنة؟',
+  check:'راجع السن المذكور في الاسم/الوصف والعيوب المسجلة عن الخامة والحجم.'},
+ 'تابلت':{q:'هيكفي مذاكرة/شغل ولا هحتاج لابتوب؟',
+  check:'قارن الشاشة والرام والتخزين المسجلين، وهل القلم/الكيبورد مذكورين في بياناتنا ولا لا.'},
+ 'بروتين ومكملات':{q:'سعر الجرعة الواحدة كام مقارنة ببديله؟',
+  check:'اقسم السعر المسجل على الوزن/الجرعات المذكورة وقارن، ومكمل غذائي وليس دواء.'},
+ 'كرياتين ولياقة':{q:'مونوهيدرات عادي ولا صورة أغلى من غير فرق يستاهل؟',
+  check:'قارن الوزن والسعر المسجل بين البدائل في نفس البلد، ومكمل غذائي وليس دواء.'},
+ 'ملابس نسائية':{q:'المقاس والخامة هيطلعوا زي الصورة؟',
+  check:'راجع جدول المقاسات على المتجر والعيوب المسجلة عن الخامة، وسياسة الاستبدال قبل الطلب.'},
+ 'عطور نسائية':{q:'ثباته وفوحانه يستاهلوا سعره؟',
+  check:'راجع المميزات والعيوب المسجلة عن الثبات، وافتكر إن الحكم تحليلي مش تجربة شخصية.'},
+ 'حنة وعناية بنات':{q:'لونها وثباتها على الشعر/الجلد عاملين إزاي؟',
+  check:'راجع العيوب المسجلة عن اللون والثبات، وجرّب على جزء صغير الأول.'},
+ 'ملابس رجالية':{q:'المقاس مظبوط والخامة تستحمل غسيل؟',
+  check:'طابق مقاسك مع جدول المتجر وراجع العيوب المسجلة عن الخامة والانكماش.'},
+ 'رياضة ولياقة':{q:'هستخدمه فعلًا كل أسبوع ولا هيتركن؟',
+  check:'اختار الأبسط لهدفك الحالي؛ المعدة اللي بتتستخدم أحسن من الأغلى المركونة.'},
+ 'أطفال ورضع':{q:'آمن لسن طفلي وخامته سهلة التنضيف؟',
+  check:'راجع السن والخامة في بياناتنا، وأي حاجة تخص سلامة الطفل اتأكد منها على المتجر.'},
+ 'إكسسوارات سيارات':{q:'متوافق مع موديل عربيتي بالظبط؟',
+  check:'التوافق أهم من السعر؛ طابق الموديل والسنة من الوصف، ولو مش مؤكد اسأل البائع قبل الشراء.'},
+ 'مطبخ':{q:'حجمها يكفي عيلتي وتنضيفها سهل؟',
+  check:'قارن السعة المسجلة بعدد أفراد العيلة وراجع العيوب عن التنضيف والحجم.'}
+};
+function categoryStats(cat){
+ var pool=prods().filter(function(p){return p.category===cat});
+ var warranty=pool.filter(function(p){
+  return /ضمان/.test((p.specs||'')+' '+(p.description||'')+' '+(p.name||''));
+ }).length;
+ var rated=pool.filter(function(p){return p.rating>0}).length;
+ var markets={};
+ pool.forEach(function(p){markets[p.market]=(markets[p.market]||0)+1});
+ return {count:pool.length,warranty:warranty,rated:rated,markets:markets};
+}
+function categoryQuestion(cat){
+ var entry=CATEGORY_QUESTIONS[cat];
+ if(!entry)return null;
+ var st=categoryStats(cat);
+ var marketLine=Object.keys(st.markets).map(function(m){
+  return (MKT[m]||m)+' '+st.markets[m];
+ }).join('، ');
+ var answer='عندنا '+st.count+' منتج في الفئة دي ('+marketLine+'). '
+  +(st.warranty?st.warranty+' منهم مذكور في بياناتهم كلمة ضمان صراحة. '
+   :'ولا منتج مذكور في بياناته كلمة ضمان صراحة، فاسأل عن الضمان على المتجر. ')
+  +(st.rated?st.rated+' منهم لهم تقييم مسجل تقدر تقارن بيه.'
+   :'ولا منتج له تقييم مسجل عندنا، فاعتمد على المواصفات والعيوب المسجلة.');
+ return {category:cat,question:entry.q,check:entry.check,answer:answer,stats:st};
+}
+function renderCategoryQuestions(root){
+ if(!root)return;
+ var cats=Object.keys(CATEGORY_QUESTIONS).filter(function(c){
+  return prods().some(function(p){return p.category===c});
+ });
+ var blocks=cats.map(function(cat){
+  var cq=categoryQuestion(cat);
+  return '<section class="r11Box"><h3>'+esc19(cat)+'</h3>'
+   +'<p class="r11Note"><b>السؤال اللي بيوقف الشراء:</b> '+esc19(cq.question)+'</p>'
+   +'<p class="r11Note"><b>إجابة من بياناتنا:</b> '+esc19(cq.answer)+'</p>'
+   +'<p class="r11Note"><b>اتأكد إزاي:</b> '+esc19(cq.check)+'</p></section>';
+ }).join('');
+ root.innerHTML='<h2>❓ أكثر سؤال بيوقف الشراء في كل فئة</h2>'
+  +'<p class="r11Note">سؤال واحد لكل فئة وإجابته من أرقام كتالوجنا المسجلة بس — '
+  +'اللي مش مذكور عندنا بنقوله صراحة وما بنخمنوش. المنتجات الجديدة بتدخل الأرقام تلقائيًا.</p>'
+  +blocks+couponNote();
+}
+function categoryQuestionHtml(p){
+ var cq=categoryQuestion(p.category);
+ if(!cq)return '';
+ return '<section class="r11Box" id="scR19CatQ"><h3>❓ قبل ما تشتري من فئة '+esc19(p.category)+'</h3>'
+  +'<p class="r11Note"><b>'+esc19(cq.question)+'</b></p>'
+  +'<p class="r11Note">'+esc19(cq.answer)+' '+esc19(cq.check)+'</p>'
+  +'<p class="r11Note"><a href="#category-questions">أسئلة كل الفئات</a></p></section>';
+}
+
+/* ---------- 4) Partner custom src links pack ---------- */
+var PARTNER_DESTINATIONS=[
+ {label:'الصفحة الرئيسية',hash:''},
+ {label:'الكوبون EKHTYARAK',hash:'#coupon'},
+ {label:'الأكثر طلبًا',hash:'#trending'},
+ {label:'عروض اليوم',hash:'#deals'},
+ {label:'أفضل 3 هذا الأسبوع',hash:'#top3-week'},
+ {label:'الأفضل حسب الشخص',hash:'#for-you'},
+ {label:'مقارنات',hash:'#comparisons'},
+ {label:'مواجهات',hash:'#versus'},
+ {label:'اختيارات اقتصادية',hash:'#budget-picks'},
+ {label:'وصل حديثًا',hash:'#new-arrivals'}
+];
+function partnerSlug(name){
+ return String(name||'').trim().toLowerCase()
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'')||'اسمك';
+}
+function partnerLinks(name,base){
+ var slug=partnerSlug(name);
+ var root=base||'https://smartchoicearabia.smartchoice.workers.dev/';
+ return PARTNER_DESTINATIONS.map(function(d){
+  return {label:d.label,url:root+'?src=creator-'+slug+d.hash};
+ });
+}
+function renderPartnerPack(root){
+ if(!root)return;
+ root.innerHTML='<h2>🤝 روابط شركاء مخصصة</h2>'
+  +'<p class="r11Note">اكتب اسمك وهيتولد لك رابط لكل قسم بصيغة <b>?src=creator-اسمك</b>. '
+  +'المصدر بيتلقط في تتبع الموقع الموجود، فالزيارات وضغطات الشراء اللي جاية من روابطك بتتعرف بمصدرها. '
+  +'مفيش وعد بعمولة جاهزة: أي نسبة بتتفق عليها مع أحمد بعد مبيعات حقيقية، وممنوع ادعاء أسعار أو خصومات مش حقيقية.</p>'
+  +'<p><input id="r19PartnerName" type="text" placeholder="اسمك أو اسم صفحتك" '
+  +'style="padding:10px;border:1px solid #e5d98a;border-radius:10px;min-width:220px"> '
+  +'<button id="r19PartnerGen" type="button">ولّد روابطي</button></p>'
+  +'<div id="r19PartnerOut"></div>'
+  +'<p class="r11Note">قواعد النشر: سعر مسجل بتاريخه ومراجعته يوم النشر، إفصاح تجاري، '
+  +'EKHTYARAK لنون السعودية/الإمارات بس ومش لأمازون مصر، من غير موسيقى لو فيديو، '
+  +'وتنبيه مكمل غذائي للمكملات.</p>'+couponNote();
+ var btn=$('r19PartnerGen'),input=$('r19PartnerName'),out=$('r19PartnerOut');
+ function gen(){
+  var links=partnerLinks(input?input.value:'',location.origin+location.pathname);
+  out.innerHTML=links.map(function(l){
+   return '<p class="r11Note"><b>'+esc19(l.label)+':</b> '
+    +'<input readonly value="'+esc19(l.url)+'" style="width:min(520px,90%);padding:8px;border:1px solid #eee;border-radius:8px" '
+    +'onclick="this.select()"></p>';
+  }).join('');
+ }
+ if(btn)btn.addEventListener('click',gen);
+ gen();
+}
+
+/* ---------- 5) Is the upgrade worth it? economic vs higher ---------- */
+function typeTokens(p){
+ var brand=String(p.brand||'').toLowerCase();
+ return String(p.name||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,' ')
+  .split(' ').filter(function(w){
+   return w.length>2&&brand.indexOf(w)<0&&!/^\d+$/.test(w)
+    &&['مع','لتر','قطعة','جديد','أصلي','black','grey','gray','white','silver','gold',
+     'شوكولاتة','فانيليا','توت','بروتين','أسود','أبيض','رمادي'].indexOf(w)<0;
+  });
+}
+function sharedTypeWord(a,b){
+ var tb=typeTokens(b);
+ return typeTokens(a).some(function(w){return tb.indexOf(w)>=0});
+}
+function upgradePairs(limit){
+ var pool=prods().filter(quality);
+ var pairs=[],used={};
+ /* Diversify markets round-robin so Egypt/Saudi are not crowded out. */
+ var sorted=pool.slice().sort(function(a,b){return score(b)-score(a)});
+ var buckets={egypt:[],saudi:[],uae:[]};
+ sorted.forEach(function(p){if(buckets[p.market])buckets[p.market].push(p)});
+ var econOrder=[],more=true;
+ while(more){more=false;
+  ['egypt','saudi','uae'].forEach(function(m){
+   if(buckets[m].length){econOrder.push(buckets[m].shift());more=true}
+  });
+ }
+ econOrder.forEach(function(econ){
+  if(pairs.length>=(limit||12))return;
+  if(used[econ.id])return;
+  var higher=pool.filter(function(x){
+   return x.id!==econ.id&&!used[x.id]&&x.market===econ.market
+    &&x.category===econ.category&&x.subcategory===econ.subcategory
+    &&sharedTypeWord(econ,x)
+    &&x.price>=econ.price*1.3&&x.price<=econ.price*2.5;
+  }).sort(function(a,b){return score(b)-score(a)})[0];
+  if(!higher)return;
+  used[econ.id]=1;used[higher.id]=1;
+  var diff=higher.price-econ.price,pct=Math.round(diff/econ.price*100);
+  var ratingGain=(higher.rating&&econ.rating)?Math.round((higher.rating-econ.rating)*10)/10:null;
+  var valueGain=(higher.valueScore||0)-(econ.valueScore||0);
+  var verdict;
+  if(valueGain>=8||(ratingGain!==null&&ratingGain>=0.4))
+   verdict='الترقية ممكن تستاهل لو الفرق المسجل ده فارق معاك فعلًا';
+  else if(valueGain<=0&&(ratingGain===null||ratingGain<=0.1))
+   verdict='غالبًا لا تستاهل: الاقتصادي قيمته/تقييمه المسجلين مش أقل';
+  else verdict='حسب استخدامك: الفرق المسجل موجود بس مش حاسم';
+  pairs.push({econ:econ,higher:higher,diff:diff,pct:pct,
+   ratingGain:ratingGain,valueGain:valueGain,verdict:verdict});
+ });
+ return pairs;
+}
+function renderUpgradeWorth(root){
+ if(!root)return;
+ var pairs=upgradePairs(12);
+ var blocks=pairs.map(function(pr){
+  var gain='فرق السعر المسجل: <b>'+esc19(money(pr.diff,pr.econ.currency))+'</b> (+'+pr.pct+'%)'
+   +' · فرق درجة القيمة عندنا: '+(pr.valueGain>=0?'+':'')+pr.valueGain
+   +(pr.ratingGain!==null?' · فرق التقييم المسجل: '+(pr.ratingGain>=0?'+':'')+pr.ratingGain
+     :' · تقييم واحد منهم على الأقل غير مسجل عندنا');
+  var extraE='<p class="r11Meta">الاقتصادي — أهم عيبه المسجل: '+esc19(mainCon(pr.econ))+'</p>';
+  var extraH='<p class="r11Meta">الأعلى — ميزته المسجلة: '+esc19(mainPro(pr.higher)||'غير مذكورة')
+   +' · أهم عيبه: '+esc19(mainCon(pr.higher))+'</p>';
+  return '<section class="r11Box"><h3>'+esc19(pr.econ.category)+' — '+esc19(MKT[pr.econ.market]||pr.econ.market)+'</h3>'
+   +'<p class="r11Note">'+gain+'</p>'
+   +'<p class="r11Note"><b>الحكم:</b> '+esc19(pr.verdict)+'.</p>'
+   +'<div class="r11Grid">'+card(pr.econ,extraE)+card(pr.higher,extraH)+'</div></section>';
+ }).join('');
+ root.innerHTML='<h2>⬆️ تستاهل الترقية؟ اقتصادي ضد أعلى</h2>'
+  +'<p class="r11Note">'+pairs.length+' زوج من نفس البلد والفئة الفرعية، الأعلى أغلى 30%–150% بالأسعار المسجلة. '
+  +'الحكم تحليلي من درجة القيمة والتقييم المسجلين بس، مش تجربة شخصية، والسعر النهائي على المتجر.</p>'
+  +(blocks||'<p class="r11Note">لا أزواج كافية ببيانات كاملة حاليًا.</p>')+couponNote();
+}
+
+/* ---------- wiring ---------- */
+function injectCss(){
+ if($('r19Css'))return;
+ var st=document.createElement('style');st.id='r19Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'
+  +'.r11Card{border:1px solid #f0e3a0;border-radius:14px;padding:12px;background:#fffdf4}'
+  +'.r11Card img{width:100%;height:160px;object-fit:contain}'
+  +'.r11Price span{color:#888;font-size:12px}.r11Meta{color:#666;font-size:13px;line-height:1.7}'
+  +'.r11Note{color:#666;line-height:1.9}.r11Box{margin-top:18px}';
+ document.head.appendChild(st);
+}
+var PAGES19=[
+ {key:'used-vs-new',root:'usedVsNewRoot'},
+ {key:'category-questions',root:'categoryQuestionsRoot'},
+ {key:'partner-pack',root:'partnerPackRoot'},
+ {key:'upgrade-worth',root:'upgradeWorthRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES19.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(80+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r19FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r19FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#used-vs-new">مستعمل ولا جديد؟</a> · '
+   +'<a href="#category-questions">سؤال كل فئة</a> · '
+   +'<a href="#upgrade-worth">تستاهل الترقية؟</a> · '
+   +'<a href="#partner-pack">روابط الشركاء</a>';
+  footer.appendChild(nav);
+ }
+}
+function currentProduct(){
+ var h=location.hash;
+ if(h.indexOf('#product-')===0)return byId(+h.slice(9).split(/[?&]/)[0]);
+ return null;
+}
+function injectProductExtras19(){
+ var p=currentProduct();if(!p)return;
+ var root=$('ppWrap');if(!root||!root.innerHTML)return;
+ if(!root.querySelector('#scR19Cheaper')){
+  var html=cheaperHtml(p);
+  if(html){var d=document.createElement('div');d.innerHTML=html;
+   if(d.firstChild)root.appendChild(d.firstChild);}
+ }
+ if(!root.querySelector('#scR19CatQ')){
+  var html2=categoryQuestionHtml(p);
+  if(html2){var d2=document.createElement('div');d2.innerHTML=html2;
+   if(d2.firstChild)root.appendChild(d2.firstChild);}
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round19Hash(){
+ var h=location.hash;
+ if(h.indexOf('#used-vs-new')===0){
+  if(typeof showPage==='function')showPage('used-vs-new');
+  renderUsedVsNew($('usedVsNewRoot'));
+  setTitle('مستعمل ولا جديد؟ | Smart Choice');return true;
+ }
+ if(h.indexOf('#category-questions')===0){
+  if(typeof showPage==='function')showPage('category-questions');
+  renderCategoryQuestions($('categoryQuestionsRoot'));
+  setTitle('أكثر سؤال بيوقف الشراء في كل فئة | Smart Choice');return true;
+ }
+ if(h.indexOf('#partner-pack')===0){
+  if(typeof showPage==='function')showPage('partner-pack');
+  renderPartnerPack($('partnerPackRoot'));
+  setTitle('روابط شركاء مخصصة | Smart Choice');return true;
+ }
+ if(h.indexOf('#upgrade-worth')===0){
+  if(typeof showPage==='function')showPage('upgrade-worth');
+  renderUpgradeWorth($('upgradeWorthRoot'));
+  setTitle('تستاهل الترقية؟ | Smart Choice');return true;
+ }
+ if(h.indexOf('#product-')===0)setTimeout(injectProductExtras19,400);
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round19Hash);
+ if(typeof MutationObserver!=='undefined'){
+  var el=$('ppWrap');
+  if(el)new MutationObserver(function(){injectProductExtras19()}).observe(el,{childList:true});
+ }
+ round19Hash();
+}
+window.scR19={cheaperAlternatives:cheaperAlternatives,cheaperHtml:cheaperHtml,
+ sacrificeLine:sacrificeLine,usedVsNewHtml:usedVsNewHtml,BUY_NEW_CATS:BUY_NEW_CATS,
+ CATEGORY_QUESTIONS:CATEGORY_QUESTIONS,categoryStats:categoryStats,
+ categoryQuestion:categoryQuestion,categoryQuestionHtml:categoryQuestionHtml,
+ PARTNER_DESTINATIONS:PARTNER_DESTINATIONS,partnerSlug:partnerSlug,
+ partnerLinks:partnerLinks,upgradePairs:upgradePairs,quality:quality};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
