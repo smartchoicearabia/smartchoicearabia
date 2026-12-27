@@ -3071,5 +3071,305 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 7: problems, cheapest trusted, report, editor picks, whatsapp ===== */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function quality(p){return p&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)&&p.pros&&p.cons}
+function disc(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
+function byId(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}
+function hay(p){return (p.name+' '+p.category+' '+p.subcategory+' '+p.brand+' '+(p.description||'')+' '+(p.specs||'')+' '+(p.pros||'')).toLowerCase()}
+function score(p){return (p.valueScore||0)+(p.rating||0)*8+disc(p)*0.4}
+/* ===== 1) Problem pages ===== */
+var PROBLEMS=[
+ {id:'phone-battery',icon:'🔋',title:'موبايلي بيفصل بسرعة، أشتري إيه؟',market:'egypt',
+  intro:'لو موبايلك بيخلص شحن قبل آخر اليوم، الحل موبايل بطارية كبيرة وشحن سريع — أو باور بانك كحل مؤقت أرخص.',
+  tips:['دور على بطارية 5000mAh أو أكبر في المواصفات المسجلة','الشحن السريع 33W+ بيفرق لو وقتك ضيق','قبل ما تشتري موبايل جديد، جرّب تقليل سطوع الشاشة وقفل التطبيقات في الخلفية'],
+  slots:[{label:'موبايل بطارية كبيرة',cats:['موبايلات'],kw:['بطارية']},{label:'باور بانك كحل مؤقت',subs:['باور بانك']}]},
+ {id:'call-earbuds',icon:'🎧',title:'عايز سماعة للمكالمات في الشارع',market:'egypt',
+  intro:'مكالمات الشارع محتاجة مايك واضح وعزل ضوضاء، مش بس صوت أغاني حلو.',
+  tips:['دور على ذكر المايك أو عزل الضوضاء في المواصفات','السماعات برقبة أثبت في المشي والمواصلات','جرّب مكالمة قصيرة بعد الشراء في مكان دوشة قبل ما تعدي فترة الاسترجاع'],
+  slots:[{label:'سماعة مكالمات وعزل',cats:['سماعات'],kw:['مايك','مكالمات','عزل']}]},
+ {id:'laptop-lag',icon:'💻',title:'لابتوبي بيهنج، أجيب إيه بداله؟',market:'egypt',
+  intro:'التهنيج غالبًا من رام قليلة أو تخزين بطيء. دي لابتوبات كتالوج مصر المسجلة — ولو ميزانيتك أقل، فكّر في ترقية SSD ورام لجهازك الحالي الأول.',
+  tips:['رام 16 جيجا مريحة للشغل والمتصفح بتبويبات كتير','تخزين SSD أساسي، الهارد الميكانيكي بيبطأ كل حاجة','كتالوجنا في مصر لابتوباته محدودة حاليًا، قارن المواصفات المسجلة قبل القرار'],
+  slots:[{label:'لابتوب أسرع',cats:['لابتوبات']}]},
+ {id:'family-airfryer',icon:'🍟',title:'قلاية هوائية لعيلة، أختار سعة كام؟',market:'egypt',
+  intro:'لعيلة 4 أفراد أو أكتر دور على سعة 6 لتر وطالع عشان ما تطبخش على دفعتين.',
+  tips:['4 لتر تكفي فردين-تلاتة، 6-8 لتر للعيلة','الواط الأعلى أسرع بس بيستهلك كهربا أكتر','اتأكد إن السلة تدخل غسالة الأطباق لو ده مهم ليك — من صفحة المتجر'],
+  slots:[{label:'قلاية سعة عائلية',subs:['قلايات هوائية'],kw:['لتر']}]},
+ {id:'lasting-perfume',icon:'🌸',title:'عطر بيثبت طول اليوم',market:'uae',
+  intro:'الثبات بييجي من تركيز أو دو بارفان ومكونات تقيلة زي العود والمسك. دي اختيارات من كتالوج الإمارات على نون.',
+  tips:['أو دو بارفان (EDP) أثبت من أو دو تواليت غالبًا','رش على نقط النبض وملابس قطنية لثبات أطول','الثبات بيختلف من بشرة لبشرة، اقرأ العيوب المسجلة قبل الشراء'],
+  slots:[{label:'عطر ثابت',cats:['عطور نسائية'],kw:['بارفان','عود','مسك','ثبات']}]},
+ {id:'creatine-beginner',icon:'💪',title:'كرياتين للمبتدئ، أبدأ بإيه؟',market:'uae',
+  intro:'للمبتدئ، كرياتين مونوهيدرات من ماركة معروفة هو الاختيار الأبسط. مكمل غذائي وليس دواء، واستشر مختص لو عندك أي حالة صحية.',
+  tips:['مونوهيدرات هو الشكل الأكثر دراسة والأرخص غالبًا','قارن سعر الجرام مش سعر العلبة بس','اشرب مية كفاية، وما تاخدش جرعات من الإنترنت — اتبع تعليمات العبوة ومختص'],
+  slots:[{label:'كرياتين مونوهيدرات',cats:['كرياتين ولياقة'],kw:['مونوهيدرات','creatine','كرياتين']}]},
+ {id:'sport-watch',icon:'⌚',title:'ساعة للرياضة والجري',market:'egypt',
+  intro:'ساعة رياضية كويسة تتابع نبضك وخطواتك ونومك وبطاريتها تعيش أيام.',
+  tips:['اتأكد من توافقها مع موبايلك أندرويد ولا آيفون من المواصفات','مقاومة المية مهمة لو بتعرق أو بتسبح','GPS مدمج لو بتجري بره من غير موبايل'],
+  slots:[{label:'ساعة رياضية',cats:['ساعات ذكية']}]},
+ {id:'last-minute-gift',icon:'🎁',title:'هدية آخر لحظة، ألحق أجيب إيه؟',market:'egypt',
+  intro:'هدايا عملية من كتالوج مصر تنفع رجالي ونسائي، اختار حسب ميزانيتك واطلب بدري عشان الشحن.',
+  tips:['العطر والعناية الشخصية أأمن هدايا آخر لحظة','اتأكد من ميعاد التوصيل على صفحة المتجر قبل الدفع','خلي معاك بديل لو اللون أو المقاس خلص'],
+  slots:[{label:'عطر هدية',kw:['عطر سبراي']},{label:'عناية ومكياج',cats:['مكياج وجمال']},{label:'إكسسوار عملي',subs:['محافظ وحامل كروت','شنط نسائية']}]}
+];
+function pool(slot,market){
+ return PRODUCTS.filter(function(p){
+  if(p.market!==market||!quality(p))return false;
+  if(slot.cats&&slot.cats.indexOf(p.category)<0)return false;
+  if(slot.subs&&slot.subs.indexOf(p.subcategory)<0)return false;
+  if(slot.kw&&!slot.kw.some(function(k){return hay(p).indexOf(k.toLowerCase())>=0}))return false;
+  return true;
+ }).sort(function(a,b){return a.price-b.price});
+}
+function tiers(slot,market,used){
+ var c=pool(slot,market).filter(function(p){return !used[p.id]});
+ if(!c.length)return [];
+ var idx=[0,Math.floor((c.length-1)/2),c.length-1],out=[],seen={};
+ idx.forEach(function(i){
+  var win=c.slice(Math.max(0,i-2),Math.min(c.length,i+3)).filter(function(p){return !seen[p.id]});
+  if(!win.length)return;
+  win.sort(function(a,b){return score(b)-score(a)});
+  seen[win[0].id]=1;used[win[0].id]=1;out.push(win[0]);
+ });
+ return out;
+}
+var ROLES=['💚 اقتصادي','💛 متوازن','🧡 أقوى'];
+function priceHtml(p){
+ return '<span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span>'
+ +(disc(p)?' <span class="old">'+fmt(p.oldPrice)+'</span> <span class="r7Disc">خصم مسجل '+disc(p)+'%</span>':'')
+ +'<div class="priceDate">'+scPriceDate(p)+' · '+MARKET[p.market]+'</div>';
+}
+function prodCard(p,role,why){
+ return '<article class="card r7Card"><span class="cmpRole">'+esc(role)+'</span>'
+ +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+ +'<div>'+priceHtml(p)+'</div>'
+ +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
+ +'<p><b>ليه بيحل المشكلة؟</b> '+esc(why||scList(p.pros)[0]||'')+'</p>'
+ +'<p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p>'+buyBtn(p)
+ +'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button>'
+ +'<button type="button" onclick="scReportOpen('+p.id+')">🚩 بلّغ عن مشكلة</button></div></article>';
+}
+function problemItems(prob){
+ var used={},items=[];
+ prob.slots.forEach(function(slot){
+  tiers(slot,prob.market,used).forEach(function(p,i){
+   items.push({p:p,role:slot.label+' — '+(ROLES[i]||''),why:scList(p.pros)[0]||''});
+  });
+ });
+ return items;
+}
+/* ===== 2) Cheapest trusted price ===== */
+var RATE7={EGP:1,SAR:13,AED:13.5};
+function tokens(p){
+ return (p.brand+' '+p.name).toLowerCase().replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ')
+  .split(/\s+/).filter(function(w){return w.length>2&&['لتر','جيجا','وات','أسود','أبيض','نسخة'].indexOf(w)<0});
+}
+function similarCross(p){
+ var t=tokens(p);
+ return PRODUCTS.filter(function(x){
+  if(x.id===p.id||x.market===p.market||x.category!==p.category||!quality(x))return false;
+  var xt=tokens(x),common=t.filter(function(w){return xt.indexOf(w)>=0}).length;
+  return common>=2;
+ }).sort(function(a,b){
+  var ta=tokens(a),tb=tokens(b);
+  return t.filter(function(w){return tb.indexOf(w)>=0}).length-t.filter(function(w){return ta.indexOf(w)>=0}).length;
+ }).slice(0,2);
+}
+function egpApprox(p){return Math.round(p.price*(RATE7[p.currency]||1))}
+function cheapestHtml(p){
+ var cross=similarCross(p);
+ var store=p.noonUrl?'نون':'أمازون';
+ var html='<div class="r7Box" id="scCheapest"><h3>💰 أرخص سعر موثوق عندنا</h3>'
+ +'<p>السعر المسجل: <b>'+fmt(p.price)+' '+CUR[p.currency]+'</b> على '+store+' '+MARKET[p.market]+' ('+scPriceDate(p)+').'
+ +(disc(p)?' السعر القديم المسجل '+fmt(p.oldPrice)+' '+CUR[p.currency]+'، خصم مسجل '+disc(p)+'%.':'')+'</p>';
+ if(cross.length){
+  html+='<p><b>نفس المنتج أو شبيهه في بلد تانية عندنا:</b></p><ul>'
+  +cross.map(function(x){
+    return '<li>'+esc(x.name)+' — '+fmt(x.price)+' '+CUR[x.currency]+' في '+MARKET[x.market]
+    +' (≈ '+fmt(egpApprox(x))+' جنيه بسعر صرف تقريبي) · '+scPriceDate(x)
+    +' <button type="button" onclick="detail('+x.id+')">شوفه</button></li>';
+   }).join('')+'</ul>'
+  +'<p>المقارنة تقريبية بسعر صرف ثابت عندنا (ريال≈13 جنيه، درهم≈13.5 جنيه) ومن غير شحن وجمارك، فهي للاسترشاد مش سعر شراء فعلي من بلد تانية.</p>';
+ }else{
+  html+='<p>ده المصدر الوحيد المسجل عندنا للمنتج ده حاليًا ('+store+' '+MARKET[p.market]+')، فما عندناش سعر متجر تاني موثوق نقارن بيه — وما بنخترعش أسعار. السعر النهائي على صفحة المتجر قبل الدفع.</p>';
+ }
+ if(p.noonUrl)html+='<p>وما تنساش كود <b>EKHTYARAK</b>: 10% على نون السعودية والإمارات حتى 75 ريال/درهم حسب شروط نون.</p>';
+ return html+'</div>';
+}
+/* ===== 3) Report issue ===== */
+function reports(){try{return JSON.parse(localStorage.getItem('sc_reports')||'[]')}catch(e){return[]}}
+function saveReports(r){try{localStorage.setItem('sc_reports',JSON.stringify(r))}catch(e){}}
+window.scReportOpen=function(id){
+ var p=byId(id);if(!p)return;
+ var old=$('scReportModal');if(old)old.remove();
+ var d=document.createElement('div');d.id='scReportModal';d.className='r7Modal';
+ d.innerHTML='<div class="r7ModalCard"><h3>🚩 بلّغ عن مشكلة في البيانات</h3>'
+ +'<p>'+esc(p.name)+'</p>'
+ +'<label>نوع المشكلة<br><select id="scRepType"><option>سعر خاطئ</option><option>رابط معطّل</option><option>مواصفة غير دقيقة</option><option>صورة غلط</option><option>أخرى</option></select></label>'
+ +'<label>تفاصيل (اختياري)<br><textarea id="scRepNote" rows="3" placeholder="اكتب اللي لاحظته"></textarea></label>'
+ +'<div class="r7ShareRow"><button type="button" class="bigBtn" onclick="scReportSave('+p.id+')">احفظ البلاغ</button>'
+ +'<button type="button" class="chip" onclick="document.getElementById(\'scReportModal\').remove()">إلغاء</button></div>'
+ +'<p class="priceDate">بصراحة: ما عندناش خادم لسه، فالبلاغ بيتحفظ على جهازك وتقدر تنسخه وتبعتهولنا. مش بيتبعت لوحده.</p></div>';
+ document.body.appendChild(d);
+};
+window.scReportSave=function(id){
+ var p=byId(id);if(!p)return;
+ var type=($('scRepType')||{}).value||'أخرى',note=(($('scRepNote')||{}).value||'').trim();
+ var r=reports();
+ r.push({product_id:p.id,name:p.name,market:p.market,type:type,note:note,date:new Date().toISOString().slice(0,10)});
+ saveReports(r);
+ var text='🚩 بلاغ بيانات Smart Choice\nالمنتج: '+p.name+'\nالبلد: '+MARKET[p.market]+'\nالمشكلة: '+type+(note?'\nالتفاصيل: '+note:'')+'\nرابط المنتج: '+SITE_URL+'#product-'+p.id;
+ var card=document.querySelector('#scReportModal .r7ModalCard');
+ if(card)card.innerHTML='<h3>✅ اتحفظ البلاغ على جهازك</h3>'
+ +'<p>انسخه وابعهولنا عشان نراجعه ونصحح البيانات:</p>'
+ +'<textarea class="r7Code" id="scRepText" readonly>'+esc(text)+'</textarea>'
+ +'<div class="r7ShareRow"><button type="button" class="bigBtn" onclick="scCopyText(document.getElementById(\'scRepText\').value,this)">انسخ البلاغ</button>'
+ +'<a class="chip" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">ابعت واتساب</a>'
+ +'<button type="button" class="chip" onclick="document.getElementById(\'scReportModal\').remove()">اقفل</button></div>';
+ if(typeof scTrack==='function')scTrack('report_issue',{product_id:p.id,type:type});
+};
+function reportBtnHtml(p){
+ return '<div class="r7Box" id="scReportBox"><h3>🚩 لقيت غلطة؟</h3>'
+ +'<p>سعر خاطئ، رابط معطّل، أو مواصفة مش دقيقة؟ بلّغنا ونراجعها. بلاغاتك المحفوظة على الجهاز ده: <b>'+reports().length+'</b></p>'
+ +'<button type="button" class="chip" onclick="scReportOpen('+p.id+')">بلّغ عن مشكلة في المنتج ده</button></div>';
+}
+function injectProductExtras(){
+ var h=location.hash,id=null,root=null;
+ if(h.indexOf('#product-')===0){id=+h.slice(9);root=$('ppWrap')}
+ else if(h.indexOf('#model-')===0){id=+((h.match(/-(\d+)$/)||[])[1]);root=$('modelRoot')}
+ var p=byId(id);
+ if(!p||!root||root.querySelector('#scCheapest'))return;
+ var div=document.createElement('div');
+ div.innerHTML=cheapestHtml(p)+reportBtnHtml(p);
+ while(div.firstChild)root.appendChild(div.firstChild);
+}
+/* ===== 4) Editor picks monthly ===== */
+var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function editorPicks(){
+ var cats={},order=[];
+ PRODUCTS.filter(quality).forEach(function(p){
+  if(!cats[p.category]){cats[p.category]=[];order.push(p.category)}
+  cats[p.category].push(p);
+ });
+ return order.map(function(cat){
+  var best=cats[cat].slice().sort(function(a,b){return score(b)-score(a)})[0];
+  return {cat:cat,p:best};
+ }).sort(function(a,b){return score(b.p)-score(a.p)}).slice(0,12);
+}
+function renderEditor(){
+ var root=$('editorRoot');if(!root)return;
+ var now=new Date(),month=MONTHS[now.getMonth()]+' '+now.getFullYear();
+ var picks=editorPicks();
+ var text='⭐ اختيارات المحرر — '+month+' من Smart Choice\n'+SITE_URL+'?src=editor-picks#editor-picks';
+ root.innerHTML='<h2>⭐ اختيارات المحرر لهذا الشهر — '+month+'</h2>'
+ +'<p>أفضل منتج في كل فئة حسب القيمة مقابل السعر والتقييم والخصم المسجل عندنا. دي أول نسخة شهرية، فما عندناش شهر فات نقارن بيه — من الشهر الجاي هنوضح إيه اتغيّر.</p>'
+ +'<div class="r7Grid">'+picks.map(function(x){
+    return prodCard(x.p,'الأفضل في '+x.cat,'أعلى قيمة مسجلة في فئته ('+(x.p.valueScore||0)+'/100)'+(disc(x.p)?' وبخصم مسجل '+disc(x.p)+'%':'')+'. '+(scList(x.p.pros)[0]||''));
+   }).join('')+'</div>'
+ +'<div class="r7ShareRow"><a class="chip" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">شارك واتساب</a>'
+ +'<button type="button" class="chip" onclick="scCopyText(\''+SITE_URL+'#editor-picks\',this)">انسخ الرابط</button></div>';
+ if(typeof scTrack==='function')scTrack('editor_picks_view',{section:'editor'});
+}
+/* ===== 5) WhatsApp channel (placeholder until Ahmed creates it) ===== */
+function renderWhatsapp(){
+ var root=$('whatsappRoot');if(!root)return;
+ root.innerHTML='<h2>📣 قناة واتساب «اختيارك الذكي»</h2>'
+ +'<div class="r7Box"><p><b>القناة لسه بتتجهز.</b> أول ما تتعمل هنحط رابطها هنا وتنضم بضغطة واحدة. ما عندناش رابط قناة حاليًا فمش هنحط رابط وهمي.</p>'
+ +'<p>اللي هيتنشر عليها: اختيارات قصيرة منتقاة، كل منشور برابط مقارنة أو منتج على الموقع، وكود EKHTYARAK لنون السعودية والإمارات.</p></div>'
+ +'<h3>لحد ما القناة تفتح</h3><div class="r7ShareRow">'
+ +'<a class="chip" href="#editor-picks">⭐ اختيارات المحرر</a>'
+ +'<a class="chip" href="#problems">🛠️ صفحات حل المشاكل</a>'
+ +'<a class="chip" href="#lists">🎁 قوائم المناسبات</a></div>';
+ if(typeof scTrack==='function')scTrack('whatsapp_channel_view',{section:'whatsapp'});
+}
+/* ===== Pages + home ===== */
+function injectCss(){
+ if($('r7Css'))return;
+ var st=document.createElement('style');st.id='r7Css';
+ st.textContent='.r7Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}'
+ +'.r7Card img{width:100%;height:160px;object-fit:contain}.r7Disc{color:#b26a00;font-weight:800}'
+ +'.r7Box{background:#fffdf4;border:1px solid #f0e3b2;border-radius:16px;padding:16px;margin:16px 0}'
+ +'.r7ShareRow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}'
+ +'.r7Code{width:100%;min-height:90px;font-size:13px;padding:10px;border-radius:12px;border:1px solid #ddd}'
+ +'.r7Modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}'
+ +'.r7ModalCard{background:#fff;border-radius:18px;padding:20px;max-width:480px;width:100%;max-height:90vh;overflow:auto}'
+ +'.r7ModalCard select,.r7ModalCard textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;margin:6px 0 12px}';
+ document.head.appendChild(st);
+}
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ [['page-problems','problems','26','<section><div id="problemsRoot"></div></section>'],
+  ['page-problem','problem','27','<section><div id="problemRoot"></div></section>'],
+  ['page-editor','editor','28','<section><div id="editorRoot"></div></section>'],
+  ['page-whatsapp','whatsapp','29','<section><div id="whatsappRoot"></div></section>']
+ ].forEach(function(cfg){
+  if($(cfg[0]))return;
+  var d=document.createElement('div');d.className='page';d.id=cfg[0];
+  d.dataset.page=cfg[2];d.dataset.key=cfg[1];d.innerHTML=cfg[3];main.appendChild(d);
+ });
+ var home=$('page-home');
+ if(home&&!$('homeRound7')){
+  var sec=document.createElement('section');sec.id='homeRound7';
+  sec.innerHTML='<h2>🛠️ عندك مشكلة؟ ابدأ من هنا</h2>'
+   +'<p>صفحات حسب المشكلة مش اسم المنتج: موبايل بيفصل، سماعة مكالمات، لابتوب بيهنج، وغيرها — بحلول ومنتجات حقيقية.</p>'
+   +'<div class="chipRow"><a class="chip" href="#problems">كل المشاكل</a>'
+   +'<a class="chip" href="#editor-picks">⭐ اختيارات المحرر</a>'
+   +'<a class="chip" href="#whatsapp-channel">📣 قناة واتساب</a></div>'
+   +'<div class="r7Grid">'+PROBLEMS.map(function(pr){
+      return '<article class="card"><h3>'+pr.icon+' '+esc(pr.title)+'</h3><p>'+esc(pr.intro)+'</p>'
+      +'<a class="chip" href="#problem-'+pr.id+'">شوف الحل</a></article>';
+     }).join('')+'</div>';
+  var anchor=$('homeRound6')||$('cats');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
+ }
+}
+function renderProblems(){
+ var root=$('problemsRoot');if(!root)return;
+ root.innerHTML='<h2>🛠️ صفحات حل المشاكل</h2><p>اختار مشكلتك وهنوصلك لترشيحات حقيقية من الكتالوج بأسعار مسجلة.</p>'
+ +'<div class="r7Grid">'+PROBLEMS.map(function(pr){
+    return '<article class="card"><h3>'+pr.icon+' '+esc(pr.title)+'</h3><p>'+esc(pr.intro)+'</p>'
+    +'<a class="chip" href="#problem-'+pr.id+'">شوف الحل</a></article>';
+   }).join('')+'</div>';
+ if(typeof scTrack==='function')scTrack('problems_view',{section:'problems'});
+}
+function renderProblem(id){
+ var root=$('problemRoot');if(!root)return;
+ var prob=PROBLEMS.filter(function(x){return x.id===id})[0];
+ if(!prob){root.innerHTML='<h2>المشكلة دي مش موجودة</h2><p><a href="#problems">شوف كل المشاكل</a></p>';return}
+ var items=problemItems(prob);
+ var text=prob.icon+' '+prob.title+' — حلول من Smart Choice\n'+SITE_URL+'?src=problem#problem-'+prob.id;
+ root.innerHTML='<p><a href="#problems">← كل المشاكل</a></p><h2>'+prob.icon+' '+esc(prob.title)+'</h2>'
+ +'<p>'+esc(prob.intro)+'</p>'
+ +'<div class="r7Box"><h3>قبل ما تشتري</h3><ul>'+prob.tips.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>'
+ +(items.length?'<div class="r7Grid">'+items.map(function(x){return prodCard(x.p,x.role,x.why)}).join('')+'</div>'
+   :'<p>ما عندناش منتجات مناسبة مسجلة للمشكلة دي حاليًا.</p>')
+ +'<p class="priceDate">الأسعار مسجلة وقابلة للتغيير على المتجر. كود EKHTYARAK لنون السعودية والإمارات بس.</p>'
+ +'<div class="r7ShareRow"><a class="chip" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">شارك الحل واتساب</a>'
+ +'<a class="chip" href="#problems">مشكلة تانية؟</a></div>';
+ if(typeof scTrack==='function')scTrack('problem_view',{section:'problems',problem:id});
+}
+function round7Hash(){
+ var h=location.hash;
+ if(h==='#problems'){if(typeof showPage==='function')showPage('problems');renderProblems();return true}
+ if(h.indexOf('#problem-')===0){if(typeof showPage==='function')showPage('problem');renderProblem(h.slice(9));return true}
+ if(h==='#editor-picks'){if(typeof showPage==='function')showPage('editor');renderEditor();return true}
+ if(h==='#whatsapp-channel'){if(typeof showPage==='function')showPage('whatsapp');renderWhatsapp();return true}
+ if(h.indexOf('#product-')===0||h.indexOf('#model-')===0){setTimeout(injectProductExtras,80);setTimeout(injectProductExtras,450)}
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round7Hash);
+ round7Hash();
+}
+window.scR7={PROBLEMS:PROBLEMS,problemItems:problemItems,cheapestHtml:cheapestHtml,similarCross:similarCross,editorPicks:editorPicks,reports:reports};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
 </body>
 </html>
