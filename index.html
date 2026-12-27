@@ -219,6 +219,29 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 .cmpTable .best{background:#fef3c7;font-weight:800}
 .cmt{border-top:1px dashed #f0e3b2;padding:10px 0}
 .cmtForm input,.cmtForm textarea,.cmtForm select{width:100%;padding:11px;border:1px solid #e5d9a8;border-radius:11px;margin:6px 0;font-family:inherit;font-size:15px;background:#fff}
+
+/* ===== Comparison pages 2026-12-27 ===== */
+.cmpHomeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cmpHomeCard{background:#fff;border:1px solid #f0df9f;border-radius:18px;padding:16px;text-decoration:none;color:#222;display:block}
+.cmpHomeCard:hover{border-color:#e8c93a}.cmpHomeCard h3{margin:6px 0}.cmpHomeCard p{color:#555;line-height:1.7;margin:0}
+.cmpBadge{display:inline-block;background:#fff3b0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.cmpHero{background:linear-gradient(135deg,#fff8d6,#fff);border:1px solid #f0df9f;border-radius:22px;padding:22px;margin-bottom:16px}
+.cmpWinners{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.cmpWinner{background:#fff;border:2px solid #f3d94e;border-radius:16px;padding:14px}
+.cmpCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.cmpCard{background:#fff;border:1px solid #eee0a3;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.cmpCard img{width:100%;height:220px;object-fit:contain;background:#fffdf4;border-radius:14px}
+.cmpRole{background:#222;color:#ffe98a;border-radius:999px;padding:5px 12px;font-weight:900;align-self:flex-start}
+.cmpScore{font-size:22px;font-weight:900}.cmpBuy{display:block;text-align:center;background:#ffd91a;color:#111;font-weight:900;border-radius:14px;padding:13px;text-decoration:none;border:2px solid #e5bd00}
+.cmpDetails{display:block;text-align:center;background:#fff;color:#333;font-weight:800;border-radius:14px;padding:11px;border:1px solid #ddd;width:100%;cursor:pointer}
+.cmpTableWrap{overflow-x:auto;background:#fff;border:1px solid #eee0a3;border-radius:18px;margin:16px 0}
+.cmpTable{border-collapse:collapse;min-width:760px;width:100%}
+.cmpTable th,.cmpTable td{border-bottom:1px solid #f3ead0;padding:11px;text-align:right;vertical-align:top;line-height:1.7}
+.cmpTable th:first-child,.cmpTable td:first-child{position:sticky;right:0;background:#fff8d6;font-weight:900;min-width:130px}
+.cmpSection{background:#fff;border:1px solid #f0df9f;border-radius:20px;padding:20px;margin:16px 0;line-height:1.9}
+.cmpCoupon{background:#222;color:#fff;border-radius:18px;padding:18px;margin:16px 0}.cmpCoupon b{color:#ffe98a;font-size:22px}
+.cmpRelated{display:flex;flex-wrap:wrap;gap:10px}.cmpRelated a{background:#fff3b0;color:#222;text-decoration:none;font-weight:800;border-radius:999px;padding:9px 14px}
+@media(max-width:640px){.cmpCards{grid-template-columns:1fr}.cmpCard img{height:190px}#bottomNav button{font-size:10px}#bottomNav button .ic{font-size:18px}}
 </style>
 <style id="sc-fix-2026-12-26">
 @media(max-width:640px){
@@ -259,7 +282,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <div id="topbar">
 <div class="coupon" id="scCouponBar"><span id="scCouponText">كود خصم نون — يشتغل على نون السعودية والإمارات:</span> <b class="scCoupon">EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
 <header><div class="logo" id="scLogo">Smart Choice <span>| اختيارك الذكي</span></div>
-<nav id="scTopNav"><a data-navkey="home" href="#home" onclick="return showPage(0)">الرئيسية</a><a data-navkey="deals" href="#deals" onclick="return showPage(1)">عروض اليوم</a><a data-navkey="xcompare" href="#xcompare" onclick="return showPage(2)">مقارنة الدول</a><a data-navkey="quiz" href="#quiz" onclick="return showPage(3)">اختبار الموبايل</a><a data-navkey="guides" href="#guides" onclick="return showPage(4)">الأدلة</a></nav></header></div>
+<nav id="scTopNav"><a data-navkey="home" href="#home" onclick="return showPage(0)">الرئيسية</a><a data-navkey="deals" href="#deals" onclick="return showPage(1)">عروض اليوم</a><a data-navkey="xcompare" href="#xcompare" onclick="return showPage(2)">مقارنة الدول</a><a data-navkey="quiz" href="#quiz" onclick="return showPage(3)">اختبار الموبايل</a><a data-navkey="comparisons" href="#comparisons" onclick="renderComparisonList();return false">⚖️ قارن قبل ما تشتري</a><a data-navkey="guides" href="#guides" onclick="return showPage(4)">الأدلة</a></nav></header></div>
 <main>
 <div class="page active" id="page-home" data-page="0" data-key="home">
 <div class="hero" id="scHero"><h1 id="scHeroTitle">قبل ما تشتري.. قارن واختار الأذكى</h1><p class="heroPromise" id="scHeroText">نساعدك تلاقي أفضل منتج لميزانيتك، ونوضحلك المميزات والعيوب والأسعار المسجلة بتاريخ الفحص في مصر والسعودية والإمارات — قبل ما تدفع.</p>
@@ -281,6 +304,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <div class="trustStrip"><span>✓ مميزات وعيوب صريحة</span><span>✓ أسعار بتاريخ الفحص</span><span>✓ تحليل تحريري مش تجربة شخصية</span><span>✓ الشراء والدفع على أمازون أو نون</span></div>
 <div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></div>
 <section id="weeklyPick" class="weeklyPick" aria-label="اختيار الأسبوع"></section>
+<section id="homeComparisons"><h2>⚖️ قارن قبل ما تشتري</h2><p style="color:#555">مقارنات جاهزة بين 3 منتجات من نفس الفئة والبلد، بحكم نهائي ومين الأفضل لمين.</p><div class="cmpHomeGrid" id="cmpHomeGrid"></div></section>
 <section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
 <section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
 <p id="count"></p><div class="grid" id="grid"></div></section>
@@ -320,7 +344,8 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <footer id="scFooter"><b id="scFooterName">Smart Choice | اختيارك الذكي</b><br>كود خصم نون السعودية والإمارات: <span class="scCoupon">EKHTYARAK</span><br><span id="scFooterText">أسعار مصر بتاريخ 25–26 ديسمبر 2026 وأسعار الخليج بتاريخ 24 ديسمبر 2026، وكلها قابلة للتغيير. بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</span><br><nav style="margin-top:8px"><a href="/noon-coupon.html">كود خصم نون</a> · <a href="/best-phones-saudi.html">أفضل موبايلات السعودية</a> · <a href="/best-phones-uae.html">أفضل موبايلات الإمارات</a> · <a href="/creatine-uae.html">أفضل كرياتين الإمارات</a> · <a href="/protein-uae.html">أفضل بروتين الإمارات</a> · <a href="/makeup-uae.html">مكياج الإمارات</a> · <a href="/noon-deals.html">عروض نون اليوم</a></nav><div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></footer>
 </div>
 
-<div class="page" id="page-admin" data-page="5" data-key="admin">
+<div class="page" id="page-comparisons" data-page="6" data-key="comparisons"><section id="comparisonsSection"><div id="comparisonRoot"></div></section></div>
+<div class="page" id="page-admin" data-page="7" data-key="admin">
 <section id="adminPanel"><div id="admGate" class="admCard"><h3>🔐 كلمة سر المالك</h3><p>اكتب كلمة سر خاصة بيك (8 حروف أو أرقام على الأقل) عشان تفتح وحدة التحكم. هتتحفظ مشفرة في متصفحك فقط.</p><label>كلمة السر<input class="admIn" id="admPw1" type="password" autocomplete="new-password" placeholder="اكتب كلمة السر هنا"></label><label>تأكيد كلمة السر<input class="admIn" id="admPw2" type="password" autocomplete="new-password" placeholder="اكتبها مرة تانية"></label><p class="admMsg" id="admGateMsg"></p><button type="button" class="admBtn" onclick="admSetup()">إنشاء وفتح وحدة التحكم</button></div>
 <div class="admHero"><span class="admCrest">👑</span><h2>وحدة تحكم المالك</h2><p>لوحة الإدارة الكاملة لموقعك — منتجات، مظهر، صفحات، وكل حاجة في مكان واحد</p></div>
 <div id="admApp" style="display:none">
@@ -350,7 +375,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <button type="button" data-navkey="deals" onclick="showPage(1)"><span class="ic">🔥</span>العروض</button>
 <button type="button" data-navkey="xcompare" onclick="showPage(2)"><span class="ic">🌍</span>المقارنة</button>
 <button type="button" data-navkey="quiz" onclick="showPage(3)"><span class="ic">📱</span>الاختبار</button>
-<button type="button" data-navkey="guides" onclick="showPage(4)"><span class="ic">📚</span>الأدلة</button>
+<button type="button" data-navkey="comparisons" onclick="renderComparisonList()"><span class="ic">⚖️</span>قارن</button><button type="button" data-navkey="guides" onclick="showPage(4)"><span class="ic">📚</span>الأدلة</button>
 </nav>
 <div id="productPage"><div class="ppWrap" id="ppWrap"></div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -555,7 +580,7 @@ function renderWeeklyPick(){
  <div><h2 style="margin:0 0 6px">${esc(p.name)}</h2>
  <p style="margin:0;color:#555">${MARKET[p.market]} · ${esc(p.category)} · ${p.rating?('★ '+p.rating):'تقييم غير مسجل'} · قيمة مقابل سعر ${p.valueScore}/100</p>
  <p><span class="price" style="font-size:26px">${fmt(p.price)} ${CUR[p.currency]}</span> ${disc?`<span class="old">${fmt(p.oldPrice)}</span> <span class="disc">خصم ${disc}% من السعر القديم المسجل</span>`:''}</p>
- <p class="priceDate">${scPriceDate(p)} — السعر النهائي على المتجر قبل الشراء+(p.noonUrl?'، وكود EKHTYARAK لنون السعودية والإمارات':'')+.</p>
+ <p class="priceDate">${scPriceDate(p)} — السعر النهائي على المتجر قبل الشراء${p.noonUrl?'، وكود EKHTYARAK لنون السعودية والإمارات':''}.</p>
  <p><b>ليه اخترناه؟</b> ${esc(scList(p.pros).join('، '))}.<br><b>مين يناسبه؟</b> ${esc(p.suitableFor)}.<br><b>إيه عيبه؟</b> ${esc(scList(p.cons).join('، '))} — ومش مناسب لـ${esc(p.notSuitableFor)}.</p>
  ${buyBtn(p)}
  <div class="shareRow"><button type="button" class="detailsBtn" onclick="detail(${p.id})">اعرف هل يناسبك</button>${waBtn(p)}${fbBtn(p)}</div>
@@ -836,6 +861,62 @@ else{
  };
 }
 })();
+
+/* ===== Comparison pages: 3 same-country same-subcategory products ===== */
+const COMPARISONS=[
+{id:'midrange-phones-egypt',cat:'موبايلات متوسطة',market:'egypt',title:'أفضل 3 موبايلات متوسطة في مصر: مقارنة وحكم نهائي',intro:'ثلاثة موبايلات متوسطة من أمازون مصر بأسعار مسجلة مختلفة: متوازن بتحديثات طويلة، وقيمة ببطارية ضخمة، وخيار كاميرا وبطارية.',items:[{pid:30,role:'الأفضل إجمالًا',need:'شاشة ممتازة وتحديثات طويلة وضمان محلي'},{pid:282,role:'أفضل قيمة',need:'أكبر بطارية ومساحة بسعر أقل'},{pid:407,role:'الأفضل لاحتياج محدد',need:'كاميرا 108MP وبطارية 6500mAh'}]},
+{id:'earbuds-egypt',cat:'سماعات أذن بلوتوث',market:'egypt',title:'أفضل 3 سماعات أذن بلوتوث للاستخدام اليومي في مصر',intro:'سماعات أذن لاسلكية بعزل ضوضاء للاستخدام اليومي والمكالمات، من أمازون مصر وبأسعار مسجلة متقاربة.',items:[{pid:417,role:'الأفضل إجمالًا',need:'عزل متكيف ومكالمات أوضح'},{pid:413,role:'أفضل قيمة',need:'بطارية طويلة وسعر أقل'},{pid:415,role:'الأفضل لاحتياج محدد',need:'عزل هجين بأقل سعر في الثلاثة'}]},
+{id:'smartwatches-egypt',cat:'ساعات ذكية متوسطة',market:'egypt',title:'أفضل 3 ساعات ذكية متوسطة في مصر',intro:'ساعات ذكية متقاربة السعر للرياضة والمكالمات وتتبع الصحة، من أمازون مصر.',items:[{pid:419,role:'الأفضل إجمالًا',need:'بطارية 18 يومًا وأوضاع رياضية كثيرة'},{pid:421,role:'أفضل قيمة',need:'شاشة AMOLED وبطارية طويلة'},{pid:596,role:'الأفضل لاحتياج محدد',need:'أطول بطارية مذكورة وشاشة AMOLED'}]},
+{id:'laptops-egypt',cat:'لابتوبات دراسة وشغل',market:'egypt',title:'أفضل 3 لابتوبات خفيفة للدراسة والشغل في مصر',intro:'ثلاثة إصدارات MacBook Air خفيفة من أمازون مصر؛ المقارنة هنا بين الجيل الأحدث والقيمة والإصدار الأوسط، لأن الكتالوج المصري الحالي للابتوبات الخفيفة يتركز في هذه السلسلة.',items:[{pid:43,role:'الأفضل إجمالًا',need:'أحدث شريحة M4 وذاكرة 16/512'},{pid:576,role:'أفضل قيمة',need:'أقل سعر مسجل للدراسة والشغل الخفيف'},{pid:577,role:'الأفضل لاحتياج محدد',need:'جيل M3 لمن يريد أحدث من M2 بسعر أقل من M4'}]},
+{id:'mens-perfume-egypt',cat:'عطور رجالية يومية',market:'egypt',title:'أفضل 3 عطور رجالية يومية اقتصادية في مصر',intro:'عطور سبراي رجالية بدون غاز 120 مل للاستخدام اليومي من أمازون مصر؛ خيارات اقتصادية متقاربة جدًا في السعر والحجم.',items:[{pid:793,role:'الأفضل إجمالًا',need:'أعلى تقييم مسجل بين الثلاثة'},{pid:192,role:'أفضل قيمة',need:'أقل سعر مسجل'},{pid:792,role:'الأفضل لاحتياج محدد',need:'رائحة Royal لمن يفضلها'}]},
+{id:'mascara-egypt',cat:'ماسكارا',market:'egypt',title:'أفضل 3 ماسكارا في مصر: تكثيف وقيمة ومقاومة للماء',intro:'ماسكارا فقط من أمازون مصر: تكثيف اقتصادي، وخيار أعلى سعرًا، وخيار مقاوم للماء.',items:[{pid:688,role:'الأفضل إجمالًا',need:'تكثيف وإطالة من سلسلة معروفة'},{pid:244,role:'أفضل قيمة',need:'تكثيف بسعر أقل وتقييم مسجل جيد'},{pid:699,role:'الأفضل لاحتياج محدد',need:'مقاومة للماء'}]},
+{id:'creatine-uae',cat:'كرياتين مونوهيدرات',market:'uae',title:'أفضل 3 كرياتين مونوهيدرات في الإمارات على نون',intro:'كرياتين مونوهيدرات فقط من نون الإمارات، مع مقارنة الوزن والسعر المسجل والتقييم. مكمل غذائي وليس دواء.',items:[{pid:110,role:'الأفضل إجمالًا',need:'عبوة 500g وتقييم مسجل مرتفع'},{pid:109,role:'أفضل قيمة',need:'أقل سعر مسجل لعبوة 300g'},{pid:115,role:'الأفضل لاحتياج محدد',need:'عبوة 300g بتقييم مسجل أعلى'}],supplement:true},
+{id:'air-fryers-egypt',cat:'قلايات هوائية عائلية',market:'egypt',title:'أفضل 3 قلايات هوائية عائلية في مصر',intro:'قلايات هوائية كبيرة للعائلة من أمازون مصر بسعات 6.2 إلى 8 لتر وأسعار مسجلة متقاربة.',items:[{pid:36,role:'الأفضل إجمالًا',need:'نافذة رؤية وتقنية RapidAir'},{pid:35,role:'أفضل قيمة',need:'أكبر سعة 8 لتر بأقل سعر في الثلاثة'},{pid:630,role:'الأفضل لاحتياج محدد',need:'سعة 7 لتر وقدرة 1800 واط وتقييم مسجل أعلى'}]},
+{id:'blenders-egypt',cat:'خلاطات مطبخ',market:'egypt',title:'أفضل 3 خلاطات مطبخ في مصر',intro:'خلاطات مطبخ من أمازون مصر بين القوة والسعة والقيمة اليومية.',items:[{pid:633,role:'الأفضل إجمالًا',need:'800 واط ودورق 2 لتر وتكسير ثلج'},{pid:299,role:'أفضل قيمة',need:'600 واط ومطحنتان بسعر أقل'},{pid:442,role:'الأفضل لاحتياج محدد',need:'أقل سعر للاستخدام الخفيف والمطاحن'}]},
+{id:'gaming-headsets-egypt',cat:'سماعات جيمنج',market:'egypt',title:'أفضل 3 سماعات جيمنج في مصر',intro:'سماعات جيمنج سلكية بمايك من أمازون مصر، من خيار اقتصادي إلى خيار أعلى سعرًا.',items:[{pid:925,role:'الأفضل إجمالًا',need:'توافق واسع مع المنصات'},{pid:906,role:'أفضل قيمة',need:'محركات 53mm وسعر متوسط'},{pid:910,role:'الأفضل لاحتياج محدد',need:'إضاءة RGB وسعر أقل'}]}
+];
+function cmpProduct(id){return PRODUCTS.find(p=>p.id===id)}
+function cmpScore(p){return Math.round(p.valueScore||0)}
+function cmpStore(p){return p.noonUrl?('نون '+MARKET[p.market]):'أمازون مصر'}
+function cmpBuy(p,cmpId){const u=p.noonUrl||p.amazonUrl;return `<a class="cmpBuy" href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener" onclick="scTrack('buy_click',{store:'${p.noonUrl?'noon':'amazon'}',country:'${p.market}',product_id:${p.id},product_name:${JSON.stringify(p.name)},comparison_id:'${cmpId}',section:'comparison'})">شوف السعر على ${cmpStore(p)}</a>`}
+function cmpSpecMap(p){const m={};String(p.specs||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean).forEach(t=>{const i=t.indexOf(':');if(i>0)m[t.slice(0,i).trim()]=t.slice(i+1).trim();else if(!m['أبرز مواصفة'])m['أبرز مواصفة']=t;else m['مواصفة إضافية '+(Object.keys(m).length)]=t});return m}
+function renderComparisonList(){
+ const root=document.getElementById('comparisonRoot');if(!root)return;
+ document.title='قارن قبل ما تشتري | Smart Choice اختيارك الذكي';
+ const md=document.querySelector('meta[name="description"]');if(md)md.content='مقارنات عربية بين 3 منتجات من نفس الفئة والبلد في مصر والسعودية والإمارات، مع حكم نهائي وأسعار مسجلة بتاريخ الفحص.';
+ root.innerHTML=`<div class="cmpHero"><span class="cmpBadge">⚖️ مقارنات جاهزة</span><h1>قارن قبل ما تشتري</h1><p>كل مقارنة فيها 3 منتجات من نفس الفئة والبلد: الأفضل إجمالًا، وأفضل قيمة، والأفضل لاحتياج محدد. النتيجة تحليل تحريري من بياناتنا المسجلة، مش تجربة شخصية.</p></div>
+ <div class="cmpHomeGrid">${COMPARISONS.map(c=>`<a class="cmpHomeCard" href="#compare-${c.id}"><span class="cmpBadge">${esc(c.cat)} · ${MARKET[c.market]}</span><h3>${esc(c.title)}</h3><p>${esc(c.intro)}</p></a>`).join('')}</div>`;
+ showPage(6);
+}
+function renderComparison(id){
+ const c=COMPARISONS.find(x=>x.id===id);const root=document.getElementById('comparisonRoot');if(!root)return;
+ if(!c){renderComparisonList();return}
+ const items=c.items.map(it=>({it,p:cmpProduct(it.pid)})).filter(x=>x.p);
+ document.title=c.title+' | Smart Choice';
+ const md=document.querySelector('meta[name="description"]');if(md)md.content=c.intro+' أسعار مسجلة بتاريخ الفحص وقابلة للتغيير.';
+ scTrack('comparison_page_view',{comparison_id:c.id,country:c.market,store:items[0].p.noonUrl?'noon':'amazon'});
+ const specKeys=[];items.forEach(x=>Object.keys(cmpSpecMap(x.p)).forEach(k=>{if(!specKeys.includes(k)&&specKeys.length<6)specKeys.push(k)}));
+ const disc=p=>p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100)+'% من السعر القديم المسجل':'لا يوجد خصم مسجل عندنا';
+ const rows=[['السعر المسجل',x=>fmt(x.p.price)+' '+CUR[x.p.currency]],['تاريخ السعر',x=>scPriceDate(x.p)],['التقييم المسجل',x=>x.p.rating?('★ '+x.p.rating):'غير مسجل عندنا'],['درجة تحليلنا',x=>cmpScore(x.p)+'/100'],['الخصم المسجل',x=>disc(x.p)]].concat(specKeys.map(k=>[k,x=>cmpSpecMap(x.p)[k]||'غير مذكورة في بياناتنا']));
+ const related=COMPARISONS.filter(x=>x.id!==c.id).sort((a,b)=>(b.market===c.market)-(a.market===c.market)).slice(0,4);
+ root.innerHTML=`
+ <div class="cmpHero"><span class="cmpBadge">⚖️ ${esc(c.cat)} · ${MARKET[c.market]}</span><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p>
+ <p style="color:#555">درجة التحليل من 100 مبنية على درجة القيمة المسجلة عندنا مع التقييم والسعر والبيانات المتاحة؛ ده تحليل تحريري، مش اختبار شخصي للمنتجات. الأسعار بتاريخ الفحص وقابلة للتغيير، والسعر النهائي على المتجر.</p></div>
+ <h2>الفائزون بسرعة</h2><div class="cmpWinners">${items.map(x=>`<div class="cmpWinner"><b>${esc(x.it.role)}</b><br>${esc(x.p.name)}<br><span class="price">${fmt(x.p.price)} ${CUR[x.p.currency]}</span><br><small>${esc(x.it.need)}</small></div>`).join('')}</div>
+ <div class="cmpCards">${items.map(x=>{const p=x.p,pros=scList(p.pros).slice(0,2),cons=scList(p.cons).slice(0,1);return `<article class="cmpCard"><span class="cmpRole">${esc(x.it.role)}</span><img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async"><h3>${esc(p.name)}</h3><div class="cmpScore">تحليلنا: ${cmpScore(p)}/100</div><div>${p.rating?('★ '+p.rating+' تقييم مسجل'):'★ تقييم غير مسجل عندنا'}</div><div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span>${p.oldPrice&&p.oldPrice>p.price?` <span class="old">${fmt(p.oldPrice)}</span>`:''}</div><div class="priceDate">${scPriceDate(p)}</div><ul class="pcPros">${pros.map(v=>`<li>✓ ${esc(v)}</li>`).join('')}</ul><ul class="pcCon">${cons.map(v=>`<li>⚠ ${esc(v)}</li>`).join('')}</ul><p><b>حكمنا:</b> ${esc(scVerdict(p))}. مناسب لـ${esc(x.it.need)}.</p>${cmpBuy(p,c.id)}<button type="button" class="cmpDetails" onclick="detail(${p.id})">اعرف هل يناسبك</button></article>`}).join('')}</div>
+ ${c.market!=='egypt'?`<div class="cmpCoupon">كود خصم نون ${MARKET[c.market]}: <b>EKHTYARAK</b> — خصم 10% حتى 75 ${c.market==='saudi'?'ريال':'درهم'} حسب شروط نون. <button type="button" class="chip" onclick="copyCode(this)">نسخ الكود</button></div>`:''}
+ <h2>جدول المقارنة</h2><div class="cmpTableWrap"><table class="cmpTable"><thead><tr><th>وجه المقارنة</th>${items.map(x=>`<th>${esc(x.p.name)}<br><small>${esc(x.it.role)}</small></th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td>${items.map(x=>`<td>${esc(r[1](x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="cmpSection"><h2>تحليل كل منتج</h2>${items.map(x=>{const p=x.p;return `<h3>${esc(x.it.role)}: ${esc(p.name)}</h3><p><b>ليه اخترناه؟</b> لأنه يناسب ${esc(x.it.need)}، ودرجة تحليلنا له ${cmpScore(p)}/100 بسعر مسجل ${fmt(p.price)} ${CUR[p.currency]}.</p><p><b>المميزات:</b> ${esc(scList(p.pros).join('، '))}.</p><p><b>العيوب:</b> ${esc(scList(p.cons).join('، '))}.</p><p><b>مين يشتريه؟</b> ${esc(p.suitableFor)}</p><p><b>مين ما يشتريهوش؟</b> ${esc(p.notSuitableFor)}</p><p><b>القيمة مقابل السعر:</b> ${esc(scFinalVerdict(p))}</p>`}).join('')}</div>
+ <div class="cmpSection"><h2>مين الأفضل لمين؟</h2><div class="cmpTableWrap"><table class="cmpTable"><thead><tr><th>لو أولويتك</th><th>اختيارنا</th><th>السبب</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.it.need)}</td><td>${esc(x.p.name)}</td><td>${esc(x.it.role)} بسعر مسجل ${fmt(x.p.price)} ${CUR[x.p.currency]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="cmpSection"><h2>الحكم النهائي</h2><p>اختيارنا الأول هو <b>${esc(items[0].p.name)}</b> لأنه الأقوى إجمالًا في هذه المقارنة حسب بياناتنا المسجلة. لو ميزانيتك أقل، روح لـ<b>${esc(items[1].p.name)}</b> كأفضل قيمة. ولو احتياجك محدد، فـ<b>${esc(items[2].p.name)}</b> هو الأنسب لـ${esc(items[2].it.need)}. لو الفائز غير متاح وقت الشراء، البديل العملي هو أفضل قيمة في نفس المقارنة بدل تغيير الفئة أو البلد.</p><div class="cmpCards">${items.map(x=>`<div>${cmpBuy(x.p,c.id)}</div>`).join('')}</div></div>
+ ${c.supplement?'<div class="cmpSection"><b>تنبيه:</b> الكرياتين مكمل غذائي وليس دواء، ولا يغني عن استشارة مختص عند وجود حالة صحية أو أدوية. راجع المكونات والجرعة على العبوة قبل الشراء.</div>':''}
+ <div class="cmpSection"><h2>أسئلة شائعة</h2><p><b>هل الأسعار نهائية؟</b> لا، الأسعار مسجلة بتاريخ الفحص وقابلة للتغيير، والسعر النهائي والتوافر على ${cmpStore(items[0].p)} وقت الشراء.</p><p><b>هل جرّبتم المنتجات بأنفسكم؟</b> لا، ده تحليل تحريري من المواصفات والأسعار والتقييمات المسجلة عندنا.</p><p><b>أختار إزاي بسرعة؟</b> الأفضل إجمالًا للتوازن، وأفضل قيمة للميزانية، والثالث لو احتياجه المحدد هو أولويتك.</p></div>
+ <div class="cmpSection"><h2>مقارنات قريبة</h2><div class="cmpRelated">${related.map(r=>`<a href="#compare-${r.id}">${esc(r.cat)} · ${MARKET[r.market]}</a>`).join('')}<a href="#comparisons">كل المقارنات</a></div></div>`;
+ showPage(6);
+}
+function renderHomeComparisons(){const el=document.getElementById('cmpHomeGrid');if(el)el.innerHTML=COMPARISONS.map(c=>`<a class="cmpHomeCard" href="#compare-${c.id}"><span class="cmpBadge">${esc(c.cat)} · ${MARKET[c.market]}</span><h3>${esc(c.title)}</h3><p>${esc(c.intro)}</p></a>`).join('')}
+
+renderHomeComparisons();
 </script>
 <script>
 /* ---- Swipeable pages: bottom icons + swipe left/right ---- */
@@ -852,7 +933,8 @@ function showPage(n){
   document.querySelectorAll('#bottomNav button[data-navkey]').forEach(function(b){b.classList.toggle('on',b.dataset.navkey===target.dataset.key)});
   window.scrollTo({top:0,behavior:'instant'});
   var tb=document.getElementById('topbar');if(tb)tb.classList.remove('hidden');
-  if(target.dataset.key==='admin'){if(window.__admEnsureGate)window.__admEnsureGate();requestAnimationFrame(function(){var g=document.getElementById('admGate');if(g&&g.style.display!=='none')g.scrollIntoView({block:'start',behavior:'instant'})})}
+  if(target.dataset.key==='comparisons'&&window.renderComparisonList&&!document.getElementById('comparisonRoot').innerHTML)renderComparisonList();
+   if(target.dataset.key==='admin'){if(window.__admEnsureGate)window.__admEnsureGate();requestAnimationFrame(function(){var g=document.getElementById('admGate');if(g&&g.style.display!=='none')g.scrollIntoView({block:'start',behavior:'instant'})})}
   return false;
 }
 (function(){
@@ -873,8 +955,8 @@ function showPage(n){
     if(dx<0&&curPage<pages.length-1)showPage(pages[curPage+1].dataset.key);
     else if(dx>0&&curPage>0)showPage(pages[curPage-1].dataset.key);
   },{passive:true});
-  var hashMap={'#home':0,'#products':0,'#deals':1,'#xcompare':2,'#quiz':3,'#guides':4,'#admin':5};
-  function fromHash(){if(location.hash.indexOf('#product-')===0){var pid=+location.hash.slice(9);if(pid&&typeof detail==='function')detail(pid);return}if(hashMap[location.hash]!==undefined)showPage(hashMap[location.hash]);else if(location.hash.indexOf('#custom-')===0)showPage(location.hash.slice(1))}
+  var hashMap={'#home':0,'#products':0,'#deals':1,'#xcompare':2,'#quiz':3,'#guides':4,'#comparisons':6,'#admin':7};
+  function fromHash(){if(location.hash.indexOf('#compare-')===0){if(window.renderComparison)renderComparison(location.hash.slice(9));return}if(location.hash==='#comparisons'){if(window.renderComparisonList)renderComparisonList()}if(location.hash.indexOf('#product-')===0){var pid=+location.hash.slice(9);if(pid&&typeof detail==='function')detail(pid);return}if(hashMap[location.hash]!==undefined)showPage(hashMap[location.hash]);else if(location.hash.indexOf('#custom-')===0)showPage(location.hash.slice(1))}
   fromHash();addEventListener('hashchange',fromHash);
 })();
 </script>
