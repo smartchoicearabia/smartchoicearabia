@@ -297,7 +297,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 .useHomeCard{background:#fff;border:1px solid #f0e3b2;border-radius:18px;padding:16px;text-decoration:none;color:#222}
 .chipRow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .saveBtn{font-weight:800}
-</style></head>
+</style><style id="sc-products-first">.hero{padding:14px 14px 10px}.hero h1{font-size:clamp(22px,6vw,34px);margin:0 0 6px}.heroPromise{margin:0 0 8px;font-size:14px}.trustStrip{display:none}.scSocial{margin-top:8px}#cats{margin-top:10px}#products{margin-top:6px}.catTiles{max-height:150px;overflow-y:auto}</style></head>
 <body>
 <div id="topbar">
 <div class="coupon" id="scCouponBar"><span id="scCouponText">كود خصم نون — يشتغل على نون السعودية والإمارات:</span> <b class="scCoupon">EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
@@ -324,13 +324,13 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <div class="scHeroAsk"><button type="button" onclick="window.scOpenAssistant&&window.scOpenAssistant()">🛍️ محتار؟ خليني أختارلك</button></div>
 <div class="trustStrip"><span>✓ مميزات وعيوب صريحة</span><span>✓ أسعار بتاريخ الفحص</span><span>✓ تحليل تحريري مش تجربة شخصية</span><span>✓ الشراء والدفع على أمازون أو نون</span></div>
 <div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></div>
+<section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
+<section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
+<p id="count"></p><div class="grid" id="grid"></div></section>
 <section id="weeklyPick" class="weeklyPick" aria-label="اختيار الأسبوع"></section>
 <section id="homeComparisons"><h2>⚖️ قارن قبل ما تشتري</h2><p style="color:#555">مقارنات جاهزة بين 3 منتجات من نفس الفئة والبلد، بحكم نهائي ومين الأفضل لمين.</p><div class="cmpHomeGrid" id="cmpHomeGrid"></div></section>
 <section id="homeUseCases"><h2>🎯 أفضل اختيار حسب استخدامك</h2><p style="color:#555">اختيارات جاهزة حسب احتياجك، كل واحدة 3 منتجات حقيقية من نفس البلد مع سبب الترشيح.</p><div class="useHomeGrid" id="useHomeGrid"></div>
 <div class="chipRow"><a class="chip" href="#price-radar">📡 رادار الأسعار</a><a class="chip" href="#my-list">❤ اختياراتي</a></div></section>
-<section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
-<section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
-<p id="count"></p><div class="grid" id="grid"></div></section>
 </div>
 <div class="page" id="page-deals" data-page="1" data-key="deals">
 <section id="deals"><h2>🔥 عروض اليوم</h2><p id="dealDate" style="color:#555"></p><div class="grid" id="dealGrid"></div></section>
@@ -2292,8 +2292,8 @@ function injectPages(){
    +'<a class="chip" href="#weekly-picks">⭐ اختيارات الأسبوع</a>'
    +'<a class="chip" href="#embed-compare">🧩 ويدجت مقارنة لمدونتك</a></div>'
    +'<div class="r4Grid" id="homeModelsPreview"></div>';
-  var anchor=$('cats');
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);else home.appendChild(sec);
+  var anchor=$('homeUseCases')||$('products');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
   var prev=$('homeModelsPreview');
   if(prev)prev.innerHTML=models().slice(0,4).map(function(m){
    return '<article class="card r4Card"><span class="cmpRole">'+esc(m.group)+'</span>'
@@ -2577,7 +2577,7 @@ function injectPages(){
       return '<article class="card r5Card"><span class="cmpRole">'+MARKET[x.a.market]+'</span><h3>'+esc(x.q)+'</h3>'
       +'<p>🏆 ترشيحنا: '+esc(winner(x).name)+'</p><a class="chip" href="#vs-'+x.slug+'">شوف الحسم</a></article>';
      }).join('')+'</div>';
-  var anchor=$('homeRound4')||$('cats');
+  var anchor=$('homeRound4')||$('homeUseCases')||$('products');
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
  }
 }
@@ -2882,7 +2882,7 @@ function injectPages(){
       +'<p>'+esc(l.intro)+'</p><p>يبدأ من إجمالي مسجل <b>'+fmt(t[0].total)+' جنيه</b></p>'
       +'<a class="chip" href="#list-'+l.id+'">شوف القائمة</a></article>';
      }).join('')+'</div>';
-  var anchor=$('homeRound5')||$('cats');
+  var anchor=$('homeRound5')||$('homeUseCases')||$('products');
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
  }
 }
@@ -3329,7 +3329,7 @@ function injectPages(){
       return '<article class="card"><h3>'+pr.icon+' '+esc(pr.title)+'</h3><p>'+esc(pr.intro)+'</p>'
       +'<a class="chip" href="#problem-'+pr.id+'">شوف الحل</a></article>';
      }).join('')+'</div>';
-  var anchor=$('homeRound6')||$('cats');
+  var anchor=$('homeRound6')||$('homeUseCases')||$('products');
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
  }
 }
@@ -3814,7 +3814,7 @@ function injectPages(){
    +'<a class="chip" href="#similar">🔍 موديلات شبيهة</a>'
    +'<a class="chip" href="#compare-link">🔗 قارن من رابط</a>'
    +'<a class="chip" href="#ownership-cost">🧾 تكلفة التشغيل</a></div>';
-  var anchor=$('homeRound7')||$('cats');
+  var anchor=$('homeRound7')||$('homeUseCases')||$('products');
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);else home.appendChild(sec);
  }
 }
