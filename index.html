@@ -8351,5 +8351,549 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 20: single-priority pages (battery / ANC /
+   charging), space & size guide, search-without-clicks diagnosis,
+   two-choices-only verdict =====
+   Simplicity first: no new home sections; three light footer links, the
+   rest lives behind direct routes or inside the existing sales diagnosis.
+   Honesty rules:
+   - Priority pages include ONLY quality-gated products whose own recorded
+     data (name/description/specs/pros/subcategory) explicitly mentions the
+     priority, and each card quotes that recorded evidence line. Absence
+     from a page means "not mentioned in our data", never "the product
+     lacks it". Numbers (mAh / hours / dB / W) are shown only when recorded.
+   - Size guide calculations use declared assumptions (1.5L air fryer per
+     person, 250ml cup, viewing distance = 1.6x screen diagonal) and
+     recommend ONLY existing catalog products whose recorded size was
+     parsed from their own name/specs. No invented models or sizes.
+   - Search-without-clicks uses a NEW local-only log (sc_search_log_v1)
+     starting this round: the debounced site search query + result count,
+     then whether a product was opened / buy clicked within 30 minutes.
+     Older tracking stored no query text, so nothing is reconstructed.
+     It is this device/browser only, never all visitors.
+   - Two choices = exactly one economical + one best-value pick per
+     market/category from recorded data, with one plain verdict.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. EKHTYARAK is noon Saudi/UAE only. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc20(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return +p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR20={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR20[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(Math.round(v*100)/100)+' '+CUR[cur]}catch(e){return Math.round(v*100)/100+' '+(CUR20[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function isSupplement(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')}
+function supplementNote(p){return isSupplement(p)?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc20(p.imageUrl)+'" alt="'+esc20(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc20(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc20(price(p))+'</b> <span>'+esc20(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc20(MKT[p.market]||p.market)+' · '+esc20(p.category||'')+'</p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc20(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ '+esc20(mainCon(p))+'</p>'
+  +(extra||'')+supplementNote(p)+buy(p)+'</article>';
+}
+function ptext(p){
+ return [p.name,p.description,p.specs,p.pros,p.subcategory].join(' ');
+}
+function evidenceLine(p,re){
+ var lines=[];
+ [p.specs,p.pros,p.description,p.name,p.subcategory].forEach(function(src){
+  String(src||'').split(/\n|•|\. /).forEach(function(x){
+   x=x.trim();if(x)lines.push(x);
+  });
+ });
+ var hit=lines.filter(function(x){return re.test(x)})[0]||'';
+ if(hit.length>190)hit=hit.slice(0,190)+'…';
+ return hit;
+}
+
+/* ---------- 1) Single-priority pages: battery / ANC / charging ---------- */
+var PRIORITIES={
+ battery:{title:'🔋 أولويتي: البطارية',route:'priority-battery',
+  re:/بطارية|battery|mAh|مللي أمبير|ساعات?\s*(?:تشغيل|استماع|مكالمات|استخدام)|تشغيل حتى\s*\d+\s*ساع/i,
+  intro:'منتجات مذكور في بياناتنا صراحة كلام عن البطارية أو ساعات التشغيل، وكل كارت مقتبس منه سطر الدليل المسجل. الرقم بيظهر بس لو مسجل، وقارن الأرقام داخل نفس النوع (موبايل بموبايل وسماعة بسماعة).'},
+ anc:{title:'🔇 أولويتي: عزل الضوضاء',route:'priority-anc',
+  re:/\bANC\b|عزل\s*(?:ال)?ضوضاء|إلغاء\s*(?:ال)?ضوضاء|noise cancell|تقليل الضوضاء/i,
+  intro:'سماعات مذكور في بياناتنا صراحة إن فيها عزل أو تقليل ضوضاء (ANC)، وكل كارت مقتبس منه سطر الدليل المسجل. قوة العزل بالديسيبل بتظهر بس لو مسجلة، وغياب منتج من هنا معناه العزل مش مذكور عندنا مش إنه مش موجود فيه.'},
+ charging:{title:'⚡ أولويتي: الشحن',route:'priority-charging',
+  re:/شحن|شاحن|charger|charging/i,
+  intro:'منتجات مذكور في بياناتنا صراحة كلام عن الشحن أو الشاحن، وكل كارت مقتبس منه سطر الدليل المسجل. قدرة الشحن بالوات بتظهر بس لو مسجلة، واتأكد من توافق الشاحن والكابل مع جهازك على صفحة المتجر.'}
+};
+function priorityMetric(key,p){
+ var t=ptext(p),m;
+ if(key==='battery'){
+  var mah=(t.match(/(\d{3,6})\s*mAh/gi)||[]).map(function(x){return +x.replace(/[^\d]/g,'')});
+  if(mah.length)return{value:Math.max.apply(null,mah),label:Math.max.apply(null,mah)+'mAh مسجلة',bonus:Math.min(12,Math.max.apply(null,mah)/1500)};
+  m=t.match(/(\d+(?:\.\d+)?)\s*ساع(?:ة|ات)\s*(?:تشغيل|استماع|مكالمات|استخدام)/)
+   ||t.match(/تشغيل حتى\s*(\d+(?:\.\d+)?)\s*ساع/);
+  if(m)return{value:+m[1],label:m[1]+' ساعة مسجلة',bonus:Math.min(12,+m[1]/4)};
+  return{value:0,label:'رقم البطارية غير مسجل عندنا',bonus:0};
+ }
+ if(key==='anc'){
+  m=t.match(/(\d+(?:\.\d+)?)\s*(?:dB|ديسيبل)/i);
+  if(m)return{value:+m[1],label:'عزل حتى '+m[1]+'dB مسجل',bonus:Math.min(12,+m[1]/4)};
+  return{value:0,label:'قوة العزل بالديسيبل غير مسجلة عندنا',bonus:0};
+ }
+ var watts=(t.match(/(\d+(?:\.\d+)?)\s*W\b/g)||[]).map(function(x){return parseFloat(x)});
+ watts=watts.filter(function(w){return w>0&&w<=300});
+ if(watts.length)return{value:Math.max.apply(null,watts),label:Math.max.apply(null,watts)+'W مذكورة في البيانات',bonus:Math.min(12,Math.max.apply(null,watts)/10)};
+ return{value:0,label:'قدرة الشحن بالوات غير مسجلة عندنا',bonus:0};
+}
+function priorityProducts(key,market,limit){
+ var cfg=PRIORITIES[key];if(!cfg)return[];
+ return prods().filter(function(p){
+  return quality(p)&&(!market||p.market===market)&&cfg.re.test(ptext(p));
+ }).map(function(p){
+  var metric=priorityMetric(key,p);
+  return{p:p,metric:metric,evidence:evidenceLine(p,cfg.re),rank:score(p)+metric.bonus};
+ }).sort(function(a,b){return b.rank-a.rank||score(b.p)-score(a.p)})
+  .slice(0,limit||18);
+}
+function priorityCounts(key){
+ var cfg=PRIORITIES[key],out={all:0,egypt:0,saudi:0,uae:0};
+ prods().forEach(function(p){
+  if(quality(p)&&cfg.re.test(ptext(p))){out.all++;if(out[p.market]!=null)out[p.market]++;}
+ });
+ return out;
+}
+var priorityMarket={};
+function renderPriority(root,key){
+ if(!root)return;
+ var cfg=PRIORITIES[key],market=priorityMarket[key]||'';
+ var counts=priorityCounts(key),items=priorityProducts(key,market,18);
+ var btns=[['','الكل ('+counts.all+')'],['egypt','مصر ('+counts.egypt+')'],
+  ['saudi','السعودية ('+counts.saudi+')'],['uae','الإمارات ('+counts.uae+')']]
+  .map(function(b){
+   return '<button type="button" class="r20Btn'+(market===b[0]?' on':'')
+    +'" onclick="scR20Priority(\''+key+'\',\''+b[0]+'\')">'+b[1]+'</button>';
+  }).join(' ');
+ root.innerHTML='<h2>'+cfg.title+'</h2><p class="r11Note">'+cfg.intro+'</p>'
+  +'<p>'+btns+'</p>'
+  +(items.length?'<div class="r11Grid">'+items.map(function(x){
+     return card(x.p,'<p class="r11Meta">📌 المذكور عندنا: «'+esc20(x.evidence||'مذكور في بيانات المنتج')
+      +'»<br>'+esc20(x.metric.label)+'</p>');
+    }).join('')+'</div>'
+   :'<p class="r11Note">لا منتجات ببيانات كاملة مذكور فيها ده صراحة في البلد ده حاليًا — وده مش معناه إنها مش موجودة في السوق، معناه مش مذكورة عندنا.</p>')
+  +'<p class="r11Links"><a href="#priority">كل الأولويات</a></p>'+couponNote();
+}
+function renderPriorityIndex(root){
+ if(!root)return;
+ root.innerHTML='<h2>🎯 أولوية واحدة؟ ابدأ من هنا</h2>'
+  +'<p class="r11Note">ثلاث صفحات قصيرة للي قراره واقف على حاجة واحدة. كل منتج هنا مذكور في بياناتنا صراحة، '
+  +'ومعاه سطر الدليل المسجل — من غير ادعاءات مش موثقة.</p>'
+  +'<div class="r11Grid">'+Object.keys(PRIORITIES).map(function(k){
+     var c=priorityCounts(k);
+     return '<article class="r11Card"><h4><a href="#'+PRIORITIES[k].route+'">'
+      +PRIORITIES[k].title+'</a></h4><p class="r11Meta">'+c.all+' منتج ببيانات كاملة مذكور فيها صراحة '
+      +'(مصر '+c.egypt+' · السعودية '+c.saudi+' · الإمارات '+c.uae+')</p></article>';
+    }).join('')+'</div>'+couponNote();
+}
+
+/* ---------- 2) Space & size guide (declared assumptions) ---------- */
+var SIZE_ASSUMPTIONS={airFryerLitersPerPerson:1.5,cupMl:250,viewingDistanceFactor:1.6};
+function recordedSize(p,unit){
+ var re=unit==='liter'?/(\d+(?:\.\d+)?)\s*لتر/:unit==='inch'?/(\d+(?:\.\d+)?)\s*بوصة/:null;
+ if(!re)return null;
+ var m=String(p.name||'').match(re)||String(p.specs||'').match(re);
+ return m?+m[1]:null;
+}
+function sizeCandidates(kind){
+ return prods().filter(function(p){
+  if(!quality(p))return false;
+  var sub=(p.subcategory||'')+' '+(p.category||'');
+  if(kind==='airfryer')return /قلايات/.test(sub)&&recordedSize(p,'liter');
+  if(kind==='kettle')return /غلايات/.test(sub)&&recordedSize(p,'liter');
+  if(kind==='blender')return /خلاطات/.test(sub)&&recordedSize(p,'liter');
+  if(kind==='screen')return /شاشات/.test(sub)&&recordedSize(p,'inch');
+  return false;
+ }).map(function(p){
+  return{p:p,size:recordedSize(p,kind==='screen'?'inch':'liter')};
+ });
+}
+function closestSize(kind,needed,limit){
+ return sizeCandidates(kind).map(function(x){
+  x.gap=x.size-needed;return x;
+ }).sort(function(a,b){
+  var aOk=a.gap>=-needed*0.15,bOk=b.gap>=-needed*0.15;
+  if(aOk!==bOk)return aOk?-1:1;
+  return Math.abs(a.gap)-Math.abs(b.gap)||score(b.p)-score(a.p);
+ }).slice(0,limit||3);
+}
+function sizeCalc(people,cups,distanceM){
+ people=Math.max(1,Math.min(12,+people||4));
+ cups=Math.max(1,Math.min(20,+cups||4));
+ distanceM=Math.max(0.5,Math.min(8,+distanceM||2));
+ return{
+  people:people,cups:cups,distanceM:distanceM,
+  airFryerLiters:Math.round(people*SIZE_ASSUMPTIONS.airFryerLitersPerPerson*10)/10,
+  kettleLiters:Math.round(cups*SIZE_ASSUMPTIONS.cupMl/100)/10,
+  screenInch:Math.round(distanceM*100/2.54/SIZE_ASSUMPTIONS.viewingDistanceFactor)
+ };
+}
+function sizeResultsHtml(calc){
+ function block(title,neededLabel,kind,unitLabel){
+  var items=closestSize(kind,calc[kind==='airfryer'?'airFryerLiters':kind==='screen'?'screenInch':'kettleLiters'],3);
+  if(!items.length)return '<section class="r11Box"><h3>'+title+'</h3>'
+   +'<p class="r11Note">'+neededLabel+' — لا منتجات موجودة عندنا بحجم مسجل من النوع ده حاليًا.</p></section>';
+  return '<section class="r11Box"><h3>'+title+'</h3><p class="r11Note">'+neededLabel
+   +'، وأقرب الموجود عندنا بحجم مسجل:</p><div class="r11Grid">'
+   +items.map(function(x){
+     return card(x.p,'<p class="r11Meta">📐 الحجم المسجل: <b>'+x.size+' '+unitLabel+'</b>'
+      +(x.gap<0?' (أصغر من حسابنا بـ'+Math.abs(Math.round(x.gap*10)/10)+' '+unitLabel+')':'')+'</p>');
+    }).join('')+'</div></section>';
+ }
+ var screens=sizeCandidates('screen');
+ var screenNote=screens.length
+  ?'الموجود عندنا شاشات كمبيوتر بس (أكبرها المسجل '+Math.max.apply(null,screens.map(function(x){return x.size}))
+   +' بوصة) — ما عندناش تلفزيونات في الكتالوج حاليًا، فلو حسابك أكبر من كده دي مش هتكفي كتلفزيون.'
+  :'لا شاشات بحجم مسجل عندنا حاليًا.';
+ return block('🍟 قلاية هوائية لعيلتك',
+    'حسابنا: '+calc.people+' أفراد × '+SIZE_ASSUMPTIONS.airFryerLitersPerPerson
+    +' لتر للفرد (افتراض معلن) = <b>'+calc.airFryerLiters+' لتر</b> تقريبًا','airfryer','لتر')
+  +block('☕ غلاية على قد أكوابك',
+    'حسابنا: '+calc.cups+' أكواب × '+SIZE_ASSUMPTIONS.cupMl+' مل للكوب (افتراض معلن) = <b>'
+    +calc.kettleLiters+' لتر</b> تقريبًا','kettle','لتر')
+  +block('🖥️ شاشة على قد مسافتك',
+    'حسابنا: مسافة مشاهدة '+calc.distanceM+' متر ÷ '+SIZE_ASSUMPTIONS.viewingDistanceFactor
+    +' (افتراض معلن) = قطر حوالي <b>'+calc.screenInch+' بوصة</b>. '+screenNote,'screen','بوصة');
+}
+function renderSizeGuide(root){
+ if(!root)return;
+ root.innerHTML='<h2>📐 دليل المساحة والحجم</h2>'
+  +'<p class="r11Note">ثلاث حسابات بسيطة بافتراضات معلنة، والترشيحات من منتجات موجودة عندنا بس '
+  +'وبحجم مسجل في اسمها أو مواصفاتها. الحساب تقريبي وبيساعدك تختار المقاس، مش وعد إن المقاس هيكفي استخدامك بالظبط.</p>'
+  +'<p class="r11Note"><label>عدد أفراد العيلة <input id="r20People" type="number" min="1" max="12" value="4" '
+  +'oninput="scR20Size()" style="width:70px"></label> '
+  +'<label>أكواب في المرة <input id="r20Cups" type="number" min="1" max="20" value="4" '
+  +'oninput="scR20Size()" style="width:70px"></label> '
+  +'<label>مسافة المشاهدة (متر) <input id="r20Dist" type="number" min="0.5" max="8" step="0.5" value="2" '
+  +'oninput="scR20Size()" style="width:80px"></label></p>'
+  +'<div id="r20SizeResults">'+sizeResultsHtml(sizeCalc(4,4,2))+'</div>'
+  +'<p class="r11Links"><a href="#calculators">كل الحاسبات</a><a href="#budget-picks">اختيارات اقتصادية</a></p>'
+  +couponNote();
+}
+
+/* ---------- 3) Search without clicks (local log, from this round) ---------- */
+var SEARCH_KEY='sc_search_log_v1';
+function readSearchLog(log){
+ if(Array.isArray(log))return log;
+ try{return JSON.parse(localStorage.getItem(SEARCH_KEY)||'[]')}catch(e){return[]}
+}
+function saveSearchLog(log){
+ try{localStorage.setItem(SEARCH_KEY,JSON.stringify(log.slice(-500)))}catch(e){}
+}
+function recordSearch(log,query,results,at){
+ query=String(query||'').trim().replace(/\s+/g,' ');
+ if(query.length<2)return log;
+ at=at||new Date().toISOString();
+ var last=log[log.length-1];
+ if(last&&last.q===query&&Math.abs(Date.parse(at)-Date.parse(last.at))<60000){
+  last.results=(results==null?last.results:results);last.at=at;return log;
+ }
+ log.push({q:query,results:(results==null?null:+results),at:at,clicked:0,buy:0});
+ return log;
+}
+function markSearchClick(log,event,at){
+ if(event!=='product_view'&&event!=='model_view'&&event!=='buy_click')return log;
+ at=at||new Date().toISOString();
+ for(var i=log.length-1;i>=0;i--){
+  var gap=Date.parse(at)-Date.parse(log[i].at);
+  if(gap>=0&&gap<=30*60*1000){
+   log[i].clicked=(log[i].clicked||0)+1;
+   if(event==='buy_click')log[i].buy=(log[i].buy||0)+1;
+   break;
+  }
+  if(gap>30*60*1000)break;
+ }
+ return log;
+}
+function analyzeSearches(log){
+ log=readSearchLog(log);
+ var byQuery={};
+ log.forEach(function(x){
+  if(!byQuery[x.q])byQuery[x.q]={q:x.q,times:0,clicked:0,buy:0,zero:0,lastResults:x.results};
+  var a=byQuery[x.q];a.times++;a.clicked+=x.clicked||0;a.buy+=x.buy||0;
+  if(x.results===0)a.zero++;a.lastResults=x.results;
+ });
+ var queries=Object.keys(byQuery).map(function(k){return byQuery[k]})
+  .sort(function(a,b){return b.times-a.times});
+ return{
+  total:log.length,
+  zeroResult:log.filter(function(x){return x.results===0}).length,
+  noClick:log.filter(function(x){return !x.clicked}).length,
+  withBuy:log.filter(function(x){return x.buy>0}).length,
+  queries:queries,
+  noClickQueries:queries.filter(function(x){return !x.clicked}),
+  zeroQueries:queries.filter(function(x){return x.zero>0})
+ };
+}
+function searchDiagnosisHtml(log){
+ var a=analyzeSearches(log);
+ var intentCount=0;
+ try{
+  var ev=JSON.parse(localStorage.getItem('sc_metrics_v2')||'[]');
+  intentCount=ev.filter(function(e){return e&&e.event==='intent_search'}).length;
+ }catch(e){}
+ var head='<section class="r11Box" id="scR20SearchDiag"><h3>🔎 بحث بلا نقرات (الجهاز ده بس)</h3>'
+  +'<p class="r11Note">من الجولة 20 بنسجل محليًا على الجهاز ده بس: كلمة البحث وعدد النتائج، '
+  +'وهل اتفتح منتج أو اتضغط شراء خلال 30 دقيقة بعدها. التتبع الأقدم ما كانش بيخزن كلمة البحث، '
+  +'فمش بنعيد بناء الماضي'+(intentCount?' (فيه '+intentCount+' بحث نية قديم من غير كلمات محفوظة)':'')
+  +'. دي مش أرقام كل الزوار.</p>';
+ if(!a.total)return head+'<p class="r11Note">لسه ما فيش بحث مسجل على الجهاز ده من ساعة الجولة 20 — '
+  +'ابحث من خانة البحث فوق وارجع هنا.</p></section>';
+ function table(title,rows,empty){
+  return '<h4>'+title+'</h4>'+(rows.length
+   ?'<ul class="r11Note">'+rows.slice(0,15).map(function(x){
+      return '<li>«'+esc20(x.q)+'» — '+x.times+' مرة، فتح منتج '+x.clicked
+       +'، ضغط شراء '+x.buy+(x.zero?'، بلا نتائج '+x.zero+' مرة':'')+'</li>';
+     }).join('')+'</ul>'
+   :'<p class="r11Note">'+empty+'</p>');
+ }
+ return head+'<p class="r11Note">بحث مسجل: <b>'+a.total+'</b> · بلا نتائج: <b>'+a.zeroResult
+  +'</b> · بلا فتح منتج: <b>'+a.noClick+'</b> · وصل لضغط شراء: <b>'+a.withBuy+'</b></p>'
+  +table('بحث ما وصلش لفتح منتج',a.noClickQueries,'كل البحث المسجل وصل لفتح منتج على الأقل.')
+  +table('بحث طلع بلا نتائج',a.zeroQueries,'ما فيش بحث بلا نتائج مسجل.')
+  +'<p class="r11Note">كلمة بتتكرر بلا نقرات أو بلا نتائج = مرشحة لمنتج ناقص أو اسم بديل يتحط في البحث. '
+  +'البحث الحديث جدًا ممكن يبان بلا نقرات لسه.</p>'
+  +'<button type="button" class="r20Btn" onclick="scR20ClearSearch()">امسح سجل البحث المحلي</button></section>';
+}
+function injectSearchDiagnosis(){
+ var root=$('salesDiagnosisRoot');
+ if(!root||!root.innerHTML||root.querySelector('#scR20SearchDiag'))return;
+ var d=document.createElement('div');d.innerHTML=searchDiagnosisHtml();
+ if(d.firstChild)root.appendChild(d.firstChild);
+}
+var searchTimer=null;
+function hookSearch(){
+ var q=$('q');if(!q||q._r20)return;q._r20=true;
+ q.addEventListener('input',function(){
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(function(){
+   var query=q.value.trim();if(query.length<2)return;
+   var results=null,countEl=$('count'),grid=$('grid');
+   if(countEl){var m=countEl.textContent.replace(/[^\d]/g,'');if(m)results=+m;}
+   if(results==null&&grid)results=grid.children.length;
+   var log=recordSearch(readSearchLog(),query,results);
+   saveSearchLog(log);
+  },900);
+ });
+}
+function wrapTrack20(){
+ if(typeof window.scTrack!=='function'||window.scTrack._r20)return;
+ var orig=window.scTrack;
+ var wrapped=function(event,params){
+  var payload=orig(event,params);
+  try{saveSearchLog(markSearchClick(readSearchLog(),event))}catch(e){}
+  return payload;
+ };
+ wrapped._r20=true;window.scTrack=wrapped;
+}
+
+/* ---------- 4) Two choices only: economical / best value ---------- */
+function twoChoices(market,category){
+ var group=prods().filter(function(p){
+  return quality(p)&&p.market===market&&p.category===category;
+ });
+ if(group.length<2)return{market:market,category:category,items:group,econ:null,value:null};
+ /* economical = cheapest decent recorded pick (not junk-cheapest);
+    best value = highest recorded score among pricier picks, preferring
+    the economical pick's own subcategory so types stay comparable */
+ var byPrice=group.slice().sort(function(a,b){return a.price-b.price||score(b)-score(a)});
+ var median=byPrice[Math.floor(byPrice.length/2)].price;
+ var econ=byPrice.filter(function(p){
+  return (byPrice[byPrice.length-1].price/byPrice[0].price<=10||p.price>=median*0.3)&&((p.valueScore||0)>=55||(p.rating||0)>=3.5);})[0]
+  ||byPrice.filter(function(p){return (p.valueScore||0)>=55||(p.rating||0)>=3.5})[0]||byPrice[0];
+ var sameSub=econ.subcategory?group.filter(function(p){
+  return p.subcategory===econ.subcategory&&+p.id!==+econ.id&&p.price>econ.price;}):[];
+ var valuePool=sameSub.length?sameSub:group.filter(function(p){
+  return +p.id!==+econ.id&&p.price>econ.price;});
+ if(!valuePool.length)valuePool=group.filter(function(p){return +p.id!==+econ.id});
+ var value=valuePool.slice().sort(function(a,b){return score(b)-score(a)||a.price-b.price})[0];
+ var diff=value.price-econ.price;
+ var pct=econ.price?Math.round(diff/econ.price*100):0;
+ var verdict;
+ if(diff<=0)verdict='أفضل قيمة أرخص أو بنفس السعر المسجل، فهو الاختيار الأسهل إلا لو الاقتصادي أنسب لاستخدامك المذكور.';
+ else if(score(value)-score(econ)>=12)verdict='الفرق المسجل في القيمة/التقييم واضح، فالأغلى ممكن يستاهل لو هتستخدمه كتير؛ الاقتصادي لو الميزانية هي الأولوية.';
+ else verdict='الفرق المسجل مش حاسم، فابدأ بالاقتصادي وروح لأفضل قيمة بس لو ميزته المذكورة تهمك فعلًا.';
+ return{market:market,category:category,items:[econ,value],econ:econ,value:value,
+  diff:diff,pct:pct,verdict:verdict,groupSize:group.length};
+}
+var twoState={market:'egypt',category:'موبايلات'};
+function renderTwoChoices(root){
+ if(!root)return;
+ var cats=[];
+ prods().forEach(function(p){
+  if(p.market===twoState.market&&quality(p)&&cats.indexOf(p.category)<0)cats.push(p.category);
+ });
+ cats.sort();
+ if(cats.indexOf(twoState.category)<0)twoState.category=cats[0]||'';
+ var r=twoChoices(twoState.market,twoState.category);
+ var btns=Object.keys(MKT).map(function(m){
+  return '<button type="button" class="r20Btn'+(twoState.market===m?' on':'')
+   +'" onclick="scR20Two(\''+m+'\',null)">'+MKT[m]+'</button>';
+ }).join(' ');
+ var select='<select onchange="scR20Two(null,this.value)">'+cats.map(function(c){
+  return '<option value="'+esc20(c)+'"'+(c===twoState.category?' selected':'')+'>'+esc20(c)+'</option>';
+ }).join('')+'</select>';
+ var body;
+ if(!r.econ||!r.value)body='<p class="r11Note">الفئة دي في البلد ده ما فيهاش منتجين ببيانات كاملة حاليًا، '
+  +'فمش هنحشو اختيار تاني من بره الفئة.</p>';
+ else body='<p class="r11Note">من '+r.groupSize+' منتج ببيانات كاملة في '+esc20(r.category)
+  +' — '+MKT[r.market]+'، دول اختيارين بس. فرق السعر المسجل: <b>'
+  +esc20(money(Math.abs(r.diff),r.econ.currency))+'</b> ('+(r.pct>=0?'+':'')+r.pct+'%).</p>'
+  +'<div class="r11Grid">'
+  +card(r.econ,'<p class="r11Meta"><b>💸 الاقتصادي</b> — لو الميزانية أولوية. '
+    +esc20(r.econ.suitableFor||'')+'</p>')
+  +card(r.value,'<p class="r11Meta"><b>⭐ أفضل قيمة</b> — قيمة '+(r.value.valueScore||0)
+    +'/100'+(r.value.rating?' وتقييم '+r.value.rating:' وتقييم غير مسجل')+'. '
+    +esc20(r.value.suitableFor||'')+'</p>')
+  +'</div><p class="r11Note"><b>الحكم:</b> '+esc20(r.verdict)
+  +' الحكم تحليلي من بياناتنا المسجلة، مش تجربة شخصية.</p>';
+ root.innerHTML='<h2>✌️ اختيارين بس: اقتصادي ولا أفضل قيمة؟</h2>'
+  +'<p class="r11Note">من غير لف: اختار البلد والفئة، وهنوريك أرخص اختيار محترم وأفضل قيمة مسجلة، وحكم واحد.</p>'
+  +'<p>'+btns+' '+select+'</p>'+body+couponNote();
+}
+
+/* ---------- wiring ---------- */
+function injectCss(){
+ if($('r20Css'))return;
+ var st=document.createElement('style');st.id='r20Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'
+  +'.r11Card{border:1px solid #f0e3a0;border-radius:14px;padding:12px;background:#fffdf4}'
+  +'.r11Card img{width:100%;height:160px;object-fit:contain}'
+  +'.r11Price span{color:#888;font-size:12px}.r11Meta{color:#666;font-size:13px;line-height:1.7}'
+  +'.r11Note{color:#666;line-height:1.9}.r11Box{margin-top:18px}'
+  +'.r11Links a{margin-inline-end:12px}'
+  +'.r20Btn{border:1px solid #e5d9a8;background:#fffdf4;border-radius:999px;padding:6px 14px;'
+  +'margin:2px;cursor:pointer;font-weight:700}.r20Btn.on{background:#ffe45c}';
+ document.head.appendChild(st);
+}
+var PAGES20=[
+ {key:'priority',root:'priorityRoot'},
+ {key:'priority-battery',root:'priorityBatteryRoot'},
+ {key:'priority-anc',root:'priorityAncRoot'},
+ {key:'priority-charging',root:'priorityChargingRoot'},
+ {key:'size-guide',root:'sizeGuideRoot'},
+ {key:'two-choices',root:'twoChoicesRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES20.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(84+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r20FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r20FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#priority">أولوية واحدة</a> · '
+   +'<a href="#size-guide">دليل الحجم</a> · '
+   +'<a href="#two-choices">اختيارين بس</a>';
+  footer.appendChild(nav);
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round20Hash(){
+ var h=location.hash;
+ if(h.indexOf('#priority-battery')===0){
+  if(typeof showPage==='function')showPage('priority-battery');
+  renderPriority($('priorityBatteryRoot'),'battery');
+  setTitle('أولويتي البطارية | Smart Choice');return true;
+ }
+ if(h.indexOf('#priority-anc')===0){
+  if(typeof showPage==='function')showPage('priority-anc');
+  renderPriority($('priorityAncRoot'),'anc');
+  setTitle('أولويتي عزل الضوضاء | Smart Choice');return true;
+ }
+ if(h.indexOf('#priority-charging')===0){
+  if(typeof showPage==='function')showPage('priority-charging');
+  renderPriority($('priorityChargingRoot'),'charging');
+  setTitle('أولويتي الشحن | Smart Choice');return true;
+ }
+ if(h.indexOf('#priority')===0){
+  if(typeof showPage==='function')showPage('priority');
+  renderPriorityIndex($('priorityRoot'));
+  setTitle('أولوية واحدة | Smart Choice');return true;
+ }
+ if(h.indexOf('#size-guide')===0){
+  if(typeof showPage==='function')showPage('size-guide');
+  renderSizeGuide($('sizeGuideRoot'));
+  setTitle('دليل المساحة والحجم | Smart Choice');return true;
+ }
+ if(h.indexOf('#two-choices')===0){
+  if(typeof showPage==='function')showPage('two-choices');
+  renderTwoChoices($('twoChoicesRoot'));
+  setTitle('اختيارين بس | Smart Choice');return true;
+ }
+ if(h.indexOf('#sales-diagnosis')===0)setTimeout(injectSearchDiagnosis,450);
+ return false;
+}
+function init(){
+ injectCss();injectPages();hookSearch();wrapTrack20();
+ addEventListener('hashchange',round20Hash);
+ if(typeof MutationObserver!=='undefined'){
+  var root=$('salesDiagnosisRoot');
+  if(root)new MutationObserver(function(){injectSearchDiagnosis()}).observe(root,{childList:true});
+ }
+ round20Hash();
+}
+window.scR20Priority=function(key,market){
+ priorityMarket[key]=market||'';
+ var roots={battery:'priorityBatteryRoot',anc:'priorityAncRoot',charging:'priorityChargingRoot'};
+ renderPriority($(roots[key]),key);
+};
+window.scR20Size=function(){
+ var box=$('r20SizeResults');if(!box)return;
+ box.innerHTML=sizeResultsHtml(sizeCalc(
+  ($('r20People')||{}).value,($('r20Cups')||{}).value,($('r20Dist')||{}).value));
+};
+window.scR20Two=function(market,category){
+ if(market)twoState.market=market;
+ if(category)twoState.category=category;
+ renderTwoChoices($('twoChoicesRoot'));
+};
+window.scR20ClearSearch=function(){
+ try{localStorage.removeItem(SEARCH_KEY)}catch(e){}
+ var old=$('scR20SearchDiag');if(old)old.remove();
+ injectSearchDiagnosis();
+};
+window.scR20={PRIORITIES:PRIORITIES,priorityProducts:priorityProducts,
+ priorityCounts:priorityCounts,priorityMetric:priorityMetric,evidenceLine:evidenceLine,
+ SIZE_ASSUMPTIONS:SIZE_ASSUMPTIONS,recordedSize:recordedSize,sizeCandidates:sizeCandidates,
+ closestSize:closestSize,sizeCalc:sizeCalc,sizeResultsHtml:sizeResultsHtml,
+ recordSearch:recordSearch,markSearchClick:markSearchClick,analyzeSearches:analyzeSearches,
+ searchDiagnosisHtml:searchDiagnosisHtml,twoChoices:twoChoices,quality:quality};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
