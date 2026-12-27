@@ -7422,5 +7422,468 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 18: best-for-person/use pages, often-compared
+   (local sequential opens), in-the-box (only if recorded), wider complements =====
+   Simplicity first: no new home sections; one light footer link only, the rest
+   lives inside product pages.
+   Honesty rules:
+   - "Best for you" pages are an analytical shortlist from recorded catalog
+     data (quality gate + recorded value/rating/discount + the product's own
+     recorded suitableFor text). Not sales data, not personal testing.
+   - "Often compared with this" is computed ONLY from this device/browser
+     local event log (sc_metrics_v2): products opened right before/after this
+     one. It is NOT other visitors' behaviour. With no local pairs we say so
+     and show clearly-labelled close alternatives from the catalog instead.
+   - "In the box" quotes ONLY lines already recorded in our product data
+     (description/specs/pros) that explicitly mention included items. If
+     nothing is recorded we say "غير مذكور في بياناتنا" — charger/cable/case
+     are never guessed.
+   - Complements: the Round 11 section stays as-is where it exists; Round 18
+     only fills products it did not cover, same market, compatibility marked
+     unconfirmed unless the same brand is named. Recorded prices only.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. EKHTYARAK is noon Saudi/UAE only. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc18(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR18={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+var STORE={egypt:'أمازون مصر',saudi:'نون السعودية',uae:'نون الإمارات'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR18[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(v)+' '+CUR[cur]}catch(e){return Math.round(v*100)/100+' '+(CUR18[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function isSupplement(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')}
+function supplementNote(p){return isSupplement(p)?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc18(p.imageUrl)+'" alt="'+esc18(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc18(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc18(price(p))+'</b> <span>'+esc18(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc18(MKT[p.market]||p.market)+' · '+esc18(STORE[p.market]||'')+'</p>'
+  +(extra||'')+supplementNote(p)+buy(p)+'</article>';
+}
+function modelKey(p){
+ return String(p.name||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,' ')
+  .split(' ').filter(function(w){return w.length>2}).slice(0,4).join(' ');
+}
+
+/* ---------- 1) Best for a person / use ---------- */
+var PERSONAS=[
+ {slug:'student',icon:'🎓',title:'طالب جامعة',desc:'موبايل وسماعة وجهاز مذاكرة وإكسسوار يومي، من غير ما تدفع في كماليات.',
+  keys:/طالب|جامعة|دراسة|محاضرات|مذاكرة|يومي خفيف|سوشيال/i,
+  slots:[{label:'موبايل للجامعة',cats:['موبايلات']},{label:'سماعة محاضرات ومواصلات',cats:['سماعات']},
+   {label:'لابتوب أو تابلت مذاكرة',cats:['لابتوبات','تابلت']},{label:'إكسسوار يومي',cats:['إكسسوارات']}]},
+ {slug:'gamer',icon:'🎮',title:'جيمر',desc:'أساسي جيمنج وسماعة وإكسسوار لعب، بتركيز على القيمة مقابل السعر المسجل.',
+  keys:/ألعاب|جيمنج|gaming|لاعب|بلايستيشن|playstation|xbox|كنترولر/i,
+  slots:[{label:'أساسي جيمنج',cats:['جيمنج']},{label:'سماعة لعب',cats:['سماعات']},
+   {label:'إكسسوار لعب',cats:['إكسسوارات']},{label:'لعبة وترفيه',cats:['ألعاب']}]},
+ {slug:'work-home',icon:'💼',title:'شغل من البيت',desc:'جهاز شغل وسماعة مكالمات وإكسسوارات مكتب ليوم عمل مريح.',
+  keys:/شغل|مكتب|عمل|اجتماعات|مكالمات|كتابة/i,
+  slots:[{label:'لابتوب أو تابلت شغل',cats:['لابتوبات','تابلت']},{label:'سماعة مكالمات',cats:['سماعات']},
+   {label:'إكسسوار مكتب',cats:['إكسسوارات']},{label:'ساعة ذكية للتنظيم',cats:['ساعات ذكية']}]},
+ {slug:'traveler',icon:'✈️',title:'سفر وتنقل',desc:'سماعة وباور وساعة وعناية خفيفة للمواصلات والسفر.',
+  keys:/سفر|تنقل|مواصلات|رحلات|محمول|خفيف/i,
+  slots:[{label:'سماعة سفر',cats:['سماعات']},
+   {label:'باور أو شاحن',cats:['إكسسوارات'],keys:/باور|شاحن|كابل|power|charger/i},
+   {label:'ساعة ذكية',cats:['ساعات ذكية']},{label:'عناية للسفر',cats:['عناية شخصية']}]},
+ {slug:'mom-baby',icon:'🍼',title:'أم وطفل',desc:'احتياجات أطفال ورضع ومنزل وعناية من الكتالوج، بأسعار مسجلة وتاريخها.',
+  keys:/أطفال|رضع|طفل|أم|حفاض|رضاعة/i,
+  slots:[{label:'أساسي للطفل',cats:['أطفال ورضع']},{label:'للبيت',cats:['المنزل']},
+   {label:'عناية',cats:['عناية شخصية']}]},
+ {slug:'gym',icon:'🏋️',title:'رياضة وجيم',desc:'مكمل وإكسسوار تمرين وساعة وسماعة — والمكملات غذائية مش أدوية.',
+  keys:/رياضة|تمرين|جيم|لياقة|كرياتين|بروتين|عضلات/i,
+  slots:[{label:'مكمل رياضي',cats:['مكملات رياضية','بروتين ومكملات','كرياتين ولياقة']},
+   {label:'إكسسوار تمرين',cats:['رياضة ولياقة']},{label:'ساعة رياضية',cats:['ساعات ذكية']},
+   {label:'سماعة تمرين',cats:['سماعات']}]},
+ {slug:'kitchen-family',icon:'🍳',title:'مطبخ وعيلة',desc:'أساسي مطبخ وجهاز منزلي واحتياجات بيت لطبخ يومي لعيلة.',
+  keys:/عائل|مطبخ|طبخ|قلاية|خلاط|يومي/i,
+  slots:[{label:'أساسي مطبخ',cats:['مطبخ']},{label:'جهاز منزلي',cats:['أجهزة منزلية']},
+   {label:'للبيت',cats:['المنزل']}]},
+ {slug:'gift',icon:'🎁',title:'هدية',desc:'عطر وساعة وسماعة ومكياج تصلح هدية، من غير وعود تغليف أو توصيل.',
+  keys:/هدية|هدايا|عطر|ساعة|أنيق/i,
+  slots:[{label:'عطر هدية',cats:['عطور نسائية']},{label:'ساعة هدية',cats:['ساعات ذكية']},
+   {label:'سماعة هدية',cats:['سماعات']},{label:'مكياج وعناية',cats:['مكياج وجمال','عناية شخصية']}]},
+ {slug:'beauty',icon:'💄',title:'عناية وجمال',desc:'عناية شخصية ومكياج وعطور وحنة ببيانات كاملة وأسعار مسجلة.',
+  keys:/عناية|بشرة|شعر|مكياج|جمال|عطر/i,
+  slots:[{label:'عناية يومية',cats:['عناية شخصية']},{label:'مكياج',cats:['مكياج وجمال']},
+   {label:'عطر',cats:['عطور نسائية']},{label:'حنة وعناية',cats:['حنة وعناية بنات']}]},
+ {slug:'car-owner',icon:'🚗',title:'صاحب عربية',desc:'إكسسوارات سيارات من الكتالوج — اتأكد من التوافق مع عربيتك على المتجر.',
+  keys:/سيارة|عربية|car|إطارات|منفاخ/i,
+  slots:[{label:'إكسسوار سيارة أساسي',cats:['إكسسوارات سيارات']},
+   {label:'شاحن أو حامل للعربية',cats:['إكسسوارات'],keys:/سيارة|car|شاحن|حامل/i}]}
+];
+function personaBySlug(slug){return PERSONAS.filter(function(x){return x.slug===slug})[0]||null}
+function slotPool(persona,slot,market){
+ return prods().filter(function(p){
+  if(p.market!==market||!quality(p)||slot.cats.indexOf(p.category)<0)return false;
+  if(slot.keys&&!slot.keys.test(p.name+' '+(p.subcategory||'')+' '+(p.suitableFor||'')))return false;
+  return true;
+ });
+}
+function personaPool(persona,market){
+ var seen={},out=[];
+ persona.slots.forEach(function(slot){
+  slotPool(persona,slot,market).forEach(function(p){
+   if(!seen[p.id]){seen[p.id]=1;out.push(p)}
+  });
+ });
+ return out;
+}
+function personaPicks(persona,market){
+ var out=[],seen={};
+ persona.slots.forEach(function(slot){
+  var ranked=slotPool(persona,slot,market).map(function(p){
+   var hay=(p.suitableFor||'')+' '+p.name+' '+(p.subcategory||'');
+   var kw=persona.keys.test(hay);
+   return {p:p,kw:kw,slot:slot.label,s:score(p)+(kw?18:0)};
+  }).sort(function(a,b){return b.s-a.s});
+  for(var i=0;i<ranked.length;i++){
+   var k=modelKey(ranked[i].p);
+   if(seen[ranked[i].p.id]||seen[k])continue;
+   seen[ranked[i].p.id]=1;seen[k]=1;out.push(ranked[i]);break;
+  }
+ });
+ return out;
+}
+function personaReason(persona,item){
+ var p=item.p,parts=[];
+ if(item.kw&&p.suitableFor)parts.push('مذكور في بياناتنا إنه يناسب: '+p.suitableFor);
+ else parts.push('أفضل اختيار عندنا لخانة «'+(item.slot||p.category)+'» ضمن احتياجات «'+persona.title+'»');
+ if(mainPro(p))parts.push('أهم ميزة مسجلة: '+mainPro(p));
+ parts.push('قيمة '+(p.valueScore||0)+'/100'+(p.rating?' وتقييم ★ '+p.rating:' وتقييمه غير مسجل عندنا')
+  +(discPct(p)?' وخصم مسجل '+discPct(p)+'% عن سعر سابق مسجل':''));
+ return parts.join(' · ');
+}
+var forState={market:'egypt'};
+function marketChips(base){
+ return '<div class="r11Links">'+['egypt','saudi','uae'].map(function(m){
+  return '<a href="'+base+(base.indexOf('?')>=0?'&':'?')+'market='+m+'"'
+   +(forState.market===m?' style="font-weight:800"':'')+'>'+MKT[m]+'</a>';
+ }).join('')+'</div>';
+}
+function renderForYou(root){
+ if(!root)return;
+ root.innerHTML='<h2>👤 الأفضل حسب الشخص والاستخدام</h2>'
+  +'<p class="r11Note">اختار إنت مين أو هتستخدمه في إيه، وهنرشح لك منتجات حقيقية من الكتالوج '
+  +'ببيانات كاملة وأسعار مسجلة بتاريخها. ده ترشيح تحليلي من بياناتنا، مش أرقام مبيعات ولا تجربة شخصية.</p>'
+  +'<div class="r11Grid">'+PERSONAS.map(function(x){
+    var counts=['egypt','saudi','uae'].map(function(m){return MKT[m]+' '+personaPool(x,m).length}).join(' · ');
+    return '<article class="r11Card"><h4>'+x.icon+' <a href="#for-'+x.slug+'">'+esc18(x.title)+'</a></h4>'
+     +'<p class="r11Meta">'+esc18(x.desc)+'</p><p class="r11Meta">'+esc18(counts)+'</p>'
+     +'<p><a href="#for-'+x.slug+'">شوف الترشيحات ←</a></p></article>';
+   }).join('')+'</div>'+couponNote();
+}
+function renderForPersona(root,slug){
+ if(!root)return;
+ var persona=personaBySlug(slug);
+ if(!persona){renderForYou(root);return}
+ var picks=personaPicks(persona,forState.market,6);
+ var poolCount=personaPool(persona,forState.market).length;
+ var top=picks[0]&&picks[0].p;
+ var comp=top?complementFor(top,1)[0]:null;
+ root.innerHTML='<h2>'+persona.icon+' الأفضل لـ'+esc18(persona.title)+' — '+esc18(MKT[forState.market])+'</h2>'
+  +'<p class="r11Note">'+esc18(persona.desc)+' الترشيح من '+poolCount+' منتج ببيانات كاملة في '
+  +esc18(MKT[forState.market])+'، مرتب بالقيمة والتقييم والخصم المسجلين وملاءمة الاستخدام المذكورة في بياناتنا. '
+  +'مش مبيعات ومش تجربة شخصية، والسعر النهائي على المتجر.</p>'
+  +marketChips('#for-'+persona.slug)
+  +(picks.length?'<div class="r11Grid">'+picks.map(function(item,idx){
+      return card(item.p,'<p class="r11Meta"><b>'+esc18(item.slot||'')+(idx===0?' — ⭐ اختيارنا الأول: ':' — ليه مرشح؟ ')+'</b>'
+       +esc18(personaReason(persona,item))+'</p>'
+       +'<p class="r11Meta">أهم عيب مسجل: '+esc18(mainCon(item.p))+'</p>');
+     }).join('')+'</div>'
+    :'<p class="r11Note">لسه ما فيش منتجات ببيانات كاملة للاستخدام ده في '+esc18(MKT[forState.market])
+     +' في كتالوجنا الحالي — جرّب بلد تانية أو <a href="#for-you">ارجع لكل الاستخدامات</a>. ما بنرشحش منتج ناقص البيانات.</p>')
+  +(picks.length&&picks.length<3?'<p class="r11Note">المتاح ببيانات كاملة هنا '+picks.length
+     +' بس، فعرضناهم بصراحة من غير حشو بمنتجات ناقصة.</p>':'')
+  +(comp?'<h3>🧩 وبعد الاختيار الأساسي، ده يكمله</h3><div class="r11Grid">'
+     +card(comp.p,complementNote(top,comp))+'</div>':'')
+  +'<p class="r11Links"><a href="#for-you">كل الأشخاص والاستخدامات</a>'
+  +'<a href="#beginners">اختيارات للمبتدئين</a><a href="#budget">حسب ميزانيتك</a></p>'
+  +couponNote();
+}
+
+/* ---------- 2) Often compared with this (local sequential opens) ---------- */
+function readLocalEvents(events){
+ if(Array.isArray(events))return events;
+ try{return JSON.parse(localStorage.getItem('sc_metrics_v2')||'[]')}catch(e){return[]}
+}
+function oftenCompared(p,events,limit){
+ if(!p)return {source:'none',items:[]};
+ var ev=readLocalEvents(events).filter(function(e){
+  return e&&(e.event==='product_view'||e.event==='model_view')&&e.product_id!==''&&e.product_id!=null;
+ });
+ var counts={};
+ for(var i=0;i<ev.length;i++){
+  var id=+ev[i].product_id;
+  if(id!==p.id)continue;
+  [ev[i-1],ev[i+1]].forEach(function(nb){
+   if(!nb)return;
+   var nid=+nb.product_id;
+   if(!nid||nid===p.id)return;
+   var t0=Date.parse(ev[i].at||''),t1=Date.parse(nb.at||'');
+   if(t0&&t1&&Math.abs(t1-t0)>30*60*1000)return; /* same browsing session only */
+   counts[nid]=(counts[nid]||0)+1;
+  });
+ }
+ var items=Object.keys(counts).map(function(id){
+   return {p:byId(+id),times:counts[id]};
+  }).filter(function(x){return x.p&&quality(x.p)})
+  .sort(function(a,b){return b.times-a.times||score(b.p)-score(a.p)})
+  .slice(0,limit||3);
+ if(items.length)return {source:'local',items:items};
+ /* Fallback: close alternatives, clearly labelled as suggestions. */
+ var alt=prods().filter(function(c){
+   return c.id!==p.id&&c.market===p.market&&c.category===p.category&&quality(c)
+    &&c.price>=p.price*0.5&&c.price<=p.price*2;
+  }).sort(function(a,b){
+   var sa=(a.subcategory&&a.subcategory===p.subcategory?20:0)+score(a);
+   var sb=(b.subcategory&&b.subcategory===p.subcategory?20:0)+score(b);
+   return sb-sa;
+  }).slice(0,limit||3).map(function(c){return {p:c,times:0}});
+ return {source:alt.length?'suggested':'none',items:alt};
+}
+function priceDiffLine(p,c){
+ if(c.currency!==p.currency)return 'بلد/عملة مختلفة — قارن السعر المسجل لكل واحد بتاريخه.';
+ var d=c.price-p.price;
+ if(!d)return 'نفس السعر المسجل تقريبًا.';
+ return (d>0?'أغلى من ده بـ':'أرخص من ده بـ')+' '+money(Math.abs(d),p.currency)+' بالسعر المسجل.';
+}
+function oftenComparedHtml(p,events){
+ var r=oftenCompared(p,events,3);
+ if(!r.items.length)return '';
+ var head=r.source==='local'
+  ?'<h3>👀 غالبًا بتقارن بين ده ودول</h3><p class="r11Meta">من فتحك المتتابع للمنتجات على '
+   +'الجهاز/المتصفح ده بس — مش سلوك زوار تانيين.</p>'
+  :'<h3>👀 بدائل قريبة تقارن بينها</h3><p class="r11Meta">لسه ما فيش بيانات مقارنة على جهازك، '
+   +'فدي بدائل قريبة مقترحة من الكتالوج (نفس البلد والفئة وشريحة سعر قريبة) — مش سلوك زوار.</p>';
+ return '<div id="scR18OftenCompared" class="r11Box">'+head+'<div class="r11Grid">'
+  +r.items.map(function(x){
+    return card(x.p,'<p class="r11Meta">'
+     +(r.source==='local'?'فتحته قبل/بعد المنتج ده <b>'+x.times+'</b> مرة على جهازك. ':'')
+     +esc18(priceDiffLine(p,x.p))+'</p>'
+     +'<p class="r11Meta">أهم ميزة مسجلة: '+esc18(mainPro(x.p)||'غير مذكورة عندنا')
+     +'<br>أهم عيب مسجل: '+esc18(mainCon(x.p))+'</p>');
+   }).join('')+'</div></div>';
+}
+
+/* ---------- 3) In the box — only if recorded ---------- */
+var BOX_MARK=/يشمل\s*:|المرفقات المذكورة|مرفقات مذكورة|داخل العلبة|محتويات العلبة|محتويات العبوة|غير مرفق|مرفق|يأتي مع|comes with|in the box/i;
+var BOX_WARN=/تأكد من محتويات|تحقق من محتويات|تأكد من المرفقات|تحقق من المرفقات/;
+function boxContents(p){
+ if(!p)return [];
+ var lines=[];
+ [p.description,p.specs,p.pros].forEach(function(field){
+  String(field||'').split(/\n|•|\.\s+/).forEach(function(line){
+   line=line.trim();
+   if(line&&BOX_MARK.test(line)&&!BOX_WARN.test(line))lines.push(line);
+  });
+ });
+ var seen={},out=[];
+ lines.forEach(function(l){if(!seen[l]){seen[l]=1;out.push(l)}});
+ return out.slice(0,4);
+}
+function boxHtml(p){
+ var items=boxContents(p);
+ var body=items.length
+  ?'<p class="r11Meta">المذكور في بياناتنا حرفيًا:</p><ul class="r11Meta">'
+   +items.map(function(l){return '<li>«'+esc18(l)+'»</li>'}).join('')+'</ul>'
+   +'<p class="r11Meta">أي حاجة تانية (شاحن/كابل/جراب…) مش مذكورة عندنا، فما بنفترضهاش — اتأكد من صفحة المتجر.</p>'
+  :'<p class="r11Meta">محتويات العلبة <b>غير مذكورة في بياناتنا</b> — ما بنخمنش الشاحن أو الكابل '
+   +'أو الجراب أو أي مرفقات. اتأكد من صفحة المتجر قبل الشراء، خصوصًا لو هتحتاج تشتري مرفق لوحده.</p>';
+ return '<div id="scR18Box" class="r11Box"><h3>📦 داخل العلبة؟</h3>'+body+'</div>';
+}
+
+/* ---------- 5) Complements after the main choice (wider than Round 11) ---------- */
+var COMP18=[
+ {match:/موبايل|هاتف|iphone|galaxy|redmi|honor|هواتف/i,cats:['إكسسوارات','سماعات'],
+  keys:/جراب|كفر|شاحن|كابل|حامل|حماية|سماعة|باور|case|charger|cable/i,label:'يكمل موبايلك'},
+ {match:/سماعة|earbuds|airpods|buds/i,cats:['إكسسوارات'],
+  keys:/جراب|كفر|حامل سماعة|case/i,label:'يكمل سماعتك'},
+ {match:/لابتوب|macbook|تابلت|ipad/i,cats:['إكسسوارات'],
+  keys:/حامل|ماوس|كيبورد|شنطة|شاحن|كابل|hub/i,label:'يكمل جهازك'},
+ {match:/ساعة ذكية|watch/i,cats:['إكسسوارات'],
+  keys:/حزام|شاحن|جراب|حماية|strap/i,label:'يكمل ساعتك'},
+ {match:/قلاية|air fryer|خلاط|blender|مطبخ/i,cats:['مطبخ'],
+  keys:/ورق قلاية|قالب|ملقط|فرشاة زيت|بخاخ زيت|صينية|سكين|لوح تقطيع/i,label:'يكمل مطبخك'},
+ {match:/كرياتين|بروتين|creatine|protein|مكملات/i,cats:['إكسسوارات','رياضة ولياقة'],
+  keys:/شيكر|shaker|زجاجة|حزام/i,label:'يكمل تمرينك'},
+ {match:/جيمنج|playstation|xbox|كنترولر|controller/i,cats:['جيمنج','إكسسوارات','سماعات'],
+  keys:/كنترولر|controller|سماعة|شاحن|حامل|قاعدة/i,label:'يكمل لعبك'},
+ {match:/سيارة|car/i,cats:['إكسسوارات سيارات','إكسسوارات'],
+  keys:/منفاخ|حامل|شاحن|منظم|مفرش|غطاء/i,label:'يكمل عربيتك'},
+ {match:/أطفال|رضع|طفل/i,cats:['أطفال ورضع','المنزل'],
+  keys:/حفاض|مناديل|زجاجة|رضاعة|بطانية|لعبة/i,label:'يكمل احتياجات طفلك'},
+ {match:/عطر|perfume/i,cats:['عناية شخصية','مكياج وجمال'],
+  keys:/لوشن|كريم|مزيل|شور جل|body/i,label:'يكمل روتينك'},
+ {match:/مكياج|makeup|أحمر شفاه|ماسكارا/i,cats:['مكياج وجمال','عناية شخصية'],
+  keys:/فرشاة|إسفنج|مزيل|مثبت|مرآة/i,label:'يكمل مكياجك'},
+ {match:/عناية|بشرة|شعر/i,cats:['عناية شخصية'],
+  keys:/غسول|مرطب|سيروم|شامبو|بلسم|واقي/i,label:'يكمل روتين العناية'},
+ {match:/مكنسة|غسالة|ثلاجة|تكييف|مروحة|سخان|أجهزة منزلية/i,cats:['المنزل','أجهزة منزلية','إكسسوارات'],
+  keys:/فلتر|منظم|غطاء|سلة|حامل/i,label:'يكمل بيتك'},
+ {match:/رياضة|تمرين|جيم|لياقة/i,cats:['رياضة ولياقة','إكسسوارات'],
+  keys:/حزام|قفاز|زجاجة|شيكر|حقيبة|سجادة/i,label:'يكمل تمرينك'}
+];
+function complementRule(p){
+ var hay=p.name+' '+p.category+' '+(p.subcategory||'');
+ for(var i=0;i<COMP18.length;i++)if(COMP18[i].match.test(hay))return COMP18[i];
+ return null;
+}
+function complementFor(p,limit){
+ if(!p)return [];
+ var rule=complementRule(p);
+ if(!rule)return [];
+ var brand=(p.brand||'').toLowerCase();
+ return prods().filter(function(c){
+   return c.id!==p.id&&c.market===p.market&&quality(c)
+    &&rule.cats.indexOf(c.category)>=0
+    &&rule.keys.test(c.name+' '+(c.subcategory||''));
+  }).map(function(c){
+   var confirmed=brand&&brand!=='generic'&&c.name.toLowerCase().indexOf(brand)>=0;
+   var cheaper=c.price<p.price;
+   return {p:c,confirmed:!!confirmed,label:rule.label,
+    s:score(c)+(confirmed?20:0)+(cheaper?8:-15)};
+  }).sort(function(a,b){return b.s-a.s}).slice(0,limit||3);
+}
+function complementNote(main,x){
+ return '<p class="r11Meta">'+(x.confirmed
+   ?'مذكور إنه لنفس البراند — اتأكد من الموديل بالظبط على صفحة المتجر.'
+   :'⚠ التوافق مع اختيارك الأساسي <b>غير مؤكد</b> في بياناتنا — اتأكد من المقاس/الموديل على صفحة المتجر قبل الشراء.')
+  +'<br>الأساسي + المكمل بالأسعار المسجلة: <b>'+esc18(money(main.price+x.p.price,main.currency))+'</b>'
+  +' (قبل أي شحن أو خصم كوبون، والسعر النهائي على المتجر).</p>';
+}
+function complementsHtml(p){
+ var list=complementFor(p,3);
+ if(!list.length)return '';
+ return '<div id="scR18Complements" class="r11Box"><h3>🧩 '+(list[0].label||'يكمل اختيارك')
+  +' — بعد اختيارك الأساسي</h3><div class="r11Grid">'
+  +list.map(function(x){return card(x.p,complementNote(p,x))}).join('')+'</div></div>';
+}
+
+/* ---------- pages, css, routing, product injection ---------- */
+function injectCss(){
+ if($('r18Css'))return;
+ var st=document.createElement('style');st.id='r18Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}'
+ +'.r11Card{background:#fff;border:1px solid #f0e3b2;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}'
+ +'.r11Card img{width:100%;height:150px;object-fit:contain;background:#fffdf4;border-radius:10px}'
+ +'.r11Card h4{margin:0;line-height:1.6}.r11Card .buy{margin-top:auto;text-align:center}'
+ +'.r11Price{margin:0}.r11Price span{color:#777;font-size:12px}.r11Meta{margin:0;color:#666;font-size:13px;line-height:1.7}'
+ +'.r11Links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}'
+ +'.r11Links a{background:#fff8d6;border:1px solid #f3d94e;border-radius:999px;padding:8px 14px;color:#5b4a00;text-decoration:none}'
+ +'.r11Note{color:#666;line-height:1.9}.r11Box{margin-top:18px}';
+ document.head.appendChild(st);
+}
+var PAGES18=[
+ {key:'for-you',root:'forYouRoot'},
+ {key:'for-persona',root:'forPersonaRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES18.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(70+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r18FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r18FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#for-you">الأفضل حسب الشخص والاستخدام</a>';
+  footer.appendChild(nav);
+ }
+}
+function currentProduct(){
+ var h=location.hash;
+ if(h.indexOf('#product-')===0)return byId(+h.slice(9).split(/[?&]/)[0]);
+ return null;
+}
+function injectProductExtras18(){
+ var p=currentProduct();if(!p)return;
+ var root=$('ppWrap');if(!root||!root.innerHTML)return;
+ if(!root.querySelector('#scR18Box')){
+  var b=document.createElement('div');b.innerHTML=boxHtml(p);
+  if(b.firstChild)root.appendChild(b.firstChild);
+ }
+ if(!root.querySelector('#scR18OftenCompared')){
+  var html=oftenComparedHtml(p);
+  if(html){var d=document.createElement('div');d.innerHTML=html;
+   if(d.firstChild)root.appendChild(d.firstChild);}
+ }
+ /* Round 11 complements win where they exist; fill only uncovered products. */
+ setTimeout(function(){
+  var p2=currentProduct();if(!p2||p2.id!==p.id)return;
+  var r=$('ppWrap');if(!r)return;
+  if(r.querySelector('#scR11Complements')||r.querySelector('#scR18Complements'))return;
+  var html2=complementsHtml(p2);
+  if(html2){var d2=document.createElement('div');d2.innerHTML=html2;
+   if(d2.firstChild)r.appendChild(d2.firstChild);}
+ },600);
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round18Hash(){
+ var h=location.hash;
+ if(h.indexOf('#for-you')===0){
+  if(typeof showPage==='function')showPage('for-you');
+  renderForYou($('forYouRoot'));
+  setTitle('الأفضل حسب الشخص والاستخدام | Smart Choice');return true;
+ }
+ if(h.indexOf('#for-')===0){
+  var rest=h.slice(5),slug=rest.split(/[?&]/)[0];
+  var mm=h.match(/[?&]market=(egypt|saudi|uae)/);
+  if(mm)forState.market=mm[1];
+  if(typeof showPage==='function')showPage('for-persona');
+  renderForPersona($('forPersonaRoot'),slug);
+  var persona=personaBySlug(slug);
+  setTitle((persona?'الأفضل لـ'+persona.title:'الأفضل حسب الاستخدام')+' | Smart Choice');
+  return true;
+ }
+ if(h.indexOf('#product-')===0)setTimeout(injectProductExtras18,350);
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round18Hash);
+ if(typeof MutationObserver!=='undefined'){
+  var el=$('ppWrap');
+  if(el)new MutationObserver(function(){injectProductExtras18()}).observe(el,{childList:true});
+ }
+ round18Hash();
+}
+window.scR18={PERSONAS:PERSONAS,personaBySlug:personaBySlug,personaPool:personaPool,
+ personaPicks:personaPicks,personaReason:personaReason,
+ oftenCompared:oftenCompared,oftenComparedHtml:oftenComparedHtml,
+ boxContents:boxContents,boxHtml:boxHtml,
+ complementRule:complementRule,complementFor:complementFor,
+ complementsHtml:complementsHtml,renderForYou:renderForYou,
+ renderForPersona:renderForPersona,quality:quality};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
