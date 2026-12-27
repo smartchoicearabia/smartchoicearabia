@@ -9459,5 +9459,472 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 22: famous vs less-known value, country fit,
+   rising local interest, safe first buy, no-model search =====
+   Simplicity first: no new home sections; two light footer links, four
+   quiet pages, and one small country-fit box inside the product page.
+   Honesty rules:
+   - "Famous brand" is a declared editorial list, not a sales ranking.
+     A less-known alternative must be same market/category/subcategory,
+     recorded price between 20% and 100% of the famous product, and no
+     more than 5 points below it on our recorded score. Brand fame is
+     never presented as a quality guarantee; seller/warranty checks stay.
+   - Country fit (plug / warranty / version) quotes ONLY lines already
+     recorded in our product data. Anything not recorded is shown as
+     "غير مذكور في بياناتنا" — plug type, warranty and version are
+     never guessed, and no country's plug standard is asserted.
+   - Rising interest is computed ONLY from this device/browser local
+     event log (sc_metrics_v2): last 7 days vs the 7 days before,
+     product opens + buy clicks x3. It is labelled as local interest,
+     never as all visitors or sales. With too little local data we say
+     so and show clearly-labelled quality picks instead.
+   - Safe first buy = quality-gated + recorded rating >= 4.2 + recorded
+     value score >= 82. "Safe" means lower recorded risk signals, not a
+     guarantee; the checklist still tells the buyer to verify price,
+     seller, warranty and returns on the store page.
+   - No-model search matches the visitor's own words against recorded
+     catalog text and returns the closest two quality-gated products
+     with match reasons. No invented model is ever suggested.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. EKHTYARAK is noon Saudi/UAE only. */
+(function(){
+'use strict';
+var ROOT=(typeof window!=='undefined')?window:globalThis;
+function $(id){return document.getElementById(id)}
+function esc22(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return +p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR22={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR22[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(Math.round(v*100)/100)+' '+CUR[cur]}catch(e){return Math.round(v*100)/100+' '+(CUR22[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){
+ var u=p.noonUrl||p.amazonUrl||'#product-'+p.id;
+ return '<a href="'+esc22(u)+'" target="_blank" rel="nofollow sponsored noopener">اشتري من المتجر</a>';}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function quality(p){try{return scQuality(p)}catch(e){
+ return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)
+  &&list(p.pros).length&&list(p.cons).length&&p.suitableFor&&p.notSuitableFor
+  &&p.description&&p.specs);}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function isSupplement(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')}
+function supplementNote(p){return isSupplement(p)?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc22(p.imageUrl)+'" alt="'+esc22(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc22(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc22(price(p))+'</b> <span>'+esc22(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc22(MKT[p.market]||p.market)+' · '+esc22(p.category||'')+'</p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc22(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ '+esc22(mainCon(p))+'</p>'
+  +(extra||'')+supplementNote(p)+buy(p)+'</article>';
+}
+function marketBtns(current,fn,counts){
+ return [['','الكل'],['egypt','مصر'],['saudi','السعودية'],['uae','الإمارات']]
+  .map(function(b){
+   var n=counts?(b[0]?counts[b[0]]:counts.all):null;
+   return '<button type="button" class="r22Btn'+(current===b[0]?' on':'')
+    +'" onclick="'+fn+'(\''+b[0]+'\')">'+b[1]+(n==null?'':' ('+n+')')+'</button>';
+  }).join(' ');
+}
+
+/* ---------- 1) Famous brand vs less-known better value ---------- */
+var FAMOUS=['apple','samsung','sony','lg','philips','huawei','xiaomi','honor',
+ 'jbl','logitech','hp','lenovo','asus','acer','dell','nike','adidas',
+ 'maybelline',"l'oréal paris",'nivea','garnier','pampers','optimum nutrition',
+ 'kenwood','tefal','panasonic','anker','bose','dyson','mac','huda beauty',
+ "victoria's secret",'black+decker','black & decker'];
+function isFamous(p){return FAMOUS.indexOf(String(p.brand||'').trim().toLowerCase())>=0}
+function famousPairs(market,limit){
+ var pairs=[];
+ prods().filter(function(p){
+  return quality(p)&&isFamous(p)&&p.subcategory&&(!market||p.market===market);
+ }).forEach(function(f){
+  var alt=prods().filter(function(p){
+   return quality(p)&&p.id!==f.id&&!isFamous(p)&&p.market===f.market
+    &&p.category===f.category&&p.subcategory===f.subcategory
+    &&p.price<=f.price&&p.price>=f.price*0.2&&score(p)>=score(f)-5;
+  }).sort(function(a,b){
+   return ((score(b)-score(f))+(1-b.price/f.price)*40)
+    -((score(a)-score(f))+(1-a.price/f.price)*40);
+  })[0];
+  if(!alt)return;
+  pairs.push({famous:f,alternative:alt,
+   saving:Math.round((f.price-alt.price)*100)/100,
+   savingPct:Math.round((1-alt.price/f.price)*100),
+   scoreGap:Math.round((score(alt)-score(f))*10)/10});
+ });
+ pairs.sort(function(a,b){
+  return (b.savingPct+b.scoreGap)-(a.savingPct+a.scoreGap);
+ });
+ var counts={all:0,egypt:0,saudi:0,uae:0};
+ if(!market)pairs.forEach(function(x){counts.all++;counts[x.famous.market]++});
+ return{market:market||'',total:pairs.length,counts:counts,
+  items:pairs.slice(0,limit||12)};
+}
+var famousMarket='';
+function renderFamous(root){
+ if(!root)return;
+ var all=famousPairs('',0),r=famousPairs(famousMarket,12);
+ root.innerHTML='<h2>🏷️ مشهور ولا أقل شهرة وأفضل قيمة؟</h2>'
+  +'<p class="r11Note">كل زوج: منتج ماركة مشهورة عندنا في قائمة تحريرية معلنة، '
+  +'وقصاده بديل أقل شهرة من نفس البلد والفئة والفئة الفرعية، سعره المسجل '
+  +'بين 20% و100% من سعر المشهور، ودرجتنا المسجلة له مش أقل من المشهور '
+  +'بأكتر من 5 نقاط. الشهرة مش ضمان جودة، والأقل شهرة مش معناه وحش — '
+  +'راجع البائع والضمان والعيوب قبل الشراء. لقينا <b>'+all.total+'</b> زوج.</p>'
+  +'<p>'+marketBtns(famousMarket,'scR22Famous',all.counts)+'</p>'
+  +(r.items.length?r.items.map(function(x){
+     var f=x.famous,a=x.alternative;
+     return '<h3>'+esc22(f.category)+' — '+esc22(MKT[f.market]||f.market)+'</h3>'
+      +'<div class="r11Grid">'
+      +card(f,'<p class="r11Meta"><b>المشهور:</b> '+esc22(f.brand)+'</p>')
+      +card(a,'<p class="r11Meta"><b>الأقل شهرة:</b> '+esc22(a.brand||'غير مذكورة')
+       +' · توفير مسجل '+esc22(money(x.saving,f.currency))+' ('+x.savingPct+'%)'
+       +' · فرق درجتنا '+(x.scoreGap>=0?'+':'')+x.scoreGap+' لصالح '
+       +(x.scoreGap>=0?'الأقل شهرة':'المشهور بفرق بسيط')+'.</p>')
+      +'</div>';
+    }).join('')
+   :'<p class="r11Note">لا أزواج ببيانات كاملة في البلد ده حاليًا — مش هنقارن منتجات مش شبه بعض.</p>')
+  +couponNote();
+}
+
+/* ---------- 2) Country fit: plug / warranty / version, recorded only ---------- */
+var FIT_FIELDS=[
+ {key:'plug',label:'🔌 القابس/الفيشة',re:/قابس|فيشة|مقبس|plug/i},
+ {key:'warranty',label:'🛡️ الضمان',re:/ضمان/i},
+ {key:'version',label:'🌍 النسخة',re:/نسخة\s*(محلية|عالمية|خليجية|مصرية|سعودية|إماراتية|دولية)|ضمان\s*محلي|نسخة\s*الشرق/i}
+];
+function recordedLines(p){
+ return [p.name,p.description,p.specs,p.pros,p.cons].join('\n')
+  .split(/\n|•|(?<=[.!؟])\s+/).map(function(x){return x.trim()}).filter(Boolean);
+}
+function countryFit(p){
+ var lines=recordedLines(p),out={market:p.market,fields:{},mentioned:0};
+ FIT_FIELDS.forEach(function(f){
+  var hit=lines.filter(function(l){return f.re.test(l)})[0]||null;
+  out.fields[f.key]={label:f.label,line:hit};
+  if(hit)out.mentioned++;
+ });
+ return out;
+}
+function countryFitCounts(){
+ var out={plug:0,warranty:0,version:0,any:0,total:0};
+ prods().forEach(function(p){
+  var f=countryFit(p);out.total++;
+  FIT_FIELDS.forEach(function(x){if(f.fields[x.key].line)out[x.key]++});
+  if(f.mentioned)out.any++;
+ });
+ return out;
+}
+function countryFitHtml(p){
+ var f=countryFit(p);
+ return '<div id="scR22CountryFit" class="r22Box"><h3>🧭 ملاءمة البلد — قابس وضمان ونسخة</h3>'
+  +'<p class="r11Note">المنتج ده معروض لبلد <b>'+esc22(MKT[p.market]||p.market)
+  +'</b> في بياناتنا. اللي تحت ده مقتبس من بياناتنا المسجلة بس؛ '
+  +'واللي مش مذكور بنقوله صراحة ومش بنخمنه.</p><ul class="r22List">'
+  +FIT_FIELDS.map(function(x){
+    var v=f.fields[x.key];
+    return '<li><b>'+x.label+':</b> '
+     +(v.line?'«'+esc22(v.line)+'»'
+      :'غير مذكور في بياناتنا — اتأكد من صفحة المتجر قبل الشراء')+'</li>';
+   }).join('')
+  +'</ul><p class="r11Meta">لو هتستخدمه في بلد تانية غير بلد العرض، '
+  +'اتأكد بنفسك من القابس والجهد والضمان والنسخة على صفحة المتجر قبل الدفع.</p></div>';
+}
+function currentProduct(){
+ var h=location.hash;
+ if(h.indexOf('#product-')===0)return byId(+h.slice(9).split(/[?&]/)[0]);
+ return null;
+}
+function injectCountryFit(){
+ var p=currentProduct();if(!p)return;
+ var root=$('ppWrap');if(!root||!root.innerHTML)return;
+ if(root.querySelector('#scR22CountryFit'))return;
+ var d=document.createElement('div');d.innerHTML=countryFitHtml(p);
+ if(d.firstChild)root.appendChild(d.firstChild);
+}
+
+/* ---------- 3) Rising interest from local tracking only ---------- */
+function readEvents(events){
+ if(Array.isArray(events))return events;
+ try{return JSON.parse(localStorage.getItem('sc_metrics_v2')||'[]')}catch(e){return[]}
+}
+function risingInterest(events,now,limit){
+ events=readEvents(events);
+ now=(typeof now==='number')?now:(now?Date.parse(now):Date.now());
+ var DAY=24*60*60*1000,map={},usable=0;
+ events.forEach(function(e){
+  if(!e||!e.product_id)return;
+  var t=Date.parse(e.at);if(!t||t>now)return;
+  var w=e.event==='buy_click'?3:(e.event==='product_view'||e.event==='model_view')?1:0;
+  if(!w)return;
+  var id=String(e.product_id);
+  if(!map[id])map[id]={id:+id,recent:0,previous:0};
+  if(t>now-7*DAY){map[id].recent+=w;usable++}
+  else if(t>now-14*DAY){map[id].previous+=w;usable++}
+ });
+ var items=Object.keys(map).map(function(k){return map[k]})
+  .filter(function(x){return x.recent>0&&byId(x.id)&&quality(byId(x.id))})
+  .map(function(x){
+   x.product=byId(x.id);
+   x.growth=x.recent-x.previous;
+   x.label=x.previous===0?'اهتمام جديد على الجهاز ده'
+    :(x.growth>0?'اهتمام متزايد على الجهاز ده':'اهتمام ثابت أو أقل على الجهاز ده');
+   return x;
+  })
+  .sort(function(a,b){return b.growth-a.growth||b.recent-a.recent});
+ return{usableEvents:usable,total:items.length,
+  enough:usable>=5&&items.length>0,items:items.slice(0,limit||12)};
+}
+function qualityFallback(limit){
+ var used={},out=[];
+ ['egypt','saudi','uae'].forEach(function(m){
+  prods().filter(function(p){return quality(p)&&p.market===m})
+   .sort(function(a,b){return score(b)-score(a)})
+   .slice(0,4).forEach(function(p){if(!used[p.id]){used[p.id]=true;out.push(p)}});
+ });
+ return out.slice(0,limit||12);
+}
+function renderRising(root){
+ if(!root)return;
+ var r=risingInterest(null,null,12);
+ var body;
+ if(r.enough){
+  body='<p class="r11Note">من تتبع الجهاز/المتصفح ده بس: فتح منتج = نقطة، '
+   +'ضغطة شراء = 3 نقاط، آخر 7 أيام مقابل الـ7 اللي قبلها. '
+   +'دي <b>مش</b> أرقام كل الزوار ولا مبيعات. أحداث قابلة للقياس: '+r.usableEvents+'.</p>'
+   +'<div class="r11Grid">'+r.items.map(function(x){
+     return card(x.product,'<p class="r11Meta"><b>'+esc22(x.label)+'</b> · نقاط آخر 7 أيام '
+      +x.recent+' مقابل '+x.previous+' قبلها على الجهاز ده.</p>');
+    }).join('')+'</div>';
+ }else{
+  body='<p class="r11Note">لسه ما فيش بيانات اهتمام محلية كفاية على الجهاز ده '
+   +'(أحداث قابلة للقياس: '+r.usableEvents+')، فمش هنسمي أي منتج «رائج». '
+   +'اللي تحت ده <b>اختيارات جودة كبداية موسومة</b> من بياناتنا المسجلة، '
+   +'مش بيانات اهتمام زوار.</p>'
+   +'<div class="r11Grid">'+qualityFallback(12).map(function(p){
+     return card(p,'<p class="r11Meta"><b>اختيار جودة كبداية — لسه مش بيانات اهتمام.</b></p>');
+    }).join('')+'</div>';
+ }
+ root.innerHTML='<h2>📈 اهتمام متزايد — على جهازك</h2>'+body+couponNote();
+}
+
+/* ---------- 4) Safe first buy ---------- */
+var SAFE={minRating:4.2,minValue:82};
+function safePicks(market,limit){
+ var items=prods().filter(function(p){
+  return quality(p)&&(!market||p.market===market)
+   &&(p.rating||0)>=SAFE.minRating&&(p.valueScore||0)>=SAFE.minValue;
+ }).sort(function(a,b){return score(b)-score(a)||a.price-b.price});
+ var counts={all:0,egypt:0,saudi:0,uae:0};
+ if(!market)items.forEach(function(p){counts.all++;counts[p.market]++});
+ return{market:market||'',total:items.length,counts:counts,
+  items:items.slice(0,limit||12)};
+}
+var safeMarket='';
+function renderSafe(root){
+ if(!root)return;
+ var all=safePicks('',0),r=safePicks(safeMarket,12);
+ root.innerHTML='<h2>🛡️ اختيار آمن لأول شراء</h2>'
+  +'<p class="r11Note">«آمن» هنا معناها إشارات خطر مسجلة أقل، مش ضمان: '
+  +'منتج ببيانات كاملة + تقييم مسجل '+SAFE.minRating+' أو أعلى + قيمة مسجلة '
+  +SAFE.minValue+'/100 أو أعلى. لقينا <b>'+all.total+'</b> منتج بالمعيار ده. '
+  +'قبل الدفع اتأكد على المتجر من: السعر النهائي، اسم البائع، الضمان، '
+  +'سياسة الإرجاع، ومحتويات العلبة — ولو حاجة من دول مش واضحة، ما تدفعش.</p>'
+  +'<p>'+marketBtns(safeMarket,'scR22Safe',all.counts)+'</p>'
+  +(r.items.length?'<div class="r11Grid">'+r.items.map(function(p){
+     var fit=countryFit(p);
+     return card(p,'<p class="r11Meta"><b>ليه آمن نسبيًا؟</b> تقييم مسجل ★ '
+      +p.rating+' وقيمة '+p.valueScore+'/100 وبيانات كاملة عندنا'
+      +(fit.fields.warranty.line?'، والضمان مذكور في بياناتنا.':'، والضمان غير مذكور عندنا فاتأكد منه على المتجر.')
+      +'</p>');
+    }).join('')+'</div>'
+   :'<p class="r11Note">لا اختيارات بالمعيار ده في البلد ده حاليًا — مش هننزل بالمعيار من غير ما نقول.</p>')
+  +couponNote();
+}
+
+/* ---------- 5) No-model search: closest two alternatives ---------- */
+var SYN22={'جوال':['موبايل','هاتف'],'موبايل':['هاتف','جوال'],'سماعة':['سماعات'],
+ 'سماعات':['سماعة'],'عزل':['anc','ضوضاء'],'بطارية':['بطاريه'],
+ 'قلاية':['قلايه','هوائية'],'كوتشي':['حذاء','رياضي'],'برفيوم':['عطر','عطور'],
+ 'عطر':['برفيوم','عطور'],'تلاجة':['ثلاجة'],'كاتل':['غلاية'],'غلاية':['كاتل']};
+function tokens(s){
+ return String(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'')
+  .split(/[^a-z0-9\u0600-\u06FF]+/).filter(function(t){return t.length>=2});
+}
+function productText(p){
+ return [p.name,p.brand,p.category,p.subcategory,p.suitableFor,p.pros,p.specs]
+  .join(' ').toLowerCase();
+}
+function noModelSearch(query,market,budget,limit){
+ query=String(query||'').trim();budget=+budget||0;
+ var toks=tokens(query),expanded={};
+ toks.forEach(function(t){
+  expanded[t]=true;
+  (SYN22[t]||[]).forEach(function(s){expanded[s]=true});
+ });
+ var keys=Object.keys(expanded);
+ var scored=prods().filter(function(p){
+  return quality(p)&&(!market||p.market===market)&&(!budget||p.price<=budget);
+ }).map(function(p){
+  var text=productText(p),hits=keys.filter(function(k){return text.indexOf(k)>=0});
+  var origHits=toks.filter(function(t){return text.indexOf(t)>=0}).length;
+  return{product:p,hits:hits,match:hits.length,origHits:origHits};
+ }).filter(function(x){
+  /* A multi-word description needs at least two of the visitor's own
+     words to match, so one generic word never fabricates a match. */
+  return x.origHits>=(toks.length>=2?2:1);
+ })
+  .sort(function(a,b){
+   return b.match-a.match||score(b.product)-score(a.product)||a.product.price-b.product.price;
+  });
+ return{query:query,market:market||'',budget:budget,total:scored.length,
+  items:scored.slice(0,limit||2)};
+}
+var noModelState={q:'',market:'',budget:''};
+function renderNoModel(root){
+ if(!root)return;
+ var r=noModelState.q?noModelSearch(noModelState.q,noModelState.market,noModelState.budget,2):null;
+ var body='';
+ if(r&&r.items.length){
+  body='<p class="r11Note">لقينا '+r.total+' منتج قريب من وصفك في كتالوجنا، '
+   +'ودول <b>أقرب بديلين</b> ببيانات كاملة'
+   +(r.budget?' تحت ميزانيتك المسجلة':'')+'. قارن العيوب قبل الشراء.</p>'
+   +'<div class="r11Grid">'+r.items.map(function(x,i){
+     return card(x.product,'<p class="r11Meta"><b>'+(i===0?'الأقرب لوصفك':'بديل قريب تاني')
+      +'</b> · كلمات مطابقة من وصفك: '+esc22(x.hits.slice(0,6).join('، '))+'</p>');
+    }).join('')+'</div>';
+ }else if(r){
+  body='<p class="r11Note">ما لقيناش منتج ببيانات كاملة قريب من «'
+   +esc22(noModelState.q)+'»'+(r.budget?' تحت الميزانية دي':'')
+   +' في كتالوجنا الحالي، ومش هنخترع موديل. جرّب كلمات أبسط '
+   +'(زي «سماعة عزل» أو «موبايل بطارية») أو وسّع الميزانية، '
+   +'أو اطلب مقارنة من <a href="#request-compare">صفحة طلب المقارنة</a>.</p>';
+ }else{
+  body='<p class="r11Note">اكتب احتياجك بكلماتك، زي «سماعة عزل للمكالمات» '
+   +'أو «قلاية لعيلة صغيرة»، وهنطلع أقرب بديلين من كتالوجنا الحقيقي.</p>';
+ }
+ root.innerHTML='<h2>🔎 مش عارف الموديل؟ اوصف احتياجك</h2>'
+  +'<p class="r11Note">مش لازم تعرف اسم أي موديل. اكتب اللي محتاجه، '
+  +'واختار البلد وميزانية اختيارية، وهنرشح أقرب بديلين ببيانات كاملة '
+  +'من منتجات موجودة فعلًا عندنا.</p>'
+  +'<p>'+marketBtns(noModelState.market,'scR22NoModelMarket',null)+'</p>'
+  +'<p><input id="r22Query" type="search" placeholder="مثال: سماعة عزل للمكالمات" value="'
+  +esc22(noModelState.q)+'"> '
+  +'<input id="r22Budget" type="number" min="1" step="any" inputmode="decimal" '
+  +'placeholder="ميزانية اختيارية" value="'+esc22(noModelState.budget)+'"> '
+  +'<button type="button" class="r22Btn on" onclick="scR22NoModelSearch()">دوّر</button></p>'
+  +body+couponNote();
+}
+
+/* ---------- wiring ---------- */
+function injectCss(){
+ if($('r22Css'))return;
+ var st=document.createElement('style');st.id='r22Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'
+  +'.r11Card{border:1px solid #f0e3a0;border-radius:14px;padding:12px;background:#fffdf4}'
+  +'.r11Card img{width:100%;height:160px;object-fit:contain}'
+  +'.r11Price span{color:#888;font-size:12px}.r11Meta{color:#666;font-size:13px;line-height:1.7}'
+  +'.r11Note{color:#666;line-height:1.9}'
+  +'.r22Btn{border:1px solid #e5d9a8;background:#fffdf4;border-radius:999px;padding:6px 14px;'
+  +'margin:2px;cursor:pointer;font-weight:700}.r22Btn.on{background:#ffe45c}'
+  +'.r22Box{border:1px solid #f0e3a0;border-radius:14px;padding:14px;margin:18px 0;background:#fffdf4}'
+  +'.r22List li{margin:8px 0;line-height:1.9}'
+  +'#r22Query{width:min(340px,100%);padding:10px;border:1px solid #e5d9a8;border-radius:10px;font-size:16px}'
+  +'#r22Budget{width:170px;max-width:100%;padding:10px;border:1px solid #e5d9a8;border-radius:10px;font-size:16px}';
+ document.head.appendChild(st);
+}
+var PAGES22=[
+ {key:'famous-vs-value',root:'famousValueRoot'},
+ {key:'rising-interest',root:'risingInterestRoot'},
+ {key:'safe-first-buy',root:'safeFirstBuyRoot'},
+ {key:'no-model-search',root:'noModelSearchRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES22.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(95+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r22FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r22FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#famous-vs-value">مشهور ولا أفضل قيمة؟</a> · '
+   +'<a href="#safe-first-buy">اختيار آمن لأول شراء</a> · '
+   +'<a href="#no-model-search">مش عارف الموديل؟</a>';
+  footer.appendChild(nav);
+ }
+}
+function round22Hash(){
+ var h=location.hash;
+ if(h.indexOf('#famous-vs-value')===0){
+  if(typeof showPage==='function')showPage('famous-vs-value');
+  renderFamous($('famousValueRoot'));return true;
+ }
+ if(h.indexOf('#rising-interest')===0){
+  if(typeof showPage==='function')showPage('rising-interest');
+  renderRising($('risingInterestRoot'));return true;
+ }
+ if(h.indexOf('#safe-first-buy')===0){
+  if(typeof showPage==='function')showPage('safe-first-buy');
+  renderSafe($('safeFirstBuyRoot'));return true;
+ }
+ if(h.indexOf('#no-model-search')===0){
+  var m=h.match(/[?&]q=([^&]+)/);
+  if(m){try{noModelState.q=decodeURIComponent(m[1])}catch(e){noModelState.q=m[1]}}
+  if(typeof showPage==='function')showPage('no-model-search');
+  renderNoModel($('noModelSearchRoot'));return true;
+ }
+ if(h.indexOf('#product-')===0){
+  setTimeout(injectCountryFit,250);setTimeout(injectCountryFit,900);
+ }
+ return false;
+}
+function observeProduct(){
+ var root=$('ppWrap');
+ if(root&&typeof MutationObserver!=='undefined'){
+  new MutationObserver(function(){injectCountryFit()}).observe(root,{childList:true});
+ }
+}
+function init(){
+ injectCss();injectPages();observeProduct();
+ addEventListener('hashchange',round22Hash);
+ round22Hash();
+}
+ROOT.scR22Famous=function(market){famousMarket=market||'';renderFamous($('famousValueRoot'))};
+ROOT.scR22Safe=function(market){safeMarket=market||'';renderSafe($('safeFirstBuyRoot'))};
+ROOT.scR22NoModelMarket=function(market){
+ var q=$('r22Query'),b=$('r22Budget');
+ if(q)noModelState.q=q.value;if(b)noModelState.budget=b.value;
+ noModelState.market=market||'';renderNoModel($('noModelSearchRoot'));
+};
+ROOT.scR22NoModelSearch=function(){
+ var q=$('r22Query'),b=$('r22Budget');
+ if(q)noModelState.q=q.value;if(b)noModelState.budget=b.value;
+ renderNoModel($('noModelSearchRoot'));
+};
+ROOT.scR22={FAMOUS:FAMOUS,isFamous:isFamous,famousPairs:famousPairs,
+ countryFit:countryFit,countryFitCounts:countryFitCounts,countryFitHtml:countryFitHtml,
+ risingInterest:risingInterest,qualityFallback:qualityFallback,
+ SAFE:SAFE,safePicks:safePicks,noModelSearch:noModelSearch,quality:quality};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
