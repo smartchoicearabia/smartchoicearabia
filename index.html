@@ -3,7 +3,10 @@
 <head>
 <meta name="mitgo-verification" content="4926adc4-fe6e-463d-8cad-74dd60b7b0ef" />
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://m.media-amazon.com" crossorigin>
+<link rel="preconnect" href="https://f.nooncdn.com" crossorigin>
+<link rel="dns-prefetch" href="https://a.nooncdn.com">
 <meta name="theme-color" content="#ffe98a">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -472,7 +475,7 @@ function scLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from
 function scExpand(q){const n=scNorm(q);let terms=new Set(n.split(' ').filter(Boolean));terms.add(n);Object.keys(SC_SYN).forEach(k=>{if(n.includes(scNorm(k)))SC_SYN[k].forEach(x=>terms.add(scNorm(x)))});return [...terms].filter(Boolean)}
 function scScore(p,q){if(!q)return 1;const hay=scNorm(p.name+' '+p.brand+' '+p.category+' '+(p.subcategory||'')+' '+(p.description||''));const words=hay.split(' ');let score=0;scExpand(q).forEach(t=>{if(hay.includes(t))score+=t.length>3?10:6;else if(t.length>=4&&words.some(w=>scLev(t,w)<=(t.length>6?2:1)))score+=5});return score}
 function scMatches(p,q){return !q||scScore(p,q)>=5}
-function scSuggest(){const inp=document.getElementById('q'),box=document.getElementById('scSuggest');if(!inp||!box)return;const q=inp.value.trim();if(q.length<2){box.style.display='none';return}const list=PRODUCTS.map(p=>[scScore(p,q),p]).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]||b[1].rating-a[1].rating).slice(0,7);if(!list.length){box.innerHTML='<button type="button">لا توجد اقتراحات — جرّب: ايفون، سامسونج، سماعات</button>';box.style.display='block';return}box.innerHTML=list.map(x=>{const p=x[1];return `<button type="button" onclick="document.getElementById('scSuggest').style.display='none';detail(${p.id})"><img src="${esc(p.imageUrl)}" alt=""><span><b>${esc(p.name)}</b><small>${MARKET[p.market]} · ${fmt(p.price)} ${CUR[p.currency]} · ${ratingHtml(p)}</small></span></button>`}).join('');box.style.display='block'}
+function scSuggest(){const inp=document.getElementById('q'),box=document.getElementById('scSuggest');if(!inp||!box)return;const q=inp.value.trim();if(q.length<2){box.style.display='none';return}const list=PRODUCTS.map(p=>[scScore(p,q),p]).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]||b[1].rating-a[1].rating).slice(0,7);if(!list.length){box.innerHTML='<button type="button">لا توجد اقتراحات — جرّب: ايفون، سامسونج، سماعات</button>';box.style.display='block';return}box.innerHTML=list.map(x=>{const p=x[1];return `<button type="button" onclick="document.getElementById('scSuggest').style.display='none';detail(${p.id})"><img src="${esc(p.imageUrl)}" alt="" decoding="async"><span><b>${esc(p.name)}</b><small>${MARKET[p.market]} · ${fmt(p.price)} ${CUR[p.currency]} · ${ratingHtml(p)}</small></span></button>`}).join('');box.style.display='block'}
 document.addEventListener('click',e=>{const b=document.getElementById('scSuggest');if(b&&!e.target.closest('.searchWrap'))b.style.display='none'});
 
 window.scCatGroup=null;
@@ -538,7 +541,7 @@ function detail(id,keepScroll){
  <button class="ppBack" onclick="closeProduct()">→ رجوع للمنتجات</button>
  <div><span class="badge">${MARKET[p.market]} · ${esc(p.category)}</span></div>
  <h2 style="line-height:1.5">${esc(p.name)}</h2>
- <img class="ppImg" src="${esc(p.imageUrl)}" alt="${esc(p.name)}">
+ <img class="ppImg" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" decoding="async" fetchpriority="high">
  <p><span class="price" style="font-size:28px">${fmt(p.price)} ${CUR[p.currency]}</span> ${p.oldPrice&&disc?`<span class="old">${fmt(p.oldPrice)}</span> <span class="disc">خصم ${disc}%</span>`:''}</p>
  <p class="stars">${p.rating?('★ '+p.rating):'★ تقييم غير مسجل'} <span style="color:#888">· قيمة مقابل سعر ${p.valueScore}/100</span></p>
  ${priceNote(p)}
@@ -716,7 +719,7 @@ function renderXCompare(){
    <span class="xcEgp">≈ ${fmt(Math.round(egp(p)))} جنيه تقريبًا · ${ratingHtml(p)}</span></div>
    ${(p.noonUrl||p.amazonUrl)?`<a class="xcBuy" href="${esc(p.noonUrl||p.amazonUrl)}" target="_blank" rel="nofollow sponsored noopener" onclick="scTrack('buy_click',{store:'${p.noonUrl?'noon':'amazon'}',country:'${p.market}',product_id:${p.id},section:'xcompare'})">اشتري</a>`:`<span class="xcOff">يُفعَّل قريبًا</span>`}
   </div>`).join('');
-  const img=ps[0]?`<img src="${esc(ps[0].imageUrl)}" alt="${esc(g.title)}" loading="lazy" style="width:100%;height:150px;object-fit:contain">`:'';
+  const img=ps[0]?`<img src="${esc(ps[0].imageUrl)}" alt="${esc(g.title)}" loading="lazy" decoding="async" style="width:100%;height:150px;object-fit:contain">`:'';
   return `<article class="xcCard">${img}<span class="badge">${g.exact?'نفس المنتج':'موديلات قريبة'}</span><h3>${esc(g.title)}</h3>${g.note?`<p class="xcNote">${esc(g.note)}</p>`:''}${rows}</article>`;
  }).join('');
 }
@@ -947,7 +950,7 @@ function cardHtml(x){
   x.role==="بديل مختلف"?"بديل مختلف لو عايز اتجاه تاني غير أول اختيار.":
   "أقرب اختيار لطلبك حسب بياناتنا المسجلة"+(state.priority?" وأولويتك":"")+".";
  return '<article class="scCard"><span class="scRole">'+esc(x.role)+'</span>'+
-  (p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy">':"")+
+  (p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':"")+
   "<h4>"+esc(p.name)+"</h4>"+
   '<div class="scPrice">'+fmtN(p.price)+" "+esc(CUR2[p.currency]||p.currency)+" · "+esc(MKT[p.market])+"</div>"+
   '<div class="scDate">'+esc(priceDate(p))+(p.rating?" · ★ "+p.rating:" · التقييم غير مسجل عندنا")+"</div>"+
@@ -1005,8 +1008,8 @@ function addToCompare(id){
   ["أهم ميزة",firstItem(a.pros)||"غير مذكورة",firstItem(b.pros)||"غير مذكورة"],
   ["أهم عيب",firstItem(a.cons)||"غير مذكور",firstItem(b.cons)||"غير مذكور"]];
  var d=document.createElement("div");d.className="scMsg bot";d.style.maxWidth="100%";
- d.innerHTML="<b>مقارنة سريعة</b><table class='scCmpTable'><tr><th></th><th>"+esc(a.name)+"</th><th>"+esc(b.name)+"</th></tr>"+
-  rows.map(function(r){return "<tr><td><b>"+esc(r[0])+"</b></td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td></tr>"}).join("")+"</table>";
+ d.innerHTML="<b>مقارنة سريعة</b><div style='overflow-x:auto'><table class='scCmpTable'><tr><th></th><th>"+esc(a.name)+"</th><th>"+esc(b.name)+"</th></tr>"+
+  rows.map(function(r){return "<tr><td><b>"+esc(r[0])+"</b></td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td></tr>"}).join("")+"</table></div>";
  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;saveSession();
  var lean=(a.valueScore||0)>=(b.valueScore||0)?a:b;
  botSay("لو هختار واحد على طول: «"+lean.name+"» لأنه الأقوى قيمة مقابل سعر في بياناتنا المسجلة. ولو أولويتك مختلفة قولي وأنا أظبط الترشيح.",
@@ -1336,7 +1339,7 @@ detail=function(id,keepScroll){
  const box=document.createElement('div');box.id='scRound2Detail';
  box.innerHTML='<div class="ppBox"><h3>هل أشتري دلوقتي؟</h3><span class="timing '+t.cls+'">'+t.label+'</span><p>'+esc(t.why)+'</p><p style="color:#777;font-size:13px">الحكم مبني على بياناتنا المسجلة بس (السعر القديم المسجل والتقييم وتاريخ الفحص)، ومفيش عندنا تاريخ أسعار يومي، فمش وعد بسعر المتجر الحالي.</p></div>'
  +(alts.length?'<div class="ppBox"><h3>بدائل المنتج</h3><p style="color:#555">3 بدائل قريبة من نفس الفئة و'+MARKET[p.market]+'، والفرق بين كل بديل والمنتج ده:</p><div class="altGrid">'
- +alts.map(x=>'<article class="altCard"><img src="'+esc(x.imageUrl)+'" alt="'+esc(x.name)+'" loading="lazy"><h4>'+esc(x.name)+'</h4><div><span class="price">'+fmt(x.price)+' '+CUR[x.currency]+'</span></div><div class="priceDate">'+scPriceDate(x)+'</div>'+scTimingHtml(x)+'<p>'+esc(scAltWhy(p,x))+'</p><div class="cardBtns">'+buyBtn(x)+'<button type="button" class="detailsBtn" onclick="detail('+x.id+')">اعرف هل يناسبك</button></div></article>').join('')
+ +alts.map(x=>'<article class="altCard"><img src="'+esc(x.imageUrl)+'" alt="'+esc(x.name)+'" loading="lazy" decoding="async"><h4>'+esc(x.name)+'</h4><div><span class="price">'+fmt(x.price)+' '+CUR[x.currency]+'</span></div><div class="priceDate">'+scPriceDate(x)+'</div>'+scTimingHtml(x)+'<p>'+esc(scAltWhy(p,x))+'</p><div class="cardBtns">'+buyBtn(x)+'<button type="button" class="detailsBtn" onclick="detail('+x.id+')">اعرف هل يناسبك</button></div></article>').join('')
  +'</div></div>':'');
  const comments=[...wrap.querySelectorAll('.ppBox')].find(e=>e.textContent.includes('تعليقات الزوار'));
  if(comments)wrap.insertBefore(box,comments);else wrap.appendChild(box);
@@ -1363,7 +1366,7 @@ function renderUseCase(id){
  document.title=u.title+' | Smart Choice';
  scTrack('use_case_view',{use_case:u.id,country:u.market,section:'use_cases'});
  root.innerHTML='<div class="cmpHero"><span class="cmpBadge">'+u.icon+' حسب استخدامك · '+MARKET[u.market]+'</span><h1>أفضل اختيار: '+esc(u.title)+'</h1><p>'+esc(u.intro)+' الأسعار مسجلة بتاريخ الفحص وقابلة للتغيير، والترشيح تحليل تحريري مش تجربة شخصية.</p></div>'
- +'<div class="useGrid">'+items.map((p,i)=>'<article class="altCard"><span class="cmpRole">'+['اختيارنا الأول','بديل عملي','بديل تاني'][i]+'</span><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span></div><div class="priceDate">'+scPriceDate(p)+'</div>'+scTimingHtml(p)+'<p><b>ليه يناسب الاستخدام ده؟</b> '+esc(p.suitableFor)+'</p><p><b>أبرز نقطة:</b> '+esc(scList(p.pros)[0]||'')+'</p><p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p><div class="cardBtns">'+buyBtn(p)+'<button type="button" class="detailsBtn" onclick="detail('+p.id+')">اعرف هل يناسبك</button></div></article>').join('')+'</div>'
+ +'<div class="useGrid">'+items.map((p,i)=>'<article class="altCard"><span class="cmpRole">'+['اختيارنا الأول','بديل عملي','بديل تاني'][i]+'</span><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span></div><div class="priceDate">'+scPriceDate(p)+'</div>'+scTimingHtml(p)+'<p><b>ليه يناسب الاستخدام ده؟</b> '+esc(p.suitableFor)+'</p><p><b>أبرز نقطة:</b> '+esc(scList(p.pros)[0]||'')+'</p><p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p><div class="cardBtns">'+buyBtn(p)+'<button type="button" class="detailsBtn" onclick="detail('+p.id+')">اعرف هل يناسبك</button></div></article>').join('')+'</div>'
  +'<div class="cmpSection"><h2>استخدامات تانية</h2><div class="cmpRelated">'+USE_CASES.filter(x=>x.id!==u.id).map(x=>'<a href="#use-'+x.id+'">'+x.icon+' '+esc(x.title)+'</a>').join('')+'</div></div>';
  showPage('use');
 }
@@ -1379,7 +1382,7 @@ function renderRadar(){
  root.innerHTML='<div class="cmpHero"><span class="cmpBadge">📡 رادار الأسعار</span><h1>انخفاضات مسجلة عندنا</h1><p>دي منتجات سعرها المسجل الحالي أقل من السعر القديم المسجل عندنا، مرتبة بنسبة الانخفاض. ده مش وعد إن السعر لسه كده النهاردة على المتجر؛ كل منتج مكتوب تاريخ فحص سعره، والسعر النهائي على المتجر وقت الشراء.</p><a class="wa" href="'+share+'" target="_blank" rel="noopener">💬 شارك الرادار واتساب</a></div>'
  +'<div class="chipRow">'+[['','كل البلاد'],['egypt','🇪🇬 مصر'],['saudi','🇸🇦 السعودية'],['uae','🇦🇪 الإمارات']].map(c=>'<button type="button" class="chip '+(radarMarket===c[0]?'on':'')+'" onclick="setRadarMarket(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div>'
  +(items.length?'<p>'+all.length+' منتج بانخفاض مسجل'+(radarMarket?' في '+MARKET[radarMarket]:'')+' — بنعرض أعلى 60 نسبة انخفاض.</p><div class="radarGrid">'
- +items.map(o=>{const p=o.p;return '<article class="radarCard"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><span class="mkt">'+MARKET[p.market]+'</span><h4>'+esc(p.name)+'</h4><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span> <span class="old">'+fmt(p.oldPrice)+'</span></div><p><b>انخفاض مسجل '+o.pct+'%</b> — توفير مسجل '+fmt(o.save)+' '+CUR[p.currency]+' مقارنة بالسعر القديم المسجل عندنا.</p><div class="priceDate">'+scPriceDate(p)+'</div>'+scTimingHtml(p)+'<div class="cardBtns">'+buyBtn(p)+'<button type="button" class="detailsBtn" onclick="detail('+p.id+')">اعرف هل يناسبك</button></div></article>'}).join('')+'</div>'
+ +items.map(o=>{const p=o.p;return '<article class="radarCard"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><span class="mkt">'+MARKET[p.market]+'</span><h4>'+esc(p.name)+'</h4><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span> <span class="old">'+fmt(p.oldPrice)+'</span></div><p><b>انخفاض مسجل '+o.pct+'%</b> — توفير مسجل '+fmt(o.save)+' '+CUR[p.currency]+' مقارنة بالسعر القديم المسجل عندنا.</p><div class="priceDate">'+scPriceDate(p)+'</div>'+scTimingHtml(p)+'<div class="cardBtns">'+buyBtn(p)+'<button type="button" class="detailsBtn" onclick="detail('+p.id+')">اعرف هل يناسبك</button></div></article>'}).join('')+'</div>'
  :'<p>مفيش منتجات بانخفاض مسجل عندنا '+(radarMarket?'في '+MARKET[radarMarket]:'حاليًا')+' حسب بياناتنا الأخيرة. جرّب بلد تانية أو ارجع بعد تحديث الأسعار.</p>');
  showPage('radar');
 }
@@ -1940,7 +1943,7 @@ function renderQuiz(){
  track('category_quiz_result',{country:ans.market||'all',category:quizState.id,product_id:res.map(function(x){return x.p.id}).join(',')});
  root.innerHTML='<h2>'+def.title+'</h2><h3>🎯 ترشيحاتنا ليك</h3>'
   +(res.length&&res[0].fallback?'<p class="r3Note">ملحوظة بصراحة: منتجات الفئة دي في بلدك المختارة أقل من 3 في كتالوجنا الحالي، فعرضنا الأنسب من باقي البلاد وموضح بلد كل منتج.</p>':'')
-  +(res.length?res.map(function(x,i){var p=x.p;return '<div class="card r3Result"><span class="badge">'+(i===0?'⭐ الأنسب ليك · ':'')+MARKET[p.market]+'</span><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3><p>'+esc(quizWhy(p,ans))+'</p><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span></div><div class="priceDate">'+scPriceDate(p)+'</div>'+buyBtn(p)+'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button><button type="button" onclick="scShareCard('+p.id+')">📸 كارت مشاركة</button></div></div>'}).join(''):'<p>مش لاقيين ترشيح مناسب في كتالوجنا الحالي للفئة دي.</p>')
+  +(res.length?res.map(function(x,i){var p=x.p;return '<div class="card r3Result"><span class="badge">'+(i===0?'⭐ الأنسب ليك · ':'')+MARKET[p.market]+'</span><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3><p>'+esc(quizWhy(p,ans))+'</p><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span></div><div class="priceDate">'+scPriceDate(p)+'</div>'+buyBtn(p)+'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button><button type="button" onclick="scShareCard('+p.id+')">📸 كارت مشاركة</button></div></div>'}).join(''):'<p>مش لاقيين ترشيح مناسب في كتالوجنا الحالي للفئة دي.</p>')
   +'<div class="chipRow"><button type="button" class="chip" onclick="scQuizShareResult()">🔗 شارك نتيجتك</button><button type="button" class="chip" onclick="scQuizStart(\''+quizState.id+'\')">↺ اعمل الاختبار تاني</button><button type="button" class="chip" onclick="scQuizStart(\'\')">كل الاختبارات</button></div>'
   +'<p style="color:#777;font-size:13px">الترشيح من منتجات حقيقية في كتالوجنا والأسعار مسجلة بتاريخ الفحص وقابلة للتغيير على المتجر.</p>';
 }
@@ -2005,7 +2008,7 @@ function compatHtml(p){
 }
 window.scCompatShow=function(id){
  var p=PRODUCTS.find(function(x){return x.id===id});var root=$('compatRoot');if(!p||!root)return;
- root.innerHTML='<h2>🧩 هينفع ولا لا؟</h2><div class="card r3Result"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'"><h3>'+esc(p.name)+'</h3><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span> · '+MARKET[p.market]+'</div>'+buyBtn(p)+'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button></div></div>'+compatHtml(p)+compatSearchHtml();
+ root.innerHTML='<h2>🧩 هينفع ولا لا؟</h2><div class="card r3Result"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span> · '+MARKET[p.market]+'</div>'+buyBtn(p)+'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button></div></div>'+compatHtml(p)+compatSearchHtml();
  track('compat_view',{country:p.market,product_id:p.id});
 };
 function compatSearchHtml(){
@@ -2247,7 +2250,7 @@ function priceHtml(p){
 }
 function cardHtml(p,role){
  return '<article class="card r4Card">'+(role?'<span class="cmpRole">'+esc(role)+'</span>':'')
-  +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy">'
+  +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">'
   +'<h3>'+esc(p.name)+'</h3><div>'+priceHtml(p)+'</div>'
   +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
   +'<p><b>حكمنا:</b> '+esc(scVerdict(p))+'</p>'+buyBtn(p)
@@ -2291,7 +2294,7 @@ function injectPages(){
   var prev=$('homeModelsPreview');
   if(prev)prev.innerHTML=models().slice(0,4).map(function(m){
    return '<article class="card r4Card"><span class="cmpRole">'+esc(m.group)+'</span>'
-    +'<img src="'+esc(m.p.imageUrl)+'" alt="'+esc(m.p.name)+'" loading="lazy"><h3>'+esc(m.p.name)+'</h3>'
+    +'<img src="'+esc(m.p.imageUrl)+'" alt="'+esc(m.p.name)+'" loading="lazy" decoding="async"><h3>'+esc(m.p.name)+'</h3>'
     +'<div>'+priceHtml(m.p)+'</div><a class="chip" href="#model-'+m.slug+'">السعر والمواصفات</a></article>';
   }).join('');
  }
@@ -2305,7 +2308,7 @@ function renderModels(q){
   +'<input class="r4Search" id="modelsSearch" type="search" placeholder="دور على موديل… مثال: iPhone أو AirPods أو MacBook" value="'+esc(q)+'" oninput="scModelsSearch(this.value)">'
   +(list.length?'<div class="r4Grid">'+list.map(function(m){
      return '<article class="card r4Card"><span class="cmpRole">'+esc(m.group)+' · '+MARKET[m.p.market]+'</span>'
-      +'<img src="'+esc(m.p.imageUrl)+'" alt="'+esc(m.p.name)+'" loading="lazy"><h3>'+esc(m.p.name)+'</h3>'
+      +'<img src="'+esc(m.p.imageUrl)+'" alt="'+esc(m.p.name)+'" loading="lazy" decoding="async"><h3>'+esc(m.p.name)+'</h3>'
       +'<div>'+priceHtml(m.p)+'</div><p>'+(m.p.rating?'★ '+m.p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
       +'<a class="chip" href="#model-'+m.slug+'">السعر والمواصفات والبدائل</a></article>';
     }).join('')+'</div>'
@@ -2325,7 +2328,7 @@ function renderModel(s){
  root.innerHTML='<p><a href="#models">← كل الموديلات المشهورة</a></p>'
   +'<span class="cmpRole">'+esc(m.group)+' · '+MARKET[p.market]+'</span>'
   +'<h2>'+esc(p.name)+' — السعر والمواصفات</h2>'
-  +'<div class="r4Grid"><article class="card r4Card"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'">'
+  +'<div class="r4Grid"><article class="card r4Card"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">'
   +'<div>'+priceHtml(p)+'</div><p>'+(p.rating?'★ '+p.rating+' تقييم مسجل عندنا':'★ تقييم المشترين غير مسجل عندنا')+'</p>'
   +'<p><b>حكمنا:</b> '+esc(scVerdict(p))+'</p>'+buyBtn(p)
   +(p.noonUrl?'<p>كود خصم نون <b>EKHTYARAK</b> — 10% حتى 75 '+(p.market==='saudi'?'ريال':'درهم')+' في السعودية والإمارات، حسب شروط نون.</p>':'')
@@ -2442,7 +2445,7 @@ function renderWeekly(){
   +'<p>5 اختيارات من مصر والسعودية والإمارات، بأسعار مسجلة بتاريخها وأسباب الاختيار. بتتغير كل أسبوع.</p>'
   +'<div class="r4Grid">'+picks.map(function(p){
      return '<article class="card r4Card"><span class="cmpRole">'+MARKET[p.market]+'</span>'
-      +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+      +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3>'
       +'<div>'+priceHtml(p)+'</div><p><b>ليه اخترناه؟</b> '+esc(pickReason(p))+'</p>'
       +'<p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p>'+buyBtn(p)
       +'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button></div></article>';
@@ -2528,7 +2531,7 @@ function decisive(x){
 }
 function cardHtml(p,role){
  return '<article class="card r5Card">'+(role?'<span class="cmpRole">'+esc(role)+'</span>':'')
- +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+ +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3>'
  +'<div>'+priceHtml(p)+'</div><p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
  +'<p><b>حكمنا:</b> '+esc(scVerdict(p))+'</p>'
  +'<p><b>يناسب:</b> '+esc(p.suitableFor||'—')+'</p>'+buyBtn(p)
@@ -2825,7 +2828,7 @@ function priceHtml(p){
 function itemCard(x){
  var p=x.p;
  return '<article class="card r6Card"><span class="cmpRole">'+esc(x.slot)+'</span>'
- +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+ +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3>'
  +'<div>'+priceHtml(p)+'</div><p><b>ليه في القائمة؟</b> '+esc(x.why)+'</p>'
  +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+' · '+esc(scList(p.pros)[0]||'')+'</p>'
  +'<p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p>'+buyBtn(p)
@@ -3145,7 +3148,7 @@ function priceHtml(p){
 }
 function prodCard(p,role,why){
  return '<article class="card r7Card"><span class="cmpRole">'+esc(role)+'</span>'
- +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+ +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3>'
  +'<div>'+priceHtml(p)+'</div>'
  +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
  +'<p><b>ليه بيحل المشكلة؟</b> '+esc(why||scList(p.pros)[0]||'')+'</p>'
@@ -3390,7 +3393,7 @@ function priceHtml(p){
 }
 function prodCard(p,role,why){
  return '<article class="card r8Card"><span class="cmpRole">'+esc(role)+'</span>'
- +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+ +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async"><h3>'+esc(p.name)+'</h3>'
  +'<div>'+priceHtml(p)+'</div>'
  +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+' · قيمة مقابل سعر '+(p.valueScore||0)+'/100</p>'
  +(why?'<p><b>ليه ده؟</b> '+esc(why)+'</p>':'')
@@ -10505,6 +10508,85 @@ if(typeof document!=='undefined'){
 }
 })();
 
+</script>
+
+<style id="sc-refinement1">
+/* Refinement 1: mobile overflow, touch targets, safe areas, rendering. No catalog/link/feature change. */
+html,body{overflow-x:clip}
+img{max-width:100%}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.featGrid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important}
+.xcGrid{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))!important}
+.cmpCards{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))!important}
+.cmpHomeGrid,.altGrid,.useGrid,.radarGrid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important}
+.methodGrid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))!important}
+.useHomeGrid,.cmpWinners{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important}
+.admForm,.r11Grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))!important}
+.r4Grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))!important}
+.r5Grid,.r6Grid,.r7Grid,.r8Grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))!important}
+table td,table th{overflow-wrap:break-word}
+.cmpTableWrap,.r5TableWrap,.hrow,.scCards{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.catRowSec{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.chip,.coupon button,.row button,.detailsBtn,.shareRow a,.ppBack,.cmpRelated a{min-height:44px}
+.chip,.coupon button,.ppBack{display:inline-flex;align-items:center;justify-content:center}
+.shareRow a{display:inline-flex;align-items:center}
+.heartBtn{width:40px;height:40px}
+.pcard .heartBtn{width:36px;height:36px}
+.close{width:44px;height:44px}
+#bottomNav button{min-height:52px}
+#scChips button{min-height:40px}
+#scChatHead button{min-width:40px;min-height:40px}
+#scChatBtn{bottom:calc(88px + env(safe-area-inset-bottom))}
+#scInvite{bottom:calc(146px + env(safe-area-inset-bottom));max-width:min(230px,calc(100vw - 24px))}
+#cmpbar{bottom:calc(88px + env(safe-area-inset-bottom))}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+@media(max-width:640px){
+ input,select,textarea{font-size:16px!important}
+ #scChatBtn{bottom:calc(82px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 20px)}
+ #scChat{width:100dvw}
+ .hero{padding:24px 16px}
+ main{padding-inline:12px}
+ .controls input,.searchWrap{min-width:min(200px,100%)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+<script id="sc-refinement1-js">
+(function(){
+ function syncTopbar(){
+  var bar=document.getElementById('topbar'),main=document.querySelector('main');
+  if(!bar||!main)return;
+  var h=bar.getBoundingClientRect().height;
+  if(h>0)main.style.paddingTop=Math.ceil(h+14)+'px';
+ }
+ var raf=0;
+ function queue(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;syncTopbar()})}
+ function syncAssistant(){
+  var pp=document.getElementById('productPage');
+  var modal=document.querySelector('.modal.open');
+  var hide=!!(modal||(pp&&pp.classList.contains('open')));
+  ['scChatBtn','scInvite'].forEach(function(id){
+   var el=document.getElementById(id);if(!el)return;
+   if(hide){el.dataset.scRefHidden='1';el.style.visibility='hidden';el.style.pointerEvents='none'}
+   else if(el.dataset.scRefHidden){delete el.dataset.scRefHidden;el.style.visibility='';el.style.pointerEvents=''}
+  });
+ }
+ function init(){
+  syncTopbar();syncAssistant();
+  addEventListener('resize',queue,{passive:true});
+  addEventListener('orientationchange',queue,{passive:true});
+  if(window.MutationObserver){
+   var pp=document.getElementById('productPage');
+   if(pp)new MutationObserver(syncAssistant).observe(pp,{attributes:true,attributeFilter:['class']});
+   document.querySelectorAll('.modal').forEach(function(m){
+    new MutationObserver(syncAssistant).observe(m,{attributes:true,attributeFilter:['class']});
+   });
+  }
+  document.addEventListener('click',function(){setTimeout(syncAssistant,0)},true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
