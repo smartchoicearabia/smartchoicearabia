@@ -277,7 +277,17 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 .methodGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 @media(max-width:640px){.weeklyGrid{grid-template-columns:1fr}.weeklyGrid img{height:200px}.countryPick .chip{flex:1;padding:12px 6px}.pcard{flex-basis:62%;max-width:230px}}
 </style>
-</head>
+<style id="sc-round2">
+.timing{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;margin:4px 0}
+.timing.buy{background:#dcfce7;color:#166534}.timing.compare{background:#fef9c3;color:#854d0e}.timing.wait{background:#fee2e2;color:#991b1b}.timing.unknown{background:#e5e7eb;color:#374151}
+.altGrid,.useGrid,.radarGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.altCard,.useCard,.radarCard{background:#fff;border:1px solid #f0e3b2;border-radius:18px;padding:14px}
+.altCard img,.radarCard img{width:100%;height:170px;object-fit:contain}
+.useHomeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.useHomeCard{background:#fff;border:1px solid #f0e3b2;border-radius:18px;padding:16px;text-decoration:none;color:#222}
+.chipRow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.saveBtn{font-weight:800}
+</style></head>
 <body>
 <div id="topbar">
 <div class="coupon" id="scCouponBar"><span id="scCouponText">كود خصم نون — يشتغل على نون السعودية والإمارات:</span> <b class="scCoupon">EKHTYARAK</b><button onclick="copyCode(this)">نسخ الكود</button></div>
@@ -306,6 +316,8 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></div>
 <section id="weeklyPick" class="weeklyPick" aria-label="اختيار الأسبوع"></section>
 <section id="homeComparisons"><h2>⚖️ قارن قبل ما تشتري</h2><p style="color:#555">مقارنات جاهزة بين 3 منتجات من نفس الفئة والبلد، بحكم نهائي ومين الأفضل لمين.</p><div class="cmpHomeGrid" id="cmpHomeGrid"></div></section>
+<section id="homeUseCases"><h2>🎯 أفضل اختيار حسب استخدامك</h2><p style="color:#555">اختيارات جاهزة حسب احتياجك، كل واحدة 3 منتجات حقيقية من نفس البلد مع سبب الترشيح.</p><div class="useHomeGrid" id="useHomeGrid"></div>
+<div class="chipRow"><a class="chip" href="#price-radar">📡 رادار الأسعار</a><a class="chip" href="#my-list">❤ اختياراتي</a></div></section>
 <section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
 <section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
 <p id="count"></p><div class="grid" id="grid"></div></section>
@@ -346,6 +358,9 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 </div>
 
 <div class="page" id="page-comparisons" data-page="6" data-key="comparisons"><section id="comparisonsSection"><div id="comparisonRoot"></div></section></div>
+<div class="page" id="page-use" data-page="8" data-key="use"><section><div id="useRoot"></div></section></div>
+<div class="page" id="page-radar" data-page="9" data-key="radar"><section><div id="radarRoot"></div></section></div>
+<div class="page" id="page-mylist" data-page="10" data-key="mylist"><section><div id="myListRoot"></div></section></div>
 <div class="page" id="page-admin" data-page="7" data-key="admin">
 <section id="adminPanel"><div id="admGate" class="admCard"><h3>🔐 كلمة سر المالك</h3><p>اكتب كلمة سر خاصة بيك (8 حروف أو أرقام على الأقل) عشان تفتح وحدة التحكم. هتتحفظ مشفرة في متصفحك فقط.</p><label>كلمة السر<input class="admIn" id="admPw1" type="password" autocomplete="new-password" placeholder="اكتب كلمة السر هنا"></label><label>تأكيد كلمة السر<input class="admIn" id="admPw2" type="password" autocomplete="new-password" placeholder="اكتبها مرة تانية"></label><p class="admMsg" id="admGateMsg"></p><button type="button" class="admBtn" onclick="admSetup()">إنشاء وفتح وحدة التحكم</button></div>
 <div class="admHero"><span class="admCrest">👑</span><h2>وحدة تحكم المالك</h2><p>لوحة الإدارة الكاملة لموقعك — منتجات، مظهر، صفحات، وكل حاجة في مكان واحد</p></div>
@@ -1270,6 +1285,129 @@ function renderHomeComparisons(){const el=document.getElementById('cmpHomeGrid')
 
 renderHomeComparisons();
 </script>
+
+<script>
+/* ===== Round 2: alternatives, buy timing, use cases, price radar, my list ===== */
+function scTiming(p){
+ const disc=(p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0;
+ const dateTxt=scPriceDate(p);
+ if(p.oldPrice&&p.price>p.oldPrice)return{cls:'wait',label:'⏳ استنى وقارن',why:'السعر المسجل الحالي أعلى من السعر القديم المسجل عندنا. '+dateTxt+'، والسعر النهائي على المتجر.'};
+ if(!p.oldPrice&&!p.rating)return{cls:'unknown',label:'❔ تاريخ السعر غير كافٍ للحكم',why:'مفيش عندنا سعر قديم مسجل ولا تقييم مسجل يكفي للحكم على التوقيت. '+dateTxt+'.'};
+ if(disc>=15&&(p.rating||0)>=4)return{cls:'buy',label:'✅ اشتري دلوقتي',why:'انخفاض مسجل '+disc+'% مقارنة بالسعر القديم المسجل وتقييم مسجل ★ '+p.rating+'. '+dateTxt+' — مش ضمان إن السعر لسه زي ما هو على المتجر.'};
+ if(disc>=8||((p.valueScore||0)>=80&&(p.rating||0)>=4))return{cls:'buy',label:'✅ وقت كويس للشراء',why:(disc?'انخفاض مسجل '+disc+'% مقارنة بالسعر القديم المسجل. ':'قيمة مقابل سعر عالية في تحليلنا ('+p.valueScore+'/100) وتقييم مسجل ★ '+p.rating+'. ')+dateTxt+'.'};
+ if((p.rating||0)&&p.rating<3.5)return{cls:'compare',label:'🔎 قارن أكتر قبل الشراء',why:'التقييم المسجل ★ '+p.rating+' أقل من المريح، فشوف البدائل الأول. '+dateTxt+'.'};
+ return{cls:'compare',label:'🔎 قارن أكتر',why:'مفيش انخفاض مسجل واضح عندنا يخلي التوقيت مميز. '+dateTxt+'.'};
+}
+function scTimingHtml(p){const t=scTiming(p);return '<span class="timing '+t.cls+'" title="'+esc(t.why)+'">'+t.label+'</span>'}
+function scAlternatives(p){
+ return PRODUCTS.filter(x=>x.id!==p.id&&x.market===p.market&&x.category===p.category&&(x.noonUrl||x.amazonUrl))
+ .map(x=>({x,score:(x.subcategory&&x.subcategory===p.subcategory?40:0)-Math.abs(Math.log((x.price||1)/(p.price||1)))*30+(x.valueScore||0)*.3+((x.rating||0)*4)}))
+ .sort((a,b)=>b.score-a.score).slice(0,3).map(o=>o.x);
+}
+function scAltWhy(p,x){
+ const bits=[];
+ if(x.price<p.price)bits.push('أرخص بـ'+fmt(p.price-x.price)+' '+CUR[x.currency]+' من المنتج ده بالسعر المسجل');
+ else if(x.price>p.price)bits.push('أغلى بـ'+fmt(x.price-p.price)+' '+CUR[x.currency]+' بالسعر المسجل');
+ if((x.rating||0)>(p.rating||0))bits.push('تقييمه المسجل أعلى (★ '+x.rating+')');
+ if((x.valueScore||0)>(p.valueScore||0))bits.push('قيمته مقابل السعر في تحليلنا أعلى ('+x.valueScore+'/100)');
+ const pro=scList(x.pros)[0];if(pro)bits.push('نقطة قوته: '+pro);
+ return bits.join('، ')+'.';
+}
+const _origCardHtml=cardHtml;
+cardHtml=function(p){
+ let h=_origCardHtml(p);
+ h=h.replace('aria-label="مفضلة"','aria-label="ضيف لاختياراتي" title="ضيف لاختياراتي"');
+ h=h.replace('<div class="cardBtns">',scTimingHtml(p)+'<div class="cardBtns">');
+ return h;
+};
+const _origDetail=detail;
+detail=function(id,keepScroll){
+ _origDetail(id,keepScroll);
+ const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+ const wrap=document.getElementById('ppWrap');if(!wrap||wrap.querySelector('#scRound2Detail'))return;
+ const t=scTiming(p),alts=scAlternatives(p);
+ const box=document.createElement('div');box.id='scRound2Detail';
+ box.innerHTML='<div class="ppBox"><h3>هل أشتري دلوقتي؟</h3><span class="timing '+t.cls+'">'+t.label+'</span><p>'+esc(t.why)+'</p><p style="color:#777;font-size:13px">الحكم مبني على بياناتنا المسجلة بس (السعر القديم المسجل والتقييم وتاريخ الفحص)، ومفيش عندنا تاريخ أسعار يومي، فمش وعد بسعر المتجر الحالي.</p></div>'
+ +(alts.length?'<div class="ppBox"><h3>بدائل المنتج</h3><p style="color:#555">3 بدائل قريبة من نفس الفئة و'+MARKET[p.market]+'، والفرق بين كل بديل والمنتج ده:</p><div class="altGrid">'
+ +alts.map(x=>'<article class="altCard"><img src="'+esc(x.imageUrl)+'" alt="'+esc(x.name)+'" loading="lazy"><h4>'+esc(x.name)+'</h4><div><span class="price">'+fmt(x.price)+' '+CUR[x.currency]+'</span></div><div class="priceDate">'+scPriceDate(x)+'</div>'+scTimingHtml(x)+'<p>'+esc(scAltWhy(p,x))+'</p><div class="cardBtns">'+buyBtn(x)+'<button type="button" class="detailsBtn" onclick="detail('+x.id+')">اعرف هل يناسبك</button></div></article>').join('')
+ +'</div></div>':'');
+ const comments=[...wrap.querySelectorAll('.ppBox')].find(e=>e.textContent.includes('تعليقات الزوار'));
+ if(comments)wrap.insertBefore(box,comments);else wrap.appendChild(box);
+ scTrack('alternatives_view',{country:p.market,product_id:p.id,section:'alternatives'});
+};
+const _origToggleWish=toggleWish;
+toggleWish=function(id){
+ const adding=!wish.includes(id);_origToggleWish(id);
+ scTrack(adding?'my_list_add':'my_list_remove',{product_id:id,section:'my_list'});
+ if(document.getElementById('page-mylist').classList.contains('active'))renderMyList();
+};
+const USE_CASES=[
+ {id:'phone-university',icon:'🎓',title:'موبايل للجامعة',market:'egypt',intro:'موبايلات مصرية عملية للمحاضرات والسوشيال والتصوير اليومي بميزانيات مختلفة.',ids:[31,282,30]},
+ {id:'earbuds-commute',icon:'🚌',title:'سماعة للمواصلات',market:'egypt',intro:'سماعات مصرية للمكالمات والعزل والحركة اليومية في المواصلات.',ids:[171,185,236]},
+ {id:'laptop-wfh',icon:'💻',title:'لابتوب للشغل من البيت',market:'egypt',intro:'الكتالوج المصري الخفيف عندنا كله MacBook Air، فدي مقارنة أجيال وأسعار مسجلة بصراحة.',ids:[576,43,577]},
+ {id:'fryer-small-family',icon:'🍟',title:'قلاية لعيلة صغيرة',market:'egypt',intro:'قلايات هوائية مصرية بسعات تناسب فردين لعيلة صغيرة ومتوسطة.',ids:[269,644,36]},
+ {id:'perfume-daily-work',icon:'🌿',title:'عطر للشغل اليومي',market:'egypt',intro:'سبراي عطر رجالي اقتصادي للاستخدام اليومي في مصر، من غير ادعاء ثبات غير موثق.',ids:[793,792,192]},
+ {id:'gaming-pc-headset',icon:'🎮',title:'سماعة جيمنج للبي سي',market:'egypt',intro:'سماعات جيمنج سلكية بمايك للبي سي من أمازون مصر بميزانيات مختلفة.',ids:[906,910,925]}
+];
+function renderUseHome(){const el=document.getElementById('useHomeGrid');if(el)el.innerHTML=USE_CASES.map(u=>'<a class="useHomeCard" href="#use-'+u.id+'"><h3>'+u.icon+' '+esc(u.title)+'</h3><p>'+esc(u.intro)+'</p><small>'+MARKET[u.market]+' · 3 اختيارات</small></a>').join('')}
+function renderUseCase(id){
+ const u=USE_CASES.find(x=>x.id===id)||USE_CASES[0];const root=document.getElementById('useRoot');if(!root)return;
+ const items=u.ids.map(i=>PRODUCTS.find(p=>p.id===i)).filter(Boolean);
+ document.title=u.title+' | Smart Choice';
+ scTrack('use_case_view',{use_case:u.id,country:u.market,section:'use_cases'});
+ root.innerHTML='<div class="cmpHero"><span class="cmpBadge">'+u.icon+' حسب استخدامك · '+MARKET[u.market]+'</span><h1>أفضل اختيار: '+esc(u.title)+'</h1><p>'+esc(u.intro)+' الأسعار مسجلة بتاريخ الفحص وقابلة للتغيير، والترشيح تحليل تحريري مش تجربة شخصية.</p></div>'
+ +'<div class="useGrid">'+items.map((p,i)=>'<article class="altCard"><span class="cmpRole">'+['اختيارنا الأول','بديل عملي','بديل تاني'][i]+'</span><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span></div><div class="priceDate">'+scPriceDate(p)+'</div>'+scTimingHtml(p)+'<p><b>ليه يناسب الاستخدام ده؟</b> '+esc(p.suitableFor)+'</p><p><b>أبرز نقطة:</b> '+esc(scList(p.pros)[0]||'')+'</p><p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p><div class="cardBtns">'+buyBtn(p)+'<button type="button" class="detailsBtn" onclick="detail('+p.id+')">اعرف هل يناسبك</button></div></article>').join('')+'</div>'
+ +'<div class="cmpSection"><h2>استخدامات تانية</h2><div class="cmpRelated">'+USE_CASES.filter(x=>x.id!==u.id).map(x=>'<a href="#use-'+x.id+'">'+x.icon+' '+esc(x.title)+'</a>').join('')+'</div></div>';
+ showPage('use');
+}
+let radarMarket='';
+function radarItems(){return PRODUCTS.filter(p=>p.oldPrice&&p.oldPrice>p.price&&(!radarMarket||p.market===radarMarket)).map(p=>({p,pct:Math.round((1-p.price/p.oldPrice)*100),save:p.oldPrice-p.price})).sort((a,b)=>b.pct-a.pct||b.save-a.save)}
+function setRadarMarket(m){radarMarket=m;scTrack('price_radar_filter',{country:m||'all',section:'price_radar'});renderRadar()}
+function renderRadar(){
+ const root=document.getElementById('radarRoot');if(!root)return;
+ const all=radarItems(),items=all.slice(0,60);
+ document.title='رادار الأسعار | Smart Choice';
+ scTrack('price_radar_view',{country:radarMarket||'all',section:'price_radar'});
+ const share='https://wa.me/?text='+encodeURIComponent('رادار أسعار Smart Choice: منتجات بانخفاض مسجل مقارنة بالسعر القديم المسجل عندنا '+SITE_URL+'#price-radar');
+ root.innerHTML='<div class="cmpHero"><span class="cmpBadge">📡 رادار الأسعار</span><h1>انخفاضات مسجلة عندنا</h1><p>دي منتجات سعرها المسجل الحالي أقل من السعر القديم المسجل عندنا، مرتبة بنسبة الانخفاض. ده مش وعد إن السعر لسه كده النهاردة على المتجر؛ كل منتج مكتوب تاريخ فحص سعره، والسعر النهائي على المتجر وقت الشراء.</p><a class="wa" href="'+share+'" target="_blank" rel="noopener">💬 شارك الرادار واتساب</a></div>'
+ +'<div class="chipRow">'+[['','كل البلاد'],['egypt','🇪🇬 مصر'],['saudi','🇸🇦 السعودية'],['uae','🇦🇪 الإمارات']].map(c=>'<button type="button" class="chip '+(radarMarket===c[0]?'on':'')+'" onclick="setRadarMarket(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div>'
+ +(items.length?'<p>'+all.length+' منتج بانخفاض مسجل'+(radarMarket?' في '+MARKET[radarMarket]:'')+' — بنعرض أعلى 60 نسبة انخفاض.</p><div class="radarGrid">'
+ +items.map(o=>{const p=o.p;return '<article class="radarCard"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><span class="mkt">'+MARKET[p.market]+'</span><h4>'+esc(p.name)+'</h4><div><span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span> <span class="old">'+fmt(p.oldPrice)+'</span></div><p><b>انخفاض مسجل '+o.pct+'%</b> — توفير مسجل '+fmt(o.save)+' '+CUR[p.currency]+' مقارنة بالسعر القديم المسجل عندنا.</p><div class="priceDate">'+scPriceDate(p)+'</div>'+scTimingHtml(p)+'<div class="cardBtns">'+buyBtn(p)+'<button type="button" class="detailsBtn" onclick="detail('+p.id+')">اعرف هل يناسبك</button></div></article>'}).join('')+'</div>'
+ :'<p>مفيش منتجات بانخفاض مسجل عندنا '+(radarMarket?'في '+MARKET[radarMarket]:'حاليًا')+' حسب بياناتنا الأخيرة. جرّب بلد تانية أو ارجع بعد تحديث الأسعار.</p>');
+ showPage('radar');
+}
+function myListShareUrl(ids){return SITE_URL+'#my-list='+ids.join(',')}
+function parseSharedList(){const m=location.hash.match(/^#my-list=([0-9,]+)$/);if(!m)return null;return [...new Set(m[1].split(',').map(Number).filter(id=>PRODUCTS.some(p=>p.id===id)))]}
+function saveSharedToMine(ids){wish=[...new Set([...wish,...ids])];localStorage.setItem('sc_wish',JSON.stringify(wish));scTrack('my_list_save_shared',{section:'my_list'});location.hash='#my-list';renderMyList();render()}
+function clearMyList(){wish=[];localStorage.setItem('sc_wish','[]');scTrack('my_list_clear',{section:'my_list'});renderMyList();render()}
+function renderMyList(){
+ const root=document.getElementById('myListRoot');if(!root)return;
+ const shared=parseSharedList();const ids=shared||wish;
+ const items=ids.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+ document.title='اختياراتي | Smart Choice';
+ scTrack('my_list_view',{section:'my_list',shared:shared?'yes':'no'});
+ const totals={};items.forEach(p=>{totals[p.currency]=(totals[p.currency]||0)+p.price});
+ const totalTxt=Object.keys(totals).map(c=>fmt(totals[c])+' '+CUR[c]).join(' + ');
+ const shareUrl=myListShareUrl(items.map(p=>p.id));
+ const wa='https://wa.me/?text='+encodeURIComponent('دي اختياراتي من Smart Choice، إيه رأيك؟ '+shareUrl);
+ root.innerHTML='<div class="cmpHero"><span class="cmpBadge">❤ اختياراتي</span><h1>'+(shared?'قائمة اختيارات متشاركة معاك':'قائمة اختياراتي')+'</h1><p>'+(shared?'حد بعتلك القائمة دي. تقدر تشوف المنتجات وتشتري، أو تحفظها في اختياراتك على جهازك.':'المنتجات اللي دوست عليها قلب بتتحفظ هنا على جهازك، وتقدر تبعت القائمة لحد برابط واحد.')+' الأسعار مسجلة بتاريخ الفحص وقابلة للتغيير.</p>'
+ +(items.length?'<p><b>الإجمالي بالأسعار المسجلة:</b> '+totalTxt+' <small>(من غير شحن، والسعر النهائي على المتجر)</small></p><div class="chipRow"><a class="wa" href="'+wa+'" target="_blank" rel="noopener" onclick="scTrack(\'share_click\',{channel:\'whatsapp\',section:\'my_list\'})">💬 ابعت القائمة واتساب</a><button type="button" class="chip" onclick="navigator.clipboard.writeText(\''+shareUrl+'\').then(()=>this.textContent=\'تم نسخ الرابط ✓\')">نسخ رابط القائمة</button>'
+ +(shared?'<button type="button" class="chip" onclick="saveSharedToMine(['+items.map(p=>p.id).join(',')+'])">احفظها في اختياراتي</button>':'<button type="button" class="chip" onclick="clearMyList()">امسح القائمة</button>')+'</div>':'')
+ +'</div>'
+ +(items.length?'<div class="grid">'+items.map(cardHtml).join('')+'</div><p style="color:#777">لإزالة منتج من قائمتك دوس القلب اللي على الكارت تاني.</p>'
+ :'<p>قائمتك فاضية لسه. دوس القلب ♡ على أي منتج يعجبك وهتلاقيه هنا.</p><p><a class="chip" href="#home">تصفح المنتجات</a></p>');
+ showPage('mylist');
+}
+function scRound2Hash(){
+ const h=location.hash;
+ if(h.indexOf('#use-')===0){renderUseCase(h.slice(5));return true}
+ if(h==='#price-radar'){renderRadar();return true}
+ if(h==='#my-list'||h.indexOf('#my-list=')===0){renderMyList();return true}
+ return false;
+}
+renderUseHome();
+addEventListener('hashchange',scRound2Hash);
+</script>
 <script>
 /* ---- Swipeable pages: bottom icons + swipe left/right ---- */
 var curPage=0;
@@ -1594,5 +1732,5 @@ if(location.hash.indexOf('#custom-')===0)showPage(location.hash.slice(1));
   });});
 })();
 </script>
-</body>
+<script>if(window.scRound2Hash)scRound2Hash();</script></body>
 </html>
