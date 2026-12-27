@@ -4202,5 +4202,256 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 10: sales diagnosis, dynamic SEO titles, mobile-first product summary =====
+   Simplicity first: diagnosis is an unlisted owner page (#sales-diagnosis), no home clutter.
+   Local tracking only: this browser/device. Cloudflare Web Analytics = real visitors.
+   noon orders appear ~15 days late in the affiliate dashboard. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function byId(id){return (typeof PRODUCTS!=='undefined'?PRODUCTS:[]).filter(function(p){return p.id===id})[0]}
+function esc10(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var MARKET10={egypt:'مصر',saudi:'السعودية',uae:'الإمارات',all:'كل البلدان','saudi-uae':'السعودية والإمارات','':'غير محددة'};
+
+/* ---- richer local event log (source/page/time) layered on existing scTrack ---- */
+function logEvent(payload){
+ try{
+  var k='sc_metrics_v2',arr=JSON.parse(localStorage.getItem(k)||'[]');
+  arr.push({event:payload.event,store:payload.store||'',country:payload.country||'',
+   product_id:payload.product_id==null?'':payload.product_id,source:payload.source||'direct',
+   page:payload.page||'',at:payload.at||new Date().toISOString()});
+  if(arr.length>3000)arr=arr.slice(arr.length-3000);
+  localStorage.setItem(k,JSON.stringify(arr));
+ }catch(e){}
+}
+function wrapTrack(){
+ if(typeof window.scTrack!=='function'||window.scTrack._r10)return;
+ var orig=window.scTrack;
+ var wrapped=function(event,params){var payload=orig(event,params);logEvent(payload);return payload};
+ wrapped._r10=true;window.scTrack=wrapped;
+}
+function pageView(){
+ if(typeof window.scTrack==='function')window.scTrack('page_view',{section:(location.hash||'#home').slice(1)||'home'});
+}
+
+/* ---- read local metrics (v1 aggregates + v2 event log) ---- */
+function readRows(){
+ var rows=[];
+ try{
+  var m=JSON.parse(localStorage.getItem('sc_metrics_v1')||'{}');
+  Object.keys(m).forEach(function(k){
+   if(k==='_last')return;
+   var parts=k.split('|');
+   rows.push({event:parts[0]||'',store:parts[1]||'',country:parts[2]||'',product_id:parts[3]||'',source:'(قبل الجولة 10)',count:+m[k]||0});
+  });
+ }catch(e){}
+ return rows;
+}
+function readEvents(){
+ try{return JSON.parse(localStorage.getItem('sc_metrics_v2')||'[]')}catch(e){return[]}
+}
+function sum(rows,event){return rows.filter(function(r){return r.event===event}).reduce(function(a,r){return a+r.count},0)}
+function groupBy(rows,key){
+ var out={};
+ rows.forEach(function(r){var k=r[key]||'غير محدد';out[k]=(out[k]||0)+r.count});
+ return Object.keys(out).map(function(k){return{name:k,count:out[k]}}).sort(function(a,b){return b.count-a.count});
+}
+function productRows(rows){
+ var map={};
+ rows.forEach(function(r){
+  if(!r.product_id)return;
+  var id=String(r.product_id);
+  if(!map[id])map[id]={id:id,views:0,buys:0,country:r.country||''};
+  if(r.event==='product_view'||r.event==='model_view')map[id].views+=r.count;
+  if(r.event==='buy_click')map[id].buys+=r.count;
+  if(r.country)map[id].country=r.country;
+ });
+ return Object.keys(map).map(function(k){
+  var x=map[k],p=byId(+x.id);
+  x.name=p?p.name:('منتج '+x.id);x.country=p?p.market:x.country;
+  x.rate=x.views?Math.round(x.buys/x.views*100):null;
+  return x;
+ }).sort(function(a,b){return (b.views+b.buys)-(a.views+a.buys)});
+}
+function diagnosisData(){
+ var rows=readRows(),events=readEvents();
+ var visits=sum(rows,'page_view'),views=sum(rows,'product_view')+sum(rows,'model_view'),
+     buys=sum(rows,'buy_click'),coupons=sum(rows,'coupon_copy');
+ var srcMap={};
+ events.forEach(function(e){var k=e.source||'direct';if(!srcMap[k])srcMap[k]={name:k,visits:0,views:0,buys:0};
+  if(e.event==='page_view')srcMap[k].visits++;if(e.event==='product_view'||e.event==='model_view')srcMap[k].views++;
+  if(e.event==='buy_click')srcMap[k].buys++});
+ var sources=Object.keys(srcMap).map(function(k){return srcMap[k]}).sort(function(a,b){return b.buys-a.buys||b.views-a.views});
+ return {rows:rows,events:events,visits:visits,views:views,buys:buys,coupons:coupons,
+  viewRate:visits?Math.round(views/visits*100):null,
+  buyRate:views?Math.round(buys/views*100):null,
+  products:productRows(rows),countries:groupBy(rows.filter(function(r){return r.event==='buy_click'||r.event==='product_view'}),'country'),
+  sources:sources};
+}
+function csvText(d){
+ function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+ var lines=['event,store,country,product_id,product_name,source,count'];
+ d.rows.forEach(function(r){var p=byId(+r.product_id);
+  lines.push([r.event,r.store,r.country,r.product_id,p?p.name:'',r.source,r.count].map(q).join(','))});
+ lines.push('');
+ lines.push(['summary','visits_page_view','','','','',d.visits].map(q).join(','));
+ lines.push(['summary','product_views','','','','',d.views].map(q).join(','));
+ lines.push(['summary','buy_clicks','','','','',d.buys].map(q).join(','));
+ lines.push(['summary','coupon_copies','','','','',d.coupons].map(q).join(','));
+ return '\ufeff'+lines.join('\n');
+}
+window.scR10ExportCsv=function(){
+ var blob=new Blob([csvText(diagnosisData())],{type:'text/csv;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='smart-choice-sales-diagnosis.csv';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+};
+function tableHtml(headers,body){
+ return '<div style="overflow:auto"><table class="cmpTable"><tr>'+headers.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+body+'</table></div>';
+}
+function renderDiagnosis(){
+ var root=$('salesDiagnosisRoot');if(!root)return;
+ var d=diagnosisData();
+ var leaks=d.products.filter(function(p){return p.views>=3&&p.buys===0}).slice(0,10);
+ root.innerHTML='<h2>🩺 تشخيص تسريب المبيعات</h2>'
+ +'<p>صفحة مالك بسيطة من التتبع المحلي على <b>الجهاز والمتصفح ده بس</b> — دي مش أرقام كل الزوار. عدد الزوار الحقيقي من <b>Cloudflare Web Analytics</b>، وطلبات نون بتظهر في لوحة الأفلييت متأخرة حوالي <b>15 يوم</b>، فصفر طلبات دلوقتي مش معناه صفر مبيعات أكيد.</p>'
+ +'<div class="r10Cards">'
+ +[['زيارات صفحات',d.visits],['فتح منتج/موديل',d.views],['ضغطات شراء',d.buys],['نسخ كوبون EKHTYARAK',d.coupons]]
+   .map(function(x){return '<div class="r10Card"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('')
+ +'</div>'
+ +'<p><b>القمع:</b> '+(d.viewRate==null?'لسه ما فيش زيارات مسجلة على الجهاز ده من الجولة العاشرة.':'من كل 100 زيارة، '+d.viewRate+' بيفتحوا منتج')+
+   (d.buyRate==null?'':('، ومن كل 100 فتح منتج، '+d.buyRate+' بيضغطوا شراء'))+'.</p>'
+ +(leaks.length?'<div class="r9Box"><h3>⚠ تسريب محتمل: بيتشاف ومش بيضغط شراء</h3><ul>'+
+   leaks.map(function(p){return '<li><a href="#product-'+p.id+'">'+esc10(p.name)+'</a> — '+p.views+' فتح، 0 ضغط شراء ('+(MARKET10[p.country]||p.country)+'). راجع السعر والصورة والحكم.</li>'}).join('')+'</ul></div>'
+  :'<p>ما فيش منتج اتفتح 3 مرات أو أكتر من غير ضغط شراء على الجهاز ده لحد دلوقتي.</p>')
+ +'<h3>حسب المنتج</h3>'+(d.products.length?tableHtml(['المنتج','البلد','فتح','ضغط شراء','نسبة الشراء'],
+   d.products.slice(0,30).map(function(p){return '<tr><td><a href="#product-'+p.id+'">'+esc10(p.name)+'</a></td><td>'+(MARKET10[p.country]||esc10(p.country))+'</td><td>'+p.views+'</td><td>'+p.buys+'</td><td>'+(p.rate==null?'—':p.rate+'%')+'</td></tr>'}).join(''))
+  :'<p>لسه ما فيش فتح منتجات مسجل على الجهاز ده.</p>')
+ +'<h3>حسب البلد (فتح + شراء)</h3>'+(d.countries.length?tableHtml(['البلد','أحداث'],
+   d.countries.map(function(c){return '<tr><td>'+(MARKET10[c.name]||esc10(c.name))+'</td><td>'+c.count+'</td></tr>'}).join('')):'<p>لا بيانات بعد.</p>')
+ +'<h3>حسب المصدر (من الجولة العاشرة)</h3>'+(d.sources.length?tableHtml(['المصدر','زيارات','فتح منتج','ضغط شراء'],
+   d.sources.map(function(s){return '<tr><td>'+esc10(s.name)+'</td><td>'+s.visits+'</td><td>'+s.views+'</td><td>'+s.buys+'</td></tr>'}).join(''))
+  :'<p>المصدر بيبدأ يتسجل من الجولة العاشرة؛ تصفح الموقع شوية وارجع.</p>')
+ +'<p style="margin-top:16px"><button type="button" class="bigBtn" onclick="scR10ExportCsv()">⬇ تصدير CSV</button></p>'
+ +'<p class="priceDate">الأرقام دي محلية ومش بتتبعت لأي سيرفر. للزوار الحقيقيين شوف Cloudflare Web Analytics، وللطلبات والعمولة شوف لوحة نون أفلييت (متأخرة ~15 يوم) وتقارير أمازون Associates.</p>';
+ if(typeof window.scTrack==='function')window.scTrack('sales_diagnosis_view',{section:'owner'});
+}
+
+/* ---- dynamic SEO title/description (product / model / comparison / versus) ---- */
+function setSeo(title,desc){
+ document.title=title;
+ [['meta[name="description"]',desc],['meta[property="og:title"]',title],['meta[property="og:description"]',desc],
+  ['meta[name="twitter:title"]',title],['meta[name="twitter:description"]',desc]].forEach(function(pair){
+   var el=document.querySelector(pair[0]);if(el)el.setAttribute('content',pair[1]);
+ });
+}
+function priceText(p){
+ try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+p.currency}
+}
+function seoForHash(){
+ var h=location.hash;
+ if(h.indexOf('#product-')===0||h.indexOf('#model-')===0){
+  var id=h.indexOf('#product-')===0?+h.slice(9):+((h.match(/-(\d+)$/)||[])[1]);
+  var p=byId(id);if(!p)return;
+  var market=MARKET10[p.market]||p.market,store=p.noonUrl?'نون':'أمازون';
+  setSeo(p.name+' — السعر في '+market+' | Smart Choice',
+   p.name+' في '+market+' بسعر مسجل '+priceText(p)+' على '+store+' (قابل للتغيير). المواصفات والمميزات والعيوب وحكمنا والبدائل قبل ما تشتري.'+
+   (p.noonUrl?' كود خصم نون EKHTYARAK للسعودية والإمارات.':''));
+  return;
+ }
+ if(h.indexOf('#compare-')===0){
+  var cid=h.slice(9),c=null;
+  try{c=(typeof COMPARISONS!=='undefined'?COMPARISONS:[]).filter(function(x){return x.id===cid})[0]}catch(e){}
+  if(c)setSeo(c.title+' — مقارنة وحكم نهائي | Smart Choice',
+   (c.intro||c.title)+' أسعار مسجلة بتاريخ الفحص وقابلة للتغيير، مع مين الأفضل لمين وبديل لو الفائز مش متاح.');
+  return;
+ }
+ if(h.indexOf('#vs-')===0){
+  var slug=h.slice(4),market2=/saudi$/.test(slug)?'السعودية':/uae$/.test(slug)?'الإمارات':'مصر';
+  var name=slug.replace(/-(egypt|saudi|uae)$/,'').split('-vs-').map(function(part){
+   return part.replace(/-/g,' ').replace(/\b\w/g,function(ch){return ch.toUpperCase()});
+  }).join(' ضد ');
+  setSeo(name+' — مين يكسب في '+market2+'؟ | Smart Choice',
+   'مواجهة '+name+' في '+market2+': الفرق الحاسم والأسعار المسجلة والتقييمات ومين يناسبه كل واحد، بحكم تحليلي من بياناتنا.');
+  return;
+ }
+ if(h==='#sales-diagnosis')setSeo('تشخيص تسريب المبيعات | Smart Choice','صفحة مالك لتشخيص قمع الزيارات وفتح المنتجات وضغطات الشراء من التتبع المحلي.');
+}
+
+/* ---- mobile-first product summary: verdict + price/date + clear buy, first screen ---- */
+function injectMobileSummary(){
+ if(location.hash.indexOf('#product-')!==0)return;
+ var root=$('ppWrap');if(!root||root.querySelector('#scR10Summary'))return;
+ var p=byId(+location.hash.slice(9));if(!p)return;
+ var verdict='';try{verdict=scVerdict(p)}catch(e){}
+ var date='';try{date=scPriceDate(p)}catch(e){}
+ var buy='';try{buy=buyBtn(p)}catch(e){}
+ var div=document.createElement('div');div.id='scR10Summary';div.className='r10Summary';
+ div.innerHTML='<p class="r10Verdict">✅ <b>حكمنا باختصار:</b> '+esc10(verdict)+'</p>'
+  +'<p class="r10Price"><b>'+esc10(priceText(p))+'</b> <span>'+esc10(date)+' — السعر النهائي على المتجر.</span></p>'
+  +buy
+  +(p.noonUrl?'<p class="r10Coupon">كود نون السعودية والإمارات: <b>EKHTYARAK</b></p>':'');
+ var h2=root.querySelector('h2');
+ if(h2&&h2.nextSibling)root.insertBefore(div,h2.nextSibling);else root.insertBefore(div,root.firstChild);
+ /* sticky buy bar for thumb reach on mobile */
+ if(!$('scR10Sticky')){
+  var bar=document.createElement('div');bar.id='scR10Sticky';bar.className='r10Sticky';
+  bar.innerHTML='<span><b>'+esc10(priceText(p))+'</b><small>'+(MARKET10[p.market]||'')+'</small></span>'+buy;
+  document.body.appendChild(bar);
+ }
+}
+function removeSticky(){var b=$('scR10Sticky');if(b)b.remove()}
+
+function injectCss(){
+ if($('r10Css'))return;
+ var st=document.createElement('style');st.id='r10Css';
+ st.textContent='.r10Cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}'
+ +'.r10Card{background:#fff;border:1px solid #f0e3b2;border-radius:14px;padding:14px;text-align:center}'
+ +'.r10Card b{display:block;font-size:28px}.r10Card span{color:#666;font-size:13px}'
+ +'.r10Summary{background:#fffdf4;border:2px solid #f3d94e;border-radius:16px;padding:14px 16px;margin:12px 0}'
+ +'.r10Summary .buy{display:block;text-align:center;font-size:18px;padding:14px}'
+ +'.r10Verdict{margin:0 0 8px;line-height:1.8}.r10Price{margin:0 0 10px}.r10Price b{font-size:24px}'
+ +'.r10Price span{color:#777;font-size:13px}.r10Coupon{margin:8px 0 0;color:#92400e}'
+ +'.r10Sticky{display:none}'
+ +'@media(max-width:700px){.ppImg{max-height:240px}'
+ +'.r10Sticky{display:flex;gap:10px;align-items:center;position:fixed;inset-inline:0;bottom:0;z-index:80;'
+ +'background:#fffdf4;border-top:2px solid #f3d94e;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}'
+ +'.r10Sticky span{display:flex;flex-direction:column}.r10Sticky small{color:#777}'
+ +'.r10Sticky .buy{flex:1;text-align:center;font-size:17px;padding:13px}}';
+ document.head.appendChild(st);
+}
+function injectPage(){
+ var main=document.querySelector('main');if(!main||$('page-sales-diagnosis'))return;
+ var d=document.createElement('div');d.className='page';d.id='page-sales-diagnosis';
+ d.dataset.page='36';d.dataset.key='sales-diagnosis';
+ d.innerHTML='<section><div id="salesDiagnosisRoot"></div></section>';
+ main.appendChild(d);
+}
+function round10Hash(){
+ var h=location.hash;
+ wrapTrack();seoForHash();
+ if(h==='#sales-diagnosis'){removeSticky();if(typeof showPage==='function')showPage('sales-diagnosis');renderDiagnosis();return true}
+ if(h.indexOf('#product-')===0){setTimeout(injectMobileSummary,120);setTimeout(injectMobileSummary,550)}
+ else removeSticky();
+ pageView();
+ return false;
+}
+function init(){
+ injectCss();injectPage();wrapTrack();
+ addEventListener('hashchange',round10Hash);
+ var pp=$('ppWrap');
+ if(pp&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectMobileSummary()}).observe(pp,{childList:true});
+ round10Hash();
+}
+window.scR10={diagnosisData:diagnosisData,csvText:csvText,renderDiagnosis:renderDiagnosis,
+ seoForHash:seoForHash,injectMobileSummary:injectMobileSummary};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
