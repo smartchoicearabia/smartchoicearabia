@@ -6917,5 +6917,510 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 17: old-or-new generation pages, ad-model search,
+   beginners picks, demanded-but-incomplete internal report =====
+   Simplicity first: no new home sections; one light footer nav only.
+   Honesty rules:
+   - Old-or-new pages are built ONLY from the real Round 9 generation detector
+     (window.scR9.generationOf). Tier-numbered lines are excluded by that
+     detector. No release dates are invented; verdicts use recorded prices,
+     recorded value/rating and recorded pros/cons only.
+   - Ad search only returns real catalog products. If the model seen in an ad
+     is not in the catalog, the page says so and offers alternatives/request,
+     never an invented product or price. It does not verify the ad itself.
+   - Beginners picks are an analytical shortlist (complete data, value/rating,
+     lower-mid recorded price inside the category+market), not sales data and
+     not personal testing. Supplements carry their disclaimer.
+   - The internal report reads LOCAL tracking on this device/browser only and
+     lists demanded products with missing recorded fields, plus a catalog-wide
+     missing-data summary. It is not all-visitor demand.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. EKHTYARAK is noon Saudi/UAE only. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc17(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR17={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+var STORE={egypt:'أمازون مصر',saudi:'نون السعودية',uae:'نون الإمارات'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR17[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(v)+' '+CUR[cur]}catch(e){return v+' '+(CUR17[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function supplementNote(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc17(p.imageUrl)+'" alt="'+esc17(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc17(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc17(price(p))+'</b> <span>'+esc17(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc17(MKT[p.market]||p.market)+' · '+esc17(p.category||'')+'</p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc17(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ أهم عيب مسجل: '+esc17(mainCon(p))+'</p>'
+  +supplementNote(p)+(extra||'')+buy(p)+'</article>';
+}
+function marketChips(state,fn){
+ return ['egypt','saudi','uae'].map(function(m){
+  return '<button type="button" class="r12Chip'+(state.market===m?' on':'')
+   +'" onclick="'+fn+'(\''+m+'\')">'+MKT[m]+'</button>';
+ }).join('');
+}
+
+/* ---------- 1) Old or new? pages from the real generation detector ---------- */
+function generationOf(p){
+ try{
+  if(typeof window!=='undefined'&&window.scR9&&typeof window.scR9.generationOf==='function')
+   return window.scR9.generationOf(p);
+ }catch(e){}
+ return null;
+}
+function generationFamilies(){
+ var map={};
+ prods().forEach(function(p){
+  if(!quality(p))return;
+  var g=generationOf(p);if(!g)return;
+  if(!map[g.family])map[g.family]={family:g.family,label:g.label,items:[]};
+  map[g.family].items.push({p:p,version:g.version});
+ });
+ return Object.keys(map).map(function(k){
+  var f=map[k];
+  var vers={};f.items.forEach(function(x){vers[x.version]=1});
+  f.versions=Object.keys(vers).map(Number).sort(function(a,b){return a-b});
+  f.markets={};f.items.forEach(function(x){f.markets[x.p.market]=1});
+  return f;
+ }).filter(function(f){return f.versions.length>=2})
+  .sort(function(a,b){return b.items.length-a.items.length||a.label.localeCompare(b.label)});
+}
+function representative(family,version,market){
+ var pool=family.items.filter(function(x){
+  return x.version===version&&(!market||x.p.market===market);
+ }).map(function(x){return x.p});
+ if(!pool.length)return null;
+ pool.sort(function(a,b){return score(b)-score(a)||a.price-b.price});
+ return pool[0];
+}
+function oldOrNewVerdict(oldP,newP){
+ if(!oldP||!newP)return '';
+ var same=oldP.market===newP.market;
+ var bits=[];
+ if(same){
+  var diff=newP.price-oldP.price;
+  var pct=oldP.price?Math.round(diff/oldP.price*100):0;
+  if(diff>0)bits.push('الجديد أغلى بـ'+money(diff,newP.currency)+' ('+pct+'% زيادة على السعر المسجل للقديم)');
+  else if(diff<0)bits.push('الجديد أرخص بـ'+money(Math.abs(diff),newP.currency)+' في أسعارنا المسجلة — دي علامة كويسة، بس اتأكد من النسخة والبائع على المتجر');
+  else bits.push('الاتنين بنفس السعر المسجل تقريبًا');
+ }else{
+  bits.push('القديم والجديد عندنا في سوقين مختلفين ('+MKT[oldP.market]+' و'+MKT[newP.market]+')، فمقارنة السعر المباشرة مش دقيقة بسبب العملة والشحن');
+ }
+ var dv=(newP.valueScore||0)-(oldP.valueScore||0);
+ if(dv>=5)bits.push('قيمة الجديد مقابل سعره في تحليلنا أعلى ('+(newP.valueScore||0)+' مقابل '+(oldP.valueScore||0)+')');
+ else if(dv<=-5)bits.push('قيمة القديم مقابل سعره في تحليلنا أعلى ('+(oldP.valueScore||0)+' مقابل '+(newP.valueScore||0)+')');
+ else bits.push('قيمتهما مقابل السعر في تحليلنا متقاربة ('+(oldP.valueScore||0)+' مقابل '+(newP.valueScore||0)+')');
+ if(oldP.rating&&newP.rating){
+  if(newP.rating>=oldP.rating+0.2)bits.push('تقييم الجديد المسجل أعلى (★ '+newP.rating+' مقابل ★ '+oldP.rating+')');
+  else if(oldP.rating>=newP.rating+0.2)bits.push('تقييم القديم المسجل أعلى (★ '+oldP.rating+' مقابل ★ '+newP.rating+')');
+ }else bits.push('تقييم واحد منهما على الأقل غير مسجل عندنا، فمش هنحكم بالتقييم');
+ var verdict;
+ if(same&&newP.price<=oldP.price)verdict='الخلاصة من بياناتنا: الجديد يستحق الأولوية لو النسخة والضمان على المتجر مناسبين.';
+ else if(same&&dv>=8&&newP.price<=oldP.price*1.25)verdict='الخلاصة من بياناتنا: فرق السعر له مقابل واضح في القيمة المسجلة، فالجديد اختيار معقول لو ميزانيتك تسمح.';
+ else if(same&&dv<=-5)verdict='الخلاصة من بياناتنا: القديم صفقة أذكى لمعظم الناس، والجديد للي عايز أحدث جيل بالاسم.';
+ else verdict='الخلاصة من بياناتنا: القرار حسب ميزانيتك — القديم أوفر، والجديد أحدث جيلًا في ترقيم الشركة.';
+ return {bits:bits,verdict:verdict};
+}
+function familyPair(family,market){
+ var oldV=family.versions[0],newV=family.versions[family.versions.length-1];
+ var oldP=representative(family,oldV,market)||representative(family,oldV,null);
+ var newP=representative(family,newV,market)||representative(family,newV,null);
+ return {oldVersion:oldV,newVersion:newV,oldP:oldP,newP:newP,
+  verdict:(oldP&&newP)?oldOrNewVerdict(oldP,newP):null};
+}
+function renderOldOrNew(root,familyKey){
+ if(!root)return;
+ var fams=generationFamilies();
+ if(!familyKey){
+  root.innerHTML='<h2>🧬 إصدار قديم أم جديد؟</h2>'
+   +'<p>صفحات مبنية على <b>كاشف الأجيال الحقيقي</b> عندنا: عائلات رقم الموديل فيها '
+   +'معناه جيل أحدث فعلًا (زي iPhone وGalaxy S وAirPods). خطوط أرقامها شرائح سعر '
+   +'(زي Galaxy A07/A17/A36) مستبعدة عمدًا. تاريخ الإصدار نفسه <b>غير مذكور عندنا</b> '
+   +'فمش هنخترعه — الحكم من الأسعار والقيمة والتقييمات المسجلة بس.</p>'
+   +'<p class="r11Note">عندنا '+fams.length+' عائلة فيها جيلين أو أكتر في الكتالوج الحالي.</p>'
+   +'<div class="r12Chips">'+fams.map(function(f){
+     return '<a class="r12Chip" href="#old-or-new-'+esc17(f.family)+'">'+esc17(f.label)
+      +' '+f.versions[0]+' ← '+f.versions[f.versions.length-1]
+      +' ('+f.items.length+' منتج)</a>';
+    }).join('')+'</div>'
+   +'<p><a href="#worth-it">هل يستحق فرق السعر؟</a> · <a href="#alternatives-search">ابحث عن بديل</a></p>'
+   +couponNote();
+  return;
+ }
+ var fam=fams.filter(function(f){return f.family===familyKey})[0];
+ if(!fam){
+  root.innerHTML='<h2>🧬 إصدار قديم أم جديد؟</h2>'
+   +'<p>العائلة دي مش عندنا فيها جيلين ببيانات كاملة في الكتالوج الحالي. '
+   +'شوف <a href="#old-or-new">كل العائلات المتاحة</a>.</p>'+couponNote();
+  return;
+ }
+ var markets=Object.keys(fam.markets);
+ var html='<h2>🧬 '+esc17(fam.label)+': إصدار قديم أم جديد؟</h2>'
+  +'<p>أقدم جيل عندنا في العائلة دي هو <b>'+esc17(fam.label)+' '+fam.versions[0]+'</b> '
+  +'وأحدث جيل هو <b>'+esc17(fam.label)+' '+fam.versions[fam.versions.length-1]+'</b> '
+  +'حسب رقم الموديل في الاسم. تاريخ الإصدار غير مذكور عندنا، والمقارنة من بياناتنا المسجلة بس.</p>';
+ markets.forEach(function(m){
+  var pair=familyPair(fam,m);
+  if(!pair.oldP||!pair.newP)return;
+  html+='<h3>'+esc17(MKT[m]||m)+'</h3><div class="r11Grid">'
+   +card(pair.oldP,'<p class="r11Meta">⬇️ الجيل الأقدم عندنا: '+esc17(fam.label)+' '+pair.oldVersion+'</p>')
+   +card(pair.newP,'<p class="r11Meta">⬆️ الجيل الأحدث عندنا: '+esc17(fam.label)+' '+pair.newVersion+'</p>')
+   +'</div>';
+  if(pair.verdict){
+   html+='<div class="r9Box"><h3>⚖️ الحكم من بياناتنا المسجلة</h3><ul>'
+    +pair.verdict.bits.map(function(b){return '<li>'+esc17(b)+'</li>'}).join('')
+    +'</ul><p><b>'+esc17(pair.verdict.verdict)+'</b></p></div>';
+  }
+ });
+ html+='<h3>كل أجيال '+esc17(fam.label)+' في كتالوجنا</h3><div class="r11Grid">'
+  +fam.items.slice().sort(function(a,b){return a.version-b.version||score(b.p)-score(a.p)})
+   .slice(0,12).map(function(x){
+     return card(x.p,'<p class="r11Meta">الجيل: '+esc17(fam.label)+' '+x.version+'</p>');
+    }).join('')
+  +'</div>'
+  +'<p><a href="#old-or-new">كل عائلات قديم أم جديد</a> · '
+  +'<a href="#alternatives-search?q='+encodeURIComponent(fam.label)+'">بدائل '+esc17(fam.label)+'</a> · '
+  +'<a href="#before-you-pay">قبل ما تدفع</a></p>'
+  +couponNote();
+ root.innerHTML=html;
+}
+
+/* ---------- 2) Search a model you saw in an ad ---------- */
+function findAdModels(query,limit){
+ try{
+  if(typeof window!=='undefined'&&window.scR16&&typeof window.scR16.findModels==='function')
+   return window.scR16.findModels(query,limit||8);
+ }catch(e){}
+ return [];
+}
+var adState={query:''};
+window.scR17AdSearch=function(){
+ var inp=$('r17AdInput');
+ adState.query=inp?inp.value.trim():'';
+ renderAdSearch($('adSearchRoot'));
+};
+function adVerdict(p){
+ var bits=[];
+ bits.push('قيمته في تحليلنا '+(p.valueScore||0)+'/100');
+ bits.push(p.rating?'تقييمه المسجل ★ '+p.rating:'تقييمه غير مسجل عندنا');
+ if(discPct(p))bits.push('عندنا سعر قديم مسجل أعلى بخصم '+discPct(p)+'%');
+ if(mainPro(p))bits.push('أهم ميزة مسجلة: '+mainPro(p));
+ bits.push('أهم عيب مسجل: '+mainCon(p));
+ return bits.join(' · ');
+}
+function renderAdSearch(root){
+ if(!root)return;
+ var matches=adState.query?findAdModels(adState.query,8):[];
+ var html='<h2>📣 شفت موديل في إعلان؟ ابحث عنه هنا</h2>'
+  +'<p>اكتب اسم الموديل زي ما شفته في الإعلان، وهنوريك <b>هل هو عندنا في الكتالوج</b>، '
+  +'سعره المسجل وتاريخه، وحكمنا التحليلي، وبدائله. إحنا <b>مش بنتحقق من الإعلان نفسه</b> '
+  +'ولا من سعر الإعلان — السعر النهائي والنسخة والبائع على صفحة المتجر.</p>'
+  +'<p><input id="r17AdInput" type="search" value="'+esc17(adState.query)
+  +'" placeholder="اسم الموديل اللي شفته في الإعلان" '
+  +'onkeydown="if(event.key===\'Enter\')scR17AdSearch()" '
+  +'style="padding:11px;border:1px solid #e5d98a;border-radius:12px;min-width:min(320px,80vw);font-family:inherit"> '
+  +'<button type="button" class="r15Ask" onclick="scR17AdSearch()">ابحث في الكتالوج</button></p>';
+ if(adState.query&&!matches.length){
+  html+='<p>ما لقيناش «'+esc17(adState.query)+'» في كتالوجنا الحالي ('+prods().length+' منتج). '
+   +'ممكن يكون الاسم في الإعلان مختصر أو النسخة مختلفة. جرّب اسم أقصر، أو '
+   +'<a href="#alternatives-search?q='+encodeURIComponent(adState.query)+'">ابحث عن بديل قريب</a>، '
+   +'أو <a href="#request-compare">اطلب مقارنة</a>. مش هنخترع منتج أو سعر مش عندنا.</p>';
+ }
+ if(matches.length){
+  html+='<p class="r11Note">لقينا '+matches.length+' منتج قريب من اسم الإعلان في كتالوجنا — '
+   +'اتأكد إن النسخة والسعة واللون هم اللي في الإعلان قبل الشراء:</p>'
+   +'<div class="r11Grid">'+matches.map(function(p){
+     var g=generationOf(p);
+     return card(p,'<p class="r11Meta">🧾 حكمنا التحليلي: '+esc17(adVerdict(p))+'</p>'
+      +'<p class="r11Meta"><a href="#alternatives-search?q='+encodeURIComponent(p.name)+'">بدائله</a>'
+      +(g?' · <a href="#old-or-new-'+esc17(g.family)+'">قديم أم جديد؟</a>':'')
+      +' · <a href="#before-you-pay">قبل ما تدفع</a></p>');
+    }).join('')+'</div>';
+ }
+ html+='<p><a href="#trending">الأكثر طلبًا</a> · <a href="#weekly-attention">5 تستحق الاهتمام</a> · '
+  +'<a href="#coupon">كود EKHTYARAK وشروطه</a></p>'+couponNote();
+ root.innerHTML=html;
+}
+
+/* ---------- 3) Beginners picks by category ---------- */
+var BEGINNER_CATS=['موبايلات','سماعات','ساعات ذكية','لابتوبات','تابلت','أجهزة منزلية',
+ 'مطبخ','عناية شخصية','مكياج وجمال','جيمنج','رياضة ولياقة','مكملات رياضية'];
+function beginnerCategories(market){
+ return BEGINNER_CATS.filter(function(c){
+  return prods().some(function(p){return p.market===market&&p.category===c&&quality(p)});
+ });
+}
+function beginnerPicks(market,category,limit){
+ var pool=prods().filter(function(p){
+  return p.market===market&&p.category===category&&quality(p);
+ });
+ if(!pool.length)return {picks:[],total:0,median:0};
+ var prices=pool.map(function(p){return p.price}).sort(function(a,b){return a-b});
+ var median=prices[Math.floor(prices.length/2)];
+ var ranked=pool.map(function(p){
+  /* beginner-friendly: strong recorded value/rating, price at or below the
+     category median is preferred but pricier picks can still rank if strong */
+  var s=score(p)+(p.price<=median?12:0)-(p.price>median*2?18:0);
+  return {p:p,s:s};
+ }).sort(function(a,b){return b.s-a.s||a.p.price-b.p.price});
+ var picks=[];
+ function tokens(p){
+  var t=String(p.name||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').split(' ');
+  return t.filter(function(x){return x.length>=3});
+ }
+ ranked.forEach(function(x){
+  if(picks.length>=(limit||3))return;
+  var dup=picks.some(function(y){
+   if(y.brand!==x.p.brand)return false;
+   var a=tokens(y),b=tokens(x.p);
+   var common=a.filter(function(t){return b.indexOf(t)>=0}).length;
+   return common>=3&&common/Math.max(1,Math.min(a.length,b.length))>=0.5;
+  });
+  if(!dup)picks.push(x.p);
+ });
+ return {picks:picks,total:pool.length,median:median};
+}
+function beginnerReason(p,median){
+ var bits=['بيانات كاملة عندنا','قيمة '+(p.valueScore||0)+'/100'];
+ bits.push(p.rating?'تقييم مسجل ★ '+p.rating:'تقييم غير مسجل — راجع المتجر');
+ bits.push(p.price<=median?'سعره المسجل عند أو تحت وسيط فئته في بلده':'سعره المسجل فوق وسيط فئته، بس قيمته المسجلة قوية');
+ if(mainPro(p))bits.push('أهم ميزة: '+mainPro(p));
+ return bits.join(' · ');
+}
+var begState={market:'egypt',category:'موبايلات'};
+window.scR17BegMarket=function(m){
+ begState.market=m;
+ var cats=beginnerCategories(m);
+ if(cats.indexOf(begState.category)<0)begState.category=cats[0]||'';
+ renderBeginners($('beginnersRoot'));
+};
+window.scR17BegCat=function(c){begState.category=c;renderBeginners($('beginnersRoot'))};
+function renderBeginners(root){
+ if(!root)return;
+ var cats=beginnerCategories(begState.market);
+ if(cats.indexOf(begState.category)<0)begState.category=cats[0]||'';
+ var data=begState.category?beginnerPicks(begState.market,begState.category,3)
+  :{picks:[],total:0,median:0};
+ var html='<h2>🌱 اختيارات للمبتدئين — '+esc17(MKT[begState.market])+'</h2>'
+  +'<p>لو دي أول مرة تشتري من الفئة دي، دي قائمة قصيرة بسيطة: منتجات ببيانات كاملة، '
+  +'قيمة وتقييم مسجلين كويسين، وسعر مسجل قريب من وسيط الفئة أو تحته على قد ما نقدر. '
+  +'ده ترشيح تحليلي من بياناتنا المسجلة، <b>مش أرقام مبيعات ولا تجربة شخصية</b>.</p>'
+  +'<div class="r12Chips">'+marketChips(begState,'scR17BegMarket')+'</div>'
+  +'<div class="r12Chips">'+cats.map(function(c){
+    return '<button type="button" class="r12Chip'+(begState.category===c?' on':'')
+     +'" onclick="scR17BegCat(\''+esc17(c)+'\')">'+esc17(c)+'</button>';
+   }).join('')+'</div>';
+ if(data.picks.length){
+  html+='<p class="r11Note">فئة '+esc17(begState.category)+' في '+esc17(MKT[begState.market])
+   +' فيها '+data.total+' منتج ببيانات كاملة عندنا، ووسيط أسعارها المسجلة '
+   +esc17(money(data.median,data.picks[0].currency))+'. بنعرض '+data.picks.length+' اختيارات بداية:</p>'
+   +'<div class="r11Grid">'+data.picks.map(function(p,i){
+     return card(p,'<p class="r11Meta">🌱 ليه مناسب كبداية؟ '+esc17(beginnerReason(p,data.median))+'</p>'
+      +'<p class="r11Meta">اختيار بداية رقم '+(i+1)+' في الفئة دي حسب تحليلنا.</p>');
+    }).join('')+'</div>';
+ }else{
+  html+='<p>لسه ما فيش اختيارات مبتدئين ببيانات كاملة في الفئة والبلد دول في كتالوجنا الحالي.</p>';
+ }
+ html+='<p><a href="#top3-week">أفضل 3 هذا الأسبوع</a> · <a href="#budget">حسب ميزانيتك</a> · '
+  +'<a href="#category-guide?market='+begState.market+'&cat='+encodeURIComponent(begState.category)+'">دليل الفئة</a></p>'
+  +couponNote();
+ root.innerHTML=html;
+}
+
+/* ---------- 5) Internal report: demanded products with missing data ---------- */
+function missingFields(p){
+ var out=[];
+ if(!p)return out;
+ if(!p.rating)out.push('تقييم غير مسجل');
+ if(!(p.oldPrice&&p.oldPrice>p.price))out.push('لا سعر قديم مسجل للمقارنة');
+ if(!p.subcategory)out.push('فئة فرعية غير مسجلة');
+ if(!p.imageUrl)out.push('صورة مفقودة');
+ if(!(p.noonUrl||p.amazonUrl))out.push('رابط شراء مفقود');
+ if(!list(p.pros).length)out.push('مزايا غير مسجلة');
+ if(!list(p.cons).length)out.push('عيوب غير مسجلة');
+ if(!p.specs)out.push('مواصفات غير مسجلة');
+ if(!p.description)out.push('وصف غير مسجل');
+ if(!/مسجل/.test(p.description||''))out.push('تاريخ/عبارة تسجيل السعر غير واضحة في الوصف');
+ return out;
+}
+function catalogMissingSummary(){
+ var fields=[
+  ['rating','تقييم غير مسجل',function(p){return !p.rating}],
+  ['oldPrice','لا سعر قديم مسجل',function(p){return !(p.oldPrice&&p.oldPrice>p.price)}],
+  ['subcategory','فئة فرعية غير مسجلة',function(p){return !p.subcategory}],
+  ['priceDatePhrase','عبارة تسجيل السعر غير واضحة في الوصف',function(p){return !/مسجل/.test(p.description||'')}],
+  ['image','صورة مفقودة',function(p){return !p.imageUrl}],
+  ['buyLink','رابط شراء مفقود',function(p){return !(p.noonUrl||p.amazonUrl)}]
+ ];
+ return fields.map(function(f){
+  var miss=prods().filter(f[2]);
+  var byMarket={};
+  miss.forEach(function(p){byMarket[p.market]=(byMarket[p.market]||0)+1});
+  return {key:f[0],label:f[1],count:miss.length,byMarket:byMarket};
+ });
+}
+function demandedMissing(limit){
+ var demand={};
+ try{
+  var m=JSON.parse(localStorage.getItem('sc_metrics_v1')||'{}');
+  Object.keys(m).forEach(function(k){
+   if(k==='_last')return;
+   var parts=k.split('|'),event=parts[0],id=parts[3];
+   if(!id)return;
+   if(!demand[id])demand[id]={id:+id,views:0,buys:0};
+   if(event==='product_view'||event==='model_view')demand[id].views+=(+m[k]||0);
+   if(event==='buy_click')demand[id].buys+=(+m[k]||0);
+  });
+ }catch(e){}
+ return Object.keys(demand).map(function(k){
+  var d=demand[k],p=byId(d.id);
+  d.name=p?p.name:('منتج '+d.id);
+  d.market=p?p.market:'';
+  d.missing=p?missingFields(p):['المنتج نفسه مش موجود في الكتالوج الحالي'];
+  d.demandScore=d.views+d.buys*3;
+  return d;
+ }).filter(function(d){return d.demandScore>0&&d.missing.length})
+  .sort(function(a,b){return b.demandScore-a.demandScore})
+  .slice(0,limit||15);
+}
+function internalReportHtml(){
+ var summary=catalogMissingSummary();
+ var demanded=(typeof localStorage!=='undefined')?demandedMissing(15):[];
+ var html='<div class="r9Box" id="r17InternalReport"><h3>🧾 تقرير داخلي: منتجات مطلوبة وبيانات ناقصة</h3>'
+  +'<p>الطلب هنا من <b>التتبع المحلي على الجهاز والمتصفح ده بس</b> (فتح منتج + ضغط شراء ×3)، '
+  +'مش كل الزوار. الهدف: نصلح بيانات المنتجات اللي الناس بتطلبها الأول قبل ما نزود منتجات جديدة.</p>';
+ if(demanded.length){
+  html+='<div style="overflow:auto"><table class="cmpTable"><tr><th>المنتج</th><th>فتح</th>'
+   +'<th>ضغط شراء</th><th>البيانات الناقصة</th></tr>'
+   +demanded.map(function(d){
+     return '<tr><td><a href="#product-'+d.id+'">'+esc17(d.name)+'</a> ('+esc17(MKT[d.market]||d.market)+')</td>'
+      +'<td>'+d.views+'</td><td>'+d.buys+'</td><td>'+esc17(d.missing.join('؛ '))+'</td></tr>';
+    }).join('')+'</table></div>';
+ }else{
+  html+='<p>لسه ما فيش طلب محلي مسجل على الجهاز ده لمنتجات بياناتها ناقصة — '
+   +'أول ما تتراكم فتحات/ضغطات هتظهر هنا مرتبة بالأعلى طلبًا.</p>';
+ }
+ html+='<h4>نقص البيانات على مستوى الكتالوج كله ('+prods().length+' منتج)</h4><ul>'
+  +summary.map(function(s){
+    var bm=Object.keys(s.byMarket).map(function(m){
+     return (MKT[m]||m)+' '+s.byMarket[m];
+    }).join('، ');
+    return '<li>'+esc17(s.label)+': <b>'+s.count+'</b>'+(bm?' ('+esc17(bm)+')':'')+'</li>';
+   }).join('')+'</ul>'
+  +'<p>أولوية الإصلاح المقترحة: تقييمات المنتجات المطلوبة، ثم الفئات الفرعية لنون، '
+  +'ثم توضيح تاريخ تسجيل السعر في الوصف. السعر القديم ما يتخترعش أبدًا — يتسجل بس لو المصدر قاله.</p></div>';
+ return html;
+}
+function injectInternalReport(){
+ if(location.hash!=='#sales-diagnosis')return;
+ var root=$('salesDiagnosisRoot');
+ if(!root||$('r17InternalReport'))return;
+ if(!root.innerHTML)return;
+ var holder=document.createElement('div');
+ holder.innerHTML=internalReportHtml();
+ root.appendChild(holder.firstChild);
+}
+
+/* ---------- pages, css, routing ---------- */
+var PAGES=[
+ {key:'old-or-new',root:'oldOrNewRoot'},
+ {key:'ad-search',root:'adSearchRoot'},
+ {key:'beginners',root:'beginnersRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(62+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r17FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r17FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#old-or-new">قديم أم جديد؟</a> · '
+   +'<a href="#ad-search">شفت موديل في إعلان؟</a> · '
+   +'<a href="#beginners">اختيارات للمبتدئين</a>';
+  footer.appendChild(nav);
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round17Hash(){
+ var h=location.hash;
+ if(h==='#old-or-new'||h.indexOf('#old-or-new-')===0){
+  if(typeof showPage==='function')showPage('old-or-new');
+  var fam=h==='#old-or-new'?'':h.slice('#old-or-new-'.length);
+  renderOldOrNew($('oldOrNewRoot'),fam);
+  setTitle('إصدار قديم أم جديد؟ | Smart Choice');return true;
+ }
+ if(h.indexOf('#ad-search')===0){
+  if(typeof showPage==='function')showPage('ad-search');
+  var m=h.match(/[?&]q=([^&]+)/);
+  if(m){try{adState.query=decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){}}
+  renderAdSearch($('adSearchRoot'));
+  setTitle('شفت موديل في إعلان؟ ابحث عنه | Smart Choice');return true;
+ }
+ if(h.indexOf('#beginners')===0){
+  if(typeof showPage==='function')showPage('beginners');
+  var mm=h.match(/[?&]market=(egypt|saudi|uae)/);
+  var cm=h.match(/[?&]cat=([^&]+)/);
+  if(mm)begState.market=mm[1];
+  if(cm){try{begState.category=decodeURIComponent(cm[1].replace(/\+/g,' '))}catch(e){}}
+  renderBeginners($('beginnersRoot'));
+  setTitle('اختيارات للمبتدئين | Smart Choice');return true;
+ }
+ if(h==='#sales-diagnosis'){
+  setTimeout(injectInternalReport,300);setTimeout(injectInternalReport,900);
+ }
+ return false;
+}
+function init(){
+ injectPages();
+ addEventListener('hashchange',round17Hash);
+ var root=$('salesDiagnosisRoot');
+ if(root&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectInternalReport()}).observe(root,{childList:true});
+ round17Hash();
+}
+window.scR17={generationOf:generationOf,generationFamilies:generationFamilies,
+ representative:representative,familyPair:familyPair,oldOrNewVerdict:oldOrNewVerdict,
+ findAdModels:findAdModels,adVerdict:adVerdict,
+ BEGINNER_CATS:BEGINNER_CATS,beginnerCategories:beginnerCategories,
+ beginnerPicks:beginnerPicks,beginnerReason:beginnerReason,
+ missingFields:missingFields,catalogMissingSummary:catalogMissingSummary,
+ demandedMissing:demandedMissing,internalReportHtml:internalReportHtml,
+ renderOldOrNew:renderOldOrNew,renderAdSearch:renderAdSearch,
+ renderBeginners:renderBeginners};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
