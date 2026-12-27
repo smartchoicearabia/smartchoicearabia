@@ -5119,5 +5119,341 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 13: trending (local), follow-me (local), first-screen top 20 =====
+   Simplicity first: no new home sections; two light footer links only.
+   Honesty rules:
+   - "Trending" is computed ONLY from this browser/device local tracking
+     (sc_metrics_v1 aggregates). It is NOT all-visitor demand. Real visitors =
+     Cloudflare Web Analytics. With too little local data we say so and show
+     clearly-labelled quality starter picks instead of faking demand.
+   - "Follow me" is stored ONLY on this device (sc_follow_v1). Nothing is sent:
+     no email/WhatsApp/push until a verified channel exists and the user opts in.
+     We do not claim live stock status; the list shows the recorded price now
+     vs the recorded price when followed.
+   - Recorded prices only, dated. EKHTYARAK = noon Saudi Arabia + UAE only,
+     never an Amazon coupon. Affiliate links are never modified. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc13(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return p.id===id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR13={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR13[p.currency]||p.currency)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function verdict(p){try{return scVerdict(p)}catch(e){return 'تحليلنا من البيانات المسجلة — قارنه بالبدائل قبل القرار'}}
+
+/* ---------- quality / value ranking (shared) ---------- */
+function rankedQuality(market){
+ return prods().filter(function(p){
+   return p.price>0&&quality(p)&&(!market||p.market===market);
+  }).sort(function(a,b){return score(b)-score(a)||(b.rating||0)-(a.rating||0)||a.price-b.price});
+}
+/* Top 20 by recorded quality/value — first-screen treatment applies to these. */
+function top20(){return rankedQuality('').slice(0,20)}
+function isTop20(id){return top20().some(function(p){return p.id===id})}
+/* Starter picks when local demand data is too thin: diversified by market,
+   quality-gated, clearly labelled as starter picks (not "most requested"). */
+function starterPicks(limit){
+ var out=[],seen={};
+ ['egypt','uae','saudi'].forEach(function(m){
+  rankedQuality(m).slice(0,4).forEach(function(p){
+   if(!seen[p.id]){seen[p.id]=1;out.push(p)}
+  });
+ });
+ rankedQuality('').forEach(function(p){
+  if(out.length<(limit||12)&&!seen[p.id]){seen[p.id]=1;out.push(p)}
+ });
+ return out.slice(0,limit||12);
+}
+
+/* ---------- 1) Trending from local tracking only ---------- */
+/* sc_metrics_v1 keys: event|store|country|product_id -> count.
+   Demand signal per product = buy_click x3 + product/model views.
+   Minimum signal before we call anything "most requested on this device":
+   at least 5 product events total. Below that: starter picks, labelled. */
+var MIN_SIGNAL=5;
+function readMetricsV1(){
+ try{return JSON.parse(localStorage.getItem('sc_metrics_v1')||'{}')}catch(e){return {}}
+}
+function trendingFromMetrics(metrics,market,limit){
+ var map={},total=0;
+ Object.keys(metrics||{}).forEach(function(k){
+  if(k==='_last')return;
+  var parts=k.split('|'),event=parts[0],pid=parts[3];
+  if(!pid)return;
+  var count=+metrics[k]||0;
+  if(event!=='buy_click'&&event!=='product_view'&&event!=='model_view')return;
+  var id=String(pid);
+  if(!map[id])map[id]={id:+id,views:0,buys:0};
+  if(event==='buy_click')map[id].buys+=count;else map[id].views+=count;
+  total+=count;
+ });
+ var items=Object.keys(map).map(function(k){
+   var x=map[k];x.p=byId(x.id);x.signal=x.buys*3+x.views;return x;
+  }).filter(function(x){return x.p&&x.p.price>0&&(!market||x.p.market===market)})
+   .sort(function(a,b){return b.signal-a.signal||b.buys-a.buys||b.views-a.views})
+   .slice(0,limit||12);
+ return {items:items,totalEvents:total,enough:total>=MIN_SIGNAL&&items.length>0};
+}
+function trendingData(market,limit){
+ return trendingFromMetrics(readMetricsV1(),market,limit);
+}
+
+/* ---------- 3) Follow me — local only, nothing sent ---------- */
+var FOLLOW_KEY='sc_follow_v1';
+function readFollows(){
+ try{
+  var arr=JSON.parse(localStorage.getItem(FOLLOW_KEY)||'[]');
+  return Array.isArray(arr)?arr.filter(function(x){return x&&x.id!=null}):[];
+ }catch(e){return []}
+}
+function writeFollows(arr){
+ try{localStorage.setItem(FOLLOW_KEY,JSON.stringify(arr))}catch(e){}
+}
+function isFollowing(id){return readFollows().some(function(x){return +x.id===+id})}
+function toggleFollow(id){
+ var p=byId(+id);if(!p)return false;
+ var arr=readFollows(),nowFollowing;
+ if(arr.some(function(x){return +x.id===+id})){
+  arr=arr.filter(function(x){return +x.id!==+id});nowFollowing=false;
+ }else{
+  arr.push({id:p.id,at:new Date().toISOString(),priceAtFollow:p.price,
+   currency:p.currency,market:p.market});
+  nowFollowing=true;
+ }
+ writeFollows(arr);
+ if(typeof window!=='undefined'&&typeof window.scTrack==='function')
+  window.scTrack(nowFollowing?'follow_add':'follow_remove',
+   {store:p.noonUrl?'noon':'amazon',country:p.market,product_id:p.id,section:'follow-local'});
+ return nowFollowing;
+}
+window.scR13ToggleFollow=function(id,btn){
+ var on=toggleFollow(id);
+ if(btn)btn.textContent=on?'🔔 بتتابعه على الجهاز ده':'🔔 تابعني لو رجع/اتغير سعره';
+ if(location.hash==='#my-follows')renderFollows($('myFollowsRoot'));
+ if(location.hash==='#trending')renderTrending($('trendingRoot'));
+};
+window.scR13ClearFollows=function(){
+ writeFollows([]);renderFollows($('myFollowsRoot'));
+};
+function followBtn(p){
+ var on=isFollowing(p.id);
+ return '<button type="button" class="r13Follow" onclick="scR13ToggleFollow('+p.id+',this)">'
+  +(on?'🔔 بتتابعه على الجهاز ده':'🔔 تابعني لو رجع/اتغير سعره')+'</button>';
+}
+function followNote(){
+ return '<p class="r11Note">المتابعة دي <b>محفوظة على الجهاز والمتصفح ده بس</b> — '
+  +'مش بنبعت إيميل ولا واتساب ولا إشعارات دلوقتي، ومش هنبعت حاجة إلا لما تتوفر وسيلة '
+  +'تحقق/قناة إشعار حقيقية وتوافق عليها بنفسك. وكمان ما عندناش حالة مخزون حية: '
+  +'ارجع لقائمة متابعاتك هنا وهنوريك السعر المسجل دلوقتي مقابل سعره يوم ما تابعته.</p>';
+}
+
+/* ---------- shared card ---------- */
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc13(p.imageUrl)+'" alt="'+esc13(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc13(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc13(price(p))+'</b> <span>'+esc13(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc13(MKT[p.market]||p.market)+' · '+esc13(p.category||'')+'</p>'
+  +'<p class="r11Meta">⚠ أهم عيب مسجل: '+esc13(mainCon(p))+'</p>'
+  +(extra||'')+buy(p)+followBtn(p)+'</article>';
+}
+
+/* ---------- 5) Link existing budget pages from trending (no duplication) ---------- */
+function budgetLinksHtml(market){
+ var budgets=(typeof window!=='undefined'&&window.scR11&&window.scR11.budgets)||[];
+ var links=budgets.filter(function(b){return !market||b.market===market})
+  .map(function(b){
+   return '<a href="#budget-'+b.market+'-'+b.slug+'">أفضل '+esc13(b.label)+' تحت ميزانيتك — '+MKT[b.market]+'</a>';
+  });
+ return '<h3>💰 شوفها بميزانيتك</h3>'
+  +'<div class="r11Links"><a href="#budget">كل صفحات الميزانية</a>'
+  +'<a href="#budget-picks">أفضل اختيار اقتصادي لكل فئة</a>'
+  +links.join('')+'</div>';
+}
+
+/* ---------- trending page ---------- */
+var trState={market:''};
+window.scR13TrendingMarket=function(m){trState.market=m;renderTrending($('trendingRoot'))};
+function renderTrending(root){
+ if(!root)return;
+ var d=trendingData(trState.market,12);
+ var chips=['','egypt','saudi','uae'].map(function(m){
+  return '<button type="button" class="r12Chip'+(trState.market===m?' on':'')
+   +'" onclick="scR13TrendingMarket(\''+m+'\')">'+(m?MKT[m]:'كل البلدان')+'</button>';
+ }).join('');
+ var body;
+ if(d.enough){
+  body='<p>دول <b>الأكثر طلبًا على الجهاز والمتصفح ده</b> حسب فتح المنتج وضغطات الشراء '
+   +'المسجلة محليًا ('+d.totalEvents+' حدث منتج). دي مش أرقام كل الزوار — '
+   +'الزوار الحقيقيين من Cloudflare Web Analytics، والطلبات الفعلية من لوحة نون/أمازون.</p>'
+   +'<div class="r11Grid">'+d.items.map(function(x,i){
+      return card(x.p,'<p class="r11Meta"><b>#'+(i+1)+'</b> · اتفتح '+x.views
+       +' مرة · ضغط شراء '+x.buys+' مرة (على الجهاز ده)</p>');
+     }).join('')+'</div>';
+ }else{
+  var picks=trState.market?rankedQuality(trState.market).slice(0,12):starterPicks(12);
+  body='<p>لسه <b>ما فيش بيانات طلب كفاية على الجهاز ده</b> ('+d.totalEvents
+   +' حدث منتج مسجل محليًا) عشان نقول بصدق إيه الأكثر طلبًا. '
+   +'دي <b>اختيارات جودة كبداية</b> من كتالوجنا — مش ترتيب طلب حقيقي — '
+   +'وكل ما تتصفح وتضغط شراء هنا، الصفحة هتترتب بطلبك الفعلي على الجهاز ده.</p>'
+   +'<div class="r11Grid">'+picks.map(function(p){
+      return card(p,'<p class="r11Meta">⭐ اختيار جودة كبداية — لسه مش بيانات طلب</p>');
+     }).join('')+'</div>';
+ }
+ root.innerHTML='<h2>🔥 الأكثر طلبًا</h2>'
+  +'<div class="r12Chips">'+chips+'</div>'+body
+  +budgetLinksHtml(trState.market)
+  +'<p class="r11Note">الأسعار مسجلة بتاريخ فحصها وقابلة للتغيير، والسعر النهائي على المتجر. '
+  +'في السعودية والإمارات على نون جرّب كود <b>EKHTYARAK</b> — <a href="#coupon">شروط الكوبون</a>. '
+  +'الكود مش لأمازون مصر.</p>'
+  +followNote();
+}
+
+/* ---------- my follows page ---------- */
+function renderFollows(root){
+ if(!root)return;
+ var follows=readFollows();
+ var items=follows.map(function(f){
+   var p=byId(+f.id);return p?{f:f,p:p}:null;
+  }).filter(Boolean).reverse();
+ root.innerHTML='<h2>🔔 متابعاتي على الجهاز ده</h2>'+followNote()
+  +(items.length
+    ?'<div class="r11Grid">'+items.map(function(x){
+       var p=x.p,f=x.f,diff=p.price-(+f.priceAtFollow||p.price);
+       var diffTxt=diff===0
+         ?'السعر المسجل زي ما كان يوم ما تابعته ('+esc13(price(p))+')'
+         :(diff<0?'السعر المسجل نزل حوالي '+Math.abs(diff)+' '+(CUR13[p.currency]||'')
+                  +' من يوم ما تابعته'
+                 :'السعر المسجل زاد حوالي '+diff+' '+(CUR13[p.currency]||'')
+                  +' من يوم ما تابعته');
+       return card(p,'<p class="r11Meta">بتتابعه من '+esc13(String(f.at||'').slice(0,10))
+        +' · '+esc13(diffTxt)+' — اتأكد من السعر والتوافر النهائيين على المتجر.</p>');
+      }).join('')+'</div>'
+      +'<p><button type="button" class="bigBtn" onclick="scR13ClearFollows()">امسح كل المتابعات من الجهاز ده</button></p>'
+    :'<p>لسه ما بتتابعش أي منتج على الجهاز ده. افتح أي منتج واضغط '
+      +'«🔔 تابعني لو رجع/اتغير سعره» وهتلاقيه هنا.</p>'
+      +'<p><a href="#trending">شوف الأكثر طلبًا واختيارات الجودة</a></p>');
+}
+
+/* ---------- 4) First screen for top-20 quality/value products ---------- */
+/* Round 10 already puts verdict + price/date + buy first-screen on every
+   product. For the top 20 we make that box complete and unmissable:
+   verdict + recorded price/date + most important recorded con + clear store
+   buy button + follow button, inserted at the very top of the product wrap
+   (replacing nothing else; the round-10 summary stays below it). */
+function firstScreenHtml(p){
+ return '<div class="r13First" id="scR13First">'
+  +'<p class="r13FirstTag">⭐ من أعلى 20 منتج جودة/قيمة في كتالوجنا</p>'
+  +'<p class="r10Verdict">✅ <b>حكمنا باختصار:</b> '+esc13(verdict(p))+'</p>'
+  +'<p class="r10Price"><b>'+esc13(price(p))+'</b> <span>'+esc13(date(p))
+  +' — السعر النهائي على المتجر.</span></p>'
+  +'<p class="r13Con">⚠ <b>أهم عيب مسجل:</b> '+esc13(mainCon(p))+'</p>'
+  +buy(p)+followBtn(p)
+  +(p.noonUrl?'<p class="r10Coupon">كود نون السعودية والإمارات: <b>EKHTYARAK</b> — <a href="#coupon">الشروط</a></p>'
+             :'<p class="r11Note">المنتج ده على أمازون مصر، وكود EKHTYARAK خاص بنون السعودية والإمارات بس.</p>')
+  +'</div>';
+}
+function injectFirstScreen(){
+ if(location.hash.indexOf('#product-')!==0)return;
+ var root=$('ppWrap');if(!root)return;
+ var p=byId(+location.hash.slice(9));if(!p)return;
+ /* follow button on every product page (simple, one place) */
+ if(!root.querySelector('#scR13FollowRow')){
+  var row=document.createElement('div');row.id='scR13FollowRow';row.className='r13FollowRow';
+  row.innerHTML=followBtn(p)
+   +'<a class="r13FollowLink" href="#my-follows">متابعاتي على الجهاز ده</a>';
+  var anchor=root.querySelector('#scR12Share')||root.querySelector('#scR10Summary');
+  if(anchor&&anchor.nextSibling)root.insertBefore(row,anchor.nextSibling);
+  else root.appendChild(row);
+ }
+ if(!isTop20(p.id)||root.querySelector('#scR13First'))return;
+ var d=document.createElement('div');d.innerHTML=firstScreenHtml(p);
+ root.insertBefore(d.firstChild,root.firstChild);
+}
+
+/* ---------- pages, css, routing ---------- */
+function injectCss(){
+ if($('r13Css'))return;
+ var st=document.createElement('style');st.id='r13Css';
+ st.textContent='.r13First{background:#fffdf4;border:2px solid #f3d94e;border-radius:16px;padding:14px 16px;margin:0 0 14px}'
+ +'.r13First .buy{display:block;text-align:center;font-size:18px;padding:14px;margin:10px 0}'
+ +'.r13FirstTag{margin:0 0 8px;font-weight:700;color:#92400e}'
+ +'.r13Con{margin:0 0 4px;line-height:1.8}'
+ +'.r13Follow{display:block;width:100%;margin-top:8px;background:#fff8d6;border:1px solid #f3d94e;'
+ +'border-radius:12px;padding:11px;font-size:15px;cursor:pointer}'
+ +'.r13First .r13Follow{margin-top:0}'
+ +'.r13FollowRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}'
+ +'.r13FollowRow .r13Follow{width:auto;margin-top:0;padding:11px 16px}'
+ +'.r13FollowLink{color:#92400e}';
+ document.head.appendChild(st);
+}
+var PAGES=[
+ {key:'trending',root:'trendingRoot'},
+ {key:'my-follows',root:'myFollowsRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(52+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ /* light footer links only — home stays uncluttered */
+ var footer=$('scFooter');
+ if(footer&&!$('r13FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r13FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#trending">الأكثر طلبًا</a> · <a href="#my-follows">متابعاتي</a>';
+  footer.appendChild(nav);
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round13Hash(){
+ var h=location.hash;
+ if(h==='#trending'){if(typeof showPage==='function')showPage('trending');
+  renderTrending($('trendingRoot'));setTitle('الأكثر طلبًا | Smart Choice');return true}
+ if(h==='#my-follows'){if(typeof showPage==='function')showPage('my-follows');
+  renderFollows($('myFollowsRoot'));setTitle('متابعاتي | Smart Choice');return true}
+ if(h.indexOf('#product-')===0){
+  setTimeout(injectFirstScreen,200);setTimeout(injectFirstScreen,700);
+ }
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round13Hash);
+ var pp=$('ppWrap');
+ if(pp&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectFirstScreen()}).observe(pp,{childList:true});
+ round13Hash();
+}
+window.scR13={top20:top20,isTop20:isTop20,starterPicks:starterPicks,
+ rankedQuality:rankedQuality,trendingFromMetrics:trendingFromMetrics,
+ trendingData:trendingData,readFollows:readFollows,isFollowing:isFollowing,
+ toggleFollow:toggleFollow,mainCon:mainCon,firstScreenHtml:firstScreenHtml,
+ budgetLinksHtml:budgetLinksHtml,renderTrending:renderTrending,
+ renderFollows:renderFollows,MIN_SIGNAL:MIN_SIGNAL};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
