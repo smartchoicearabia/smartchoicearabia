@@ -220,6 +220,40 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 .cmt{border-top:1px dashed #f0e3b2;padding:10px 0}
 .cmtForm input,.cmtForm textarea,.cmtForm select{width:100%;padding:11px;border:1px solid #e5d9a8;border-radius:11px;margin:6px 0;font-family:inherit;font-size:15px;background:#fff}
 </style>
+<style id="sc-fix-2026-12-26">
+@media(max-width:640px){
+ #scChatBtn{bottom:82px!important;padding:9px 13px!important;font-size:13px!important;inset-inline-start:10px!important}
+ .scSocial a,.scInstallBtn{padding:8px 12px!important;font-size:13px!important}
+ #productPage{padding-bottom:175px!important}
+ .price{overflow-wrap:anywhere}
+ .pcard .price{font-size:15px}
+}
+
+/* ---- ChatGPT improvements 2026-12-27 ---- */
+.hero{padding:30px 22px}.hero h1{line-height:1.35}.hero .heroPromise{font-size:17px;line-height:1.9;max-width:760px;margin:0 auto}
+.countryPick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.countryPick .chip{font-size:16px;font-weight:900;padding:12px 20px;border-width:2px;background:#fff}
+.countryPick .chip.on{background:#facc15;border-color:#d97706;box-shadow:0 4px 14px rgba(180,130,0,.18)}
+.heroSearch{max-width:820px;margin:14px auto 4px;text-align:right}.heroSearch .controls{margin:10px 0 0}
+.heroSearch input{font-size:17px!important;padding:14px!important;border-width:2px!important}
+.trustStrip{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;color:#6b5a1e;font-size:13px;font-weight:700}
+.trustStrip span{background:#fff;border:1px solid #f0e3b2;border-radius:999px;padding:6px 12px}
+.weeklyPick{background:linear-gradient(135deg,#fff8d6,#fff);border:2px solid #facc15;border-radius:20px;padding:20px;margin:22px 0}
+.weeklyGrid{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
+.weeklyGrid img{width:100%;height:230px;object-fit:contain;background:#fff;border:1px solid #f0e3b2;border-radius:16px;padding:10px}
+.weeklyBadge{display:inline-block;background:#222;color:#ffe98a;border-radius:999px;padding:5px 14px;font-weight:900}
+.pcard .verdict{font-size:12px;line-height:1.55;color:#7c4a03;background:#fff8d6;border-radius:9px;padding:6px 8px;font-weight:800}
+.pcard .pcPros{margin:2px 0;padding-inline-start:16px;font-size:11.5px;line-height:1.55;color:#3f6212}
+.pcard .pcCon{margin:0;padding-inline-start:16px;font-size:11.5px;line-height:1.55;color:#b45309}
+.pcard .priceDate{font-size:10.5px;color:#888;line-height:1.5}
+.cardBtns{display:grid;gap:6px;margin-top:auto}.cardBtns .buy{margin:0!important;text-align:center;padding:9px 6px!important;font-size:13px}
+.detailsBtn{background:#fff;border:1.5px solid #d97706;color:#92400e;border-radius:10px;padding:8px 6px;font-weight:900}
+.buy{box-shadow:0 4px 12px rgba(217,119,6,.22)}
+.verdictBox{background:#fff8d6!important;border-color:#facc15!important}
+.shareRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.shareRow a{text-decoration:none;border-radius:999px;padding:9px 16px;font-weight:900;background:#fff;border:1.5px solid #e5d9a8}
+.methodGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+@media(max-width:640px){.weeklyGrid{grid-template-columns:1fr}.weeklyGrid img{height:200px}.countryPick .chip{flex:1;padding:12px 6px}.pcard{flex-basis:62%;max-width:230px}}
+</style>
 </head>
 <body>
 <div id="topbar">
@@ -228,21 +262,27 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <nav id="scTopNav"><a data-navkey="home" href="#home" onclick="return showPage(0)">الرئيسية</a><a data-navkey="deals" href="#deals" onclick="return showPage(1)">عروض اليوم</a><a data-navkey="xcompare" href="#xcompare" onclick="return showPage(2)">مقارنة الدول</a><a data-navkey="quiz" href="#quiz" onclick="return showPage(3)">اختبار الموبايل</a><a data-navkey="guides" href="#guides" onclick="return showPage(4)">الأدلة</a></nav></header></div>
 <main>
 <div class="page active" id="page-home" data-page="0" data-key="home">
-<div class="hero" id="scHero"><h1 id="scHeroTitle">اختار صح، وادفع أقل</h1><p id="scHeroText">ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على أمازون مصر ونون السعودية والإمارات، بأسعار مسجلة بتاريخ الفحص وقابلة للتغيير.</p><div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></div>
-<section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
-<section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
+<div class="hero" id="scHero"><h1 id="scHeroTitle">قبل ما تشتري.. قارن واختار الأذكى</h1><p class="heroPromise" id="scHeroText">نساعدك تلاقي أفضل منتج لميزانيتك، ونوضحلك المميزات والعيوب والأسعار المسجلة بتاريخ الفحص في مصر والسعودية والإمارات — قبل ما تدفع.</p>
+<p style="font-weight:900;margin:16px 0 0">بتشتري منين؟</p>
+<div class="countryPick" id="markets" role="group" aria-label="اختيار الدولة">
+<button class="chip on" data-m="" onclick="setMarket(this)">كل البلاد</button>
+<button class="chip" data-m="egypt" onclick="setMarket(this)">🇪🇬 مصر · أمازون</button>
+<button class="chip" data-m="saudi" onclick="setMarket(this)">🇸🇦 السعودية · نون</button>
+<button class="chip" data-m="uae" onclick="setMarket(this)">🇦🇪 الإمارات · نون</button>
+</div>
+<div class="heroSearch"><p style="font-weight:900;margin:8px 0 0">بتدور على إيه؟</p>
 <div class="controls">
 <div class="searchWrap"><input id="q" type="search" autocomplete="off" placeholder="ابحث: ايفون، سامسونج، سماعات، بروتين..." oninput="render();scSuggest()" onfocus="scSuggest()"><div id="scSuggest" class="scSuggest" style="display:none"></div></div>
 <select id="cat" onchange="render()"><option value="">كل الفئات</option></select>
 <select id="sort" onchange="render()"><option value="">الأكثر تميزًا</option><option value="plo">السعر: من الأقل</option><option value="phi">السعر: من الأعلى</option><option value="rate">الأعلى تقييمًا</option><option value="value">الأفضل قيمة</option></select>
 <button class="chip" id="wishBtn" onclick="toggleWishOnly(this)">❤ المفضلة</button>
 </div>
-<div class="controls" id="markets">
-<button class="chip on" data-m="" onclick="setMarket(this)">الكل</button>
-<button class="chip" data-m="egypt" onclick="setMarket(this)">مصر</button>
-<button class="chip" data-m="saudi" onclick="setMarket(this)">السعودية</button>
-<button class="chip" data-m="uae" onclick="setMarket(this)">الإمارات</button>
 </div>
+<div class="trustStrip"><span>✓ مميزات وعيوب صريحة</span><span>✓ أسعار بتاريخ الفحص</span><span>✓ تحليل تحريري مش تجربة شخصية</span><span>✓ الشراء والدفع على أمازون أو نون</span></div>
+<div class="scSocial" aria-label="تابعنا على السوشيال ميديا"><a href="https://www.facebook.com/profile.php?id=61598042819460" target="_blank" rel="noopener"><span class="scFbIcon" aria-hidden="true">f</span>تابعنا على فيسبوك</a><a href="https://www.tiktok.com/@smartchoicearabia" target="_blank" rel="noopener"><span class="scTtIcon" aria-hidden="true">♪</span>تابعنا على تيك توك</a><button type="button" class="scInstallBtn" data-sc-install>📲 ثبّت التطبيق</button></div></div>
+<section id="weeklyPick" class="weeklyPick" aria-label="اختيار الأسبوع"></section>
+<section id="cats"><h2>اشتري حسب الفئة</h2><div class="catTiles" id="catTiles"></div></section>
+<section id="products"><h2 id="scProductsTitle">المنتجات</h2><p style="color:#777;font-size:13px;margin:4px 0 10px">بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة.</p>
 <p id="count"></p><div class="grid" id="grid"></div></section>
 </div>
 <div class="page" id="page-deals" data-page="1" data-key="deals">
@@ -261,6 +301,13 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 </div>
 <div class="page" id="page-guides" data-page="4" data-key="guides">
 <section id="guides"><h2>أدلة الشراء</h2><div id="guideList"></div></section>
+<section id="methodology"><h2>منهجيتنا: إزاي بنختار ونرشّح؟</h2>
+<div class="methodGrid">
+<div class="guide"><h3>إزاي بنختار المنتجات؟</h3><p>بنركز على منتجات حقيقية متاحة على أمازون مصر أو نون السعودية والإمارات، وبنراجع الاسم والصورة والسعر والرابط قبل النشر. المنتج الناقص بيانات أساسية (صورة أو سعر أو رابط شراء أو مميزات وعيوب) ما بيظهرش في الترشيحات المميزة ولا اختيار الأسبوع ولا العروض.</p></div>
+<div class="guide"><h3>الأسعار وتاريخها</h3><p>كل سعر معروض مسجل بتاريخ فحصه وقابل للتغيير على المتجر، والسعر النهائي هو اللي يظهر في صفحة المنتج على أمازون أو نون قبل إتمام الشراء. الخصم بيظهر بس لما يكون عندنا سعر قديم مسجل فعلًا، ومش بنخترع خصومات أو تقييمات.</p></div>
+<div class="guide"><h3>تحليل تحريري، مش تجربة شخصية</h3><p>المميزات والعيوب والحكم النهائي تحليل مبني على مواصفات المنتج وبيانات المتجر والتقييمات المسجلة، ومش ادعاء إننا جرّبنا كل منتج بنفسنا. عشان كده بنوضح مين يناسبه المنتج ومين ما يناسبوش.</p></div>
+<div class="guide"><h3>إزاي بنكسب؟</h3><p>بعض روابط الشراء روابط تسويق بالعمولة؛ لو اشتريت من خلالها قد نحصل على عمولة دون أي تكلفة إضافية عليك. بصفتي مشاركًا في أمازون، أكسب من عمليات الشراء المؤهلة. كود EKHTYARAK خاص بنون السعودية والإمارات بس.</p></div>
+</div></section>
 <section id="about"><h2>من نحن</h2><p id="scAboutText">Smart Choice | اختيارك الذكي موقع عربي مستقل يساعدك تختار المنتج المناسب لميزانيتك واستخدامك في مصر والسعودية والإمارات، بمقارنات صريحة للمميزات والعيوب وأدلة شراء عملية.</p></section>
 <section id="faq"><h2>الأسئلة الشائعة</h2>
 <div class="guide"><h3>هل الأسعار نهائية؟</h3><p>أسعار منتجات مصر مسجلة بتاريخ 25 ديسمبر 2026، وأسعار نون السعودية والإمارات بتاريخ 24 ديسمبر 2026، وكلها قابلة للتغيير. السعر النهائي يظهر في صفحة المنتج على أمازون أو نون قبل إتمام الشراء.</p></div>
@@ -304,7 +351,6 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 <button type="button" data-navkey="xcompare" onclick="showPage(2)"><span class="ic">🌍</span>المقارنة</button>
 <button type="button" data-navkey="quiz" onclick="showPage(3)"><span class="ic">📱</span>الاختبار</button>
 <button type="button" data-navkey="guides" onclick="showPage(4)"><span class="ic">📚</span>الأدلة</button>
-<button type="button" data-navkey="admin" id="scAdminNavBtn" onclick="showPage(5)"><span class="ic">🔐</span>التحكم</button>
 </nav>
 <div id="productPage"><div class="ppWrap" id="ppWrap"></div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -322,14 +368,51 @@ const cats=[...new Set(PRODUCTS.map(p=>p.category))];
 document.getElementById('cat').innerHTML='<option value="">كل الفئات</option>'+cats.map(c=>`<option>${c}</option>`).join('');
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(n){return Number(n).toLocaleString('ar-EG',{maximumFractionDigits:2})}
-function copyCode(btn){navigator.clipboard.writeText(window.SC_COUPON||'EKHTYARAK').then(()=>{btn.textContent='تم النسخ ✓';setTimeout(()=>btn.textContent='نسخ الكود',2000)})}
-function setMarket(btn){market=btn.dataset.m;document.querySelectorAll('#markets .chip').forEach(b=>b.classList.toggle('on',b===btn));render();renderDeals()}
+/* ===== قياس النقرات والجودة (2026-12-27) =====
+   أحداث تُرسل إلى dataLayer/gtag إن وُجدا، وتُحفظ عدّادات محلية في متصفح الزائر فقط.
+   لا يوجد معرّف GA4 مضمّن؛ التفعيل الخارجي يحتاج Measurement ID من المالك.
+   روابط الأفلييت لا تُعدَّل أبدًا لأغراض التتبع. */
+function scSource(){try{const u=new URLSearchParams(location.search);return u.get('utm_source')||u.get('source')||(document.referrer?new URL(document.referrer).hostname:'direct')}catch(e){return 'direct'}}
+function scClickId(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function scTrack(event,params){
+ const payload=Object.assign({event:event,click_id:scClickId(),source:scSource(),page:location.hash||'#home',at:new Date().toISOString()},params||{});
+ try{window.dataLayer=window.dataLayer||[];window.dataLayer.push(payload)}catch(e){}
+ try{if(typeof window.gtag==='function')window.gtag('event',event,payload)}catch(e){}
+ try{const k='sc_metrics_v1';const m=JSON.parse(localStorage.getItem(k)||'{}');
+  const key=[event,payload.store||'',payload.country||'',payload.product_id||''].join('|');
+  m[key]=(m[key]||0)+1;m._last=payload;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
+ return payload;
+}
+function scList(v){if(Array.isArray(v))return v.filter(Boolean);return String(v||'').split(/\n|•/).map(x=>x.trim()).filter(Boolean)}
+/* حد جودة أدنى: المنتج الناقص لا يُرشَّح في المميز/العروض/اختيار الأسبوع */
+function scQuality(p){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)&&scList(p.pros).length&&scList(p.cons).length&&p.suitableFor&&p.notSuitableFor&&p.description&&p.specs)}
+function scPriceDate(p){return p.market==='egypt'?'السعر مسجل 25–26 ديسمبر 2026 وقابل للتغيير':'السعر مسجل 24 ديسمبر 2026 وقابل للتغيير'}
+function scVerdict(p){
+ const disc=p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0;
+ if(!p.rating)return 'تحليلنا: راجع العيوب قبل الشراء — لا يوجد تقييم مسجل عندنا';
+ if(p.valueScore>=90&&disc>=30)return 'تحليلنا: قيمة ممتازة مقابل السعر المسجل';
+ if(p.valueScore>=85)return 'تحليلنا: اختيار قوي في فئته حسب بياناتنا';
+ if(p.valueScore>=75)return 'تحليلنا: اختيار جيد لو المميزات دي هي أولويتك';
+ return 'تحليلنا: قارنه بالبدائل قبل ما تقرر';
+}
+function scFinalVerdict(p){
+ const disc=p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0;
+ let base=scVerdict(p)+'.';
+ if(disc)base+=' السعر المسجل أقل من السعر القديم المسجل عندنا بنسبة '+disc+'%، لكن السعر النهائي على المتجر هو الحاسم.';
+ if(p.rating)base+=' التقييم المسجل عندنا ★ '+p.rating+'.';
+ base+=' ده تحليل تحريري من المواصفات والبيانات المسجلة، مش تجربة شخصية للمنتج.';
+ return base;
+}
+
+function copyCode(btn){scTrack('coupon_copy',{store:'noon',country:market||'saudi-uae',coupon:window.SC_COUPON||'EKHTYARAK'});navigator.clipboard.writeText(window.SC_COUPON||'EKHTYARAK').then(()=>{btn.textContent='تم النسخ ✓';setTimeout(()=>btn.textContent='نسخ الكود',2000)})}
+function setMarket(btn){market=btn.dataset.m;try{localStorage.setItem('sc_market',market)}catch(e){}document.querySelectorAll('#markets .chip').forEach(b=>b.classList.toggle('on',b.dataset.m===market));scTrack('country_select',{country:market||'all'});render();renderDeals();if(typeof renderWeeklyPick==='function')renderWeeklyPick()}
+function scRestoreMarket(){try{const m=localStorage.getItem('sc_market');if(['egypt','saudi','uae',''].includes(m)){market=m;document.querySelectorAll('#markets .chip').forEach(b=>b.classList.toggle('on',b.dataset.m===market))}}catch(e){}}
 function toggleWishOnly(btn){wishOnly=!wishOnly;btn.classList.toggle('on',wishOnly);render()}
 function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];localStorage.setItem('sc_wish',JSON.stringify(wish));render()}
 function toggleCmp(id){if(cmp.includes(id))cmp=cmp.filter(x=>x!==id);else if(cmp.length<4)cmp.push(id);else alert('المقارنة لحد 4 منتجات');updateCmp();render()}
 function updateCmp(){const bar=document.getElementById('cmpbar');bar.style.display=cmp.length>=2?'block':'none';document.getElementById('cmpTxt').textContent='اخترت '+cmp.length+' منتجات للمقارنة'}
 function clearCompare(){cmp=[];updateCmp();render()}
-function buyBtn(p){const u=p.noonUrl||p.amazonUrl;return u?`<a class="buy" href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener">اشتري من ${p.noonUrl?'نون':'أمازون'} ${MARKET[p.market]}</a>`:`<span class="buy off">يُفعَّل قريبًا</span>`}
+function buyBtn(p){const u=p.noonUrl||p.amazonUrl;return u?`<a class="buy" href="${esc(u)}" target="_blank" rel="nofollow sponsored noopener" onclick="event.stopPropagation();scTrack('buy_click',{store:'${p.noonUrl?'noon':'amazon'}',country:'${p.market}',product_id:${p.id},product_name:${JSON.stringify(p.name)}})">اشتري من ${p.noonUrl?'نون':'أمازون'} ${MARKET[p.market]}</a>`:`<span class="buy off">يُفعَّل قريبًا</span>`}
 function ratingHtml(p){return p.rating?('★ '+p.rating):'★ تقييم غير مسجل'}
 function priceNote(p){return p.amazonUrl?'<div style="color:#777;font-size:12px">السعر مسجل بتاريخ 24–26 ديسمبر 2026 وقابل للتغيير — شوف السعر النهائي على أمازون</div>':''}
 function alertBtn(p,label){return p.amazonUrl?'':`<button onclick="priceAlert(${p.id})">${hasAlert(p.id)?'🔔 التنبيه مفعّل':label}</button>`}
@@ -346,19 +429,25 @@ document.addEventListener('click',e=>{const b=document.getElementById('scSuggest
 
 window.scCatGroup=null;
 const SC_TILES=[['إلكترونيات',['موبايلات','سماعات','لابتوبات','تابلت','ساعات ذكية','جيمنج','أجهزة منزلية']],['موبايلات',['موبايلات']],['سماعات',['سماعات']],['ساعات ذكية',['ساعات ذكية']],['مكياج وجمال',['مكياج وجمال']],['كرياتين وبروتين',['كرياتين ولياقة','بروتين ومكملات','مكملات رياضية']],['عناية شخصية',['عناية شخصية']],['المنزل',['المنزل']],['مطبخ',['مطبخ']],['أجهزة منزلية',['أجهزة منزلية']],['جيمنج وألعاب',['جيمنج','ألعاب']],['لابتوبات وتابلت',['لابتوبات','تابلت']],['إكسسوارات',['إكسسوارات']],['لبس نسائي',['ملابس نسائية','لبس نسائي','أزياء نسائية']],['عطور',['عطور','عطور نسائية']],['حنة وعناية',['حنة','حنة وعناية','حنة وعناية بنات']],['أطفال ورضع',['أطفال ورضع']],['ملابس رجالية',['ملابس رجالية']],['رياضة ولياقة',['رياضة ولياقة']],['إكسسوارات سيارات',['إكسسوارات سيارات']],['كل المنتجات',null]];
-function renderCatTiles(){const box=document.getElementById('catTiles');if(!box)return;box.innerHTML=SC_TILES.map(function(t,i){const cats=t[1];const list=cats?PRODUCTS.filter(p=>cats.includes(p.category)):PRODUCTS;if(!list.length)return '';const img=(list.find(p=>p.imageUrl)||{}).imageUrl||'';return '<button class="catTile" onclick="pickCat('+i+',this)"><img src="'+esc(img)+'" alt="'+esc(t[0])+'" loading="lazy"><span>'+esc(t[0])+'</span><small>'+list.length+' منتج</small></button>'}).join('')}
-window.pickCat=function(i,el){window.scCatGroup=SC_TILES[i][1];document.querySelectorAll('.catTile').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');document.getElementById('cat').value='';document.getElementById('scProductsTitle').textContent=SC_TILES[i][0];render();var firstRow=document.querySelector('.catRowSec');(firstRow||document.getElementById('products')).scrollIntoView({behavior:'smooth'})};
+function renderCatTiles(){const box=document.getElementById('catTiles');if(!box)return;box.innerHTML=SC_TILES.map(function(t,i){const cats=t[1];const list=cats?PRODUCTS.filter(p=>cats.includes(p.category)):PRODUCTS;if(!list.length)return '';const img=(list.find(p=>p.imageUrl)||{}).imageUrl||'';return '<button class="catTile" onclick="pickCat('+i+',this)"><img src="'+esc(img)+'" alt="'+esc(t[0])+'" loading="lazy" decoding="async"><span>'+esc(t[0])+'</span><small>'+list.length+' منتج</small></button>'}).join('')}
+window.pickCat=function(i,el){/* اختيار الدولة محفوظ ويستمر مع التصفح */window.scCatGroup=SC_TILES[i][1];document.querySelectorAll('.catTile').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');document.getElementById('cat').value='';document.getElementById('scProductsTitle').textContent=SC_TILES[i][0];render();var firstRow=document.querySelector('.catRowSec');(firstRow||document.getElementById('products')).scrollIntoView({behavior:'smooth'})};
 
 
 function cardHtml(p){
  const disc=p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0;
+ const pros=scList(p.pros).slice(0,2),cons=scList(p.cons).slice(0,1);
  return `<article class="pcard" onclick="detail(${p.id})"><button class="heartBtn" onclick="event.stopPropagation();toggleWish(${p.id})" aria-label="مفضلة">${wish.includes(p.id)?'❤':'♡'}</button>
- <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">
+ <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
  <span class="mkt">${MARKET[p.market]}</span>
  <h4>${esc(p.name)}</h4>
+ <div class="verdict">${esc(scVerdict(p))}</div>
  <div class="stars">${p.rating?('★ '+p.rating):'★ تقييم غير مسجل'} <span style="color:#888">· قيمة ${p.valueScore}/100</span></div>
  <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span></div>
- ${p.oldPrice&&disc?`<div><span class="old">${fmt(p.oldPrice)}</span> <span class="disc">خصم ${disc}%</span></div>`:''}
+ ${p.oldPrice&&disc?`<div><span class="old">${fmt(p.oldPrice)}</span> <span class="disc">خصم ${disc}% من السعر القديم المسجل</span></div>`:''}
+ <div class="priceDate">${scPriceDate(p)}</div>
+ ${pros.length?`<ul class="pcPros">${pros.map(x=>`<li>✓ ${esc(x)}</li>`).join('')}</ul>`:''}
+ ${cons.length?`<ul class="pcCon">${cons.map(x=>`<li>⚠ ${esc(x)}</li>`).join('')}</ul>`:''}
+ <div class="cardBtns">${buyBtn(p)}<button type="button" class="detailsBtn" onclick="event.stopPropagation();detail(${p.id})">اعرف هل يناسبك</button></div>
  </article>`;
 }
 const SC_ROW_ORDER=['موبايلات','ساعات ذكية','سماعات','ملابس نسائية','عطور نسائية','حنة وعناية بنات','مكياج وجمال','عناية شخصية','كرياتين ولياقة','بروتين ومكملات','مكملات رياضية','أجهزة منزلية','مطبخ','المنزل','إكسسوارات','جيمنج','ألعاب','لابتوبات','تابلت','أطفال ورضع','ملابس رجالية','رياضة ولياقة','إكسسوارات سيارات'];
@@ -369,9 +458,9 @@ function render(){
  if(sort==='phi')list.sort((a,b)=>b.price*RATE[b.currency]-a.price*RATE[a.currency]);
  if(sort==='rate')list.sort((a,b)=>(b.rating||0)-(a.rating||0));
  if(sort==='value')list.sort((a,b)=>b.valueScore-a.valueScore);
- document.getElementById('count').textContent=list.length+' منتج';
+ document.getElementById('count').textContent=list.length+' منتج'+(market?' · '+MARKET[market]+' بس':'');
  const grid=document.getElementById('grid');
- if(!list.length){grid.className='grid';grid.innerHTML='<p>لا توجد منتجات مطابقة.</p>';return}
+ if(!list.length){grid.className='grid';grid.innerHTML='<p>لا توجد منتجات مطابقة'+(market?' في '+MARKET[market]+' — جرّب كل البلاد: <button class="chip" onclick="setMarket(document.querySelector(\'#markets .chip\'))">الكل</button>':'.')+'</p>';return}
  if(q||wishOnly){grid.className='grid';grid.innerHTML=list.map(cardHtml).join('');return}
  grid.className='';
  const groups={};list.forEach(p=>{(groups[p.category]=groups[p.category]||[]).push(p)});
@@ -389,6 +478,7 @@ window.scAddComment=function(id){
 window.closeProduct=function(){document.getElementById('productPage').classList.remove('open');document.body.style.overflow='';if(location.hash.startsWith('#product-'))history.replaceState(null,'','#home')};
 function detail(id,keepScroll){
  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+ if(!keepScroll)scTrack('product_view',{store:p.noonUrl?'noon':'amazon',country:p.market,product_id:p.id,product_name:p.name});
  const similar=PRODUCTS.filter(x=>x.id!==p.id&&x.category===p.category).sort((a,b)=>((b.market===p.market)-(a.market===p.market))||(b.valueScore-a.valueScore)).slice(0,10);
  const cmpList=[p].concat(similar.filter(x=>x.market===p.market).slice(0,3));
  const cheapest=cmpList.reduce((a,b)=>b.price<a.price?b:a,cmpList[0]);
@@ -407,6 +497,11 @@ function detail(id,keepScroll){
  ${buyBtn(p)}
  <div class="row" style="margin-top:10px"><button onclick="toggleWish(${p.id});detail(${p.id},true)">${wish.includes(p.id)?'❤ في المفضلة':'♡ مفضلة'}</button><button onclick="toggleCmp(${p.id})">${cmp.includes(p.id)?'✓ في المقارنة':'قارن'}</button>${waBtn(p)}</div>
  <div class="row" style="margin-top:8px">${alertBtn(p,'🔔 نبّهني عند نزول السعر')}</div>
+ <div class="shareRow">${waBtn(p)}${fbBtn(p)}</div>
+ <div class="ppBox verdictBox"><h3>رأينا النهائي — تحليل تحريري</h3>
+ <p>${esc(scFinalVerdict(p))}</p>
+ <p><b>مين يشتريه؟</b> ${esc(p.suitableFor)}<br><b>مين ما يشتريهوش؟</b> ${esc(p.notSuitableFor)}</p>
+ <p style="color:#777;font-size:13px">${scPriceDate(p)} — شوف السعر النهائي على ${p.noonUrl?'نون':'أمازون'} قبل الشراء.</p></div>
  <div class="ppBox"><h3>وصف المنتج</h3><p>${esc(p.description)}</p>
  <h3>المواصفات</h3><p>${esc(p.specs).replace(/\n/g,'<br>')}</p>
  <h3>المميزات</h3><p>${esc(p.pros).replace(/\n/g,'<br>')}</p>
@@ -429,7 +524,7 @@ function detail(id,keepScroll){
  if(!keepScroll)pp.scrollTop=0;
  history.replaceState(null,'','#product-'+p.id);
 }
-function showCompare(){const ps=cmp.map(id=>PRODUCTS.find(p=>p.id===id));
+function showCompare(){const ps=cmp.map(id=>PRODUCTS.find(p=>p.id===id));scTrack('comparison_open',{country:market||'all',product_id:cmp.join(',')});
  const rows=[['المنتج',p=>esc(p.name)],['السوق',p=>MARKET[p.market]],['السعر',p=>fmt(p.price)+' '+CUR[p.currency]],['التقييم',p=>ratingHtml(p)],['القيمة',p=>p.valueScore+'/100'],['المواصفات',p=>esc(p.specs).replace(/\n/g,'<br>')],['المميزات',p=>esc(p.pros).replace(/\n/g,'<br>')],['العيوب',p=>esc(p.cons).replace(/\n/g,'<br>')],['الشراء',p=>buyBtn(p)]];
  document.getElementById('sheet').innerHTML=`<button class="close" onclick="closeModal()">×</button><h2>مقارنة المنتجات</h2><div style="overflow:auto"><table>`+rows.map(r=>`<tr><th>${r[0]}</th>${ps.map(p=>`<td>${r[1](p)}</td>`).join('')}</tr>`).join('')+'</table></div>';
  document.getElementById('modal').classList.add('open');}
@@ -441,16 +536,42 @@ addEventListener('scroll',()=>{topbar.classList.toggle('hidden',scrollY>4)},{pas
 
 /* ===== عروض اليوم + واتساب + تنبيه السعر + اختبار الموبايل ===== */
 const SITE_URL='https://smartchoicearabia.smartchoice.workers.dev/';
-function waBtn(p){const t='شوف المنتج ده على Smart Choice | اختيارك الذكي: '+p.name+' بسعر '+fmt(p.price)+' '+CUR[p.currency]+' ('+MARKET[p.market]+') '+SITE_URL;return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">💬 شارك واتساب</a>`}
+function productShareUrl(p){return SITE_URL+'#product-'+p.id}
+function waBtn(p){const t='بفكر أشتري المنتج ده، إيه رأيك؟ '+p.name+' بسعر مسجل '+fmt(p.price)+' '+CUR[p.currency]+' ('+MARKET[p.market]+') — شوف مواصفاته ومميزاته وعيوبه على Smart Choice: '+productShareUrl(p);return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" onclick="scTrack('share_click',{channel:'whatsapp',country:'${p.market}',product_id:${p.id}})">💬 شارك واتساب</a>`}
+function fbBtn(p){return `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productShareUrl(p))}" target="_blank" rel="noopener" onclick="scTrack('share_click',{channel:'facebook',country:'${p.market}',product_id:${p.id}})">شارك فيسبوك</a>`}
+
+/* ===== اختيار الأسبوع: منتج حقيقي من الكتالوج يجتاز حد الجودة ===== */
+function renderWeeklyPick(){
+ const el=document.getElementById('weeklyPick');if(!el)return;
+ const pool=PRODUCTS.filter(x=>scQuality(x)&&(!market||x.market===market));
+ const p=(!market||market==='uae'?PRODUCTS.find(x=>x.id===76&&scQuality(x)):null)||pool.slice().sort((a,b)=>(b.valueScore+(b.oldPrice>b.price?20:0))-(a.valueScore+(a.oldPrice>a.price?20:0)))[0];
+ if(!p){el.style.display='none';return}
+ el.style.display='';
+ const alt=PRODUCTS.filter(x=>x.id!==p.id&&x.category===p.category&&x.market===p.market&&scQuality(x)&&x.price<p.price).sort((a,b)=>b.valueScore-a.valueScore)[0];
+ const disc=p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0;
+ el.innerHTML=`<span class="weeklyBadge">⭐ اختيار الأسبوع من Smart Choice</span>
+ <div class="weeklyGrid" style="margin-top:14px">
+ <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+ <div><h2 style="margin:0 0 6px">${esc(p.name)}</h2>
+ <p style="margin:0;color:#555">${MARKET[p.market]} · ${esc(p.category)} · ${p.rating?('★ '+p.rating):'تقييم غير مسجل'} · قيمة مقابل سعر ${p.valueScore}/100</p>
+ <p><span class="price" style="font-size:26px">${fmt(p.price)} ${CUR[p.currency]}</span> ${disc?`<span class="old">${fmt(p.oldPrice)}</span> <span class="disc">خصم ${disc}% من السعر القديم المسجل</span>`:''}</p>
+ <p class="priceDate">${scPriceDate(p)} — السعر النهائي على المتجر قبل الشراء+(p.noonUrl?'، وكود EKHTYARAK لنون السعودية والإمارات':'')+.</p>
+ <p><b>ليه اخترناه؟</b> ${esc(scList(p.pros).join('، '))}.<br><b>مين يناسبه؟</b> ${esc(p.suitableFor)}.<br><b>إيه عيبه؟</b> ${esc(scList(p.cons).join('، '))} — ومش مناسب لـ${esc(p.notSuitableFor)}.</p>
+ ${buyBtn(p)}
+ <div class="shareRow"><button type="button" class="detailsBtn" onclick="detail(${p.id})">اعرف هل يناسبك</button>${waBtn(p)}${fbBtn(p)}</div>
+ ${alt?`<p style="color:#555">بديل أرخص من نفس الفئة: <button type="button" class="chip" onclick="detail(${alt.id})">${esc(alt.name)} — ${fmt(alt.price)} ${CUR[alt.currency]}</button></p>`:''}
+ <p style="color:#777;font-size:12px">الاختيار تحليل تحريري من بياناتنا المسجلة، مش تجربة شخصية. رابط تسويق بالعمولة دون تكلفة إضافية عليك.</p>
+ </div></div>`;
+}
 function discPct(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
 function renderDeals(){
  const el=document.getElementById('dealGrid');if(!el)return;
  document.getElementById('dealDate').textContent='أكبر الخصومات من أسعار نون المسجلة عندنا — بتاريخ '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(market?' · سوق '+MARKET[market]:' · كل الأسواق')+'. الأسعار قابلة للتغيير على نون.';
- const list=PRODUCTS.filter(p=>(!market||p.market===market)&&!p.amazonUrl&&discPct(p)>0)
+ const list=PRODUCTS.filter(p=>(!market||p.market===market)&&!p.amazonUrl&&discPct(p)>0&&scQuality(p))
   .sort((a,b)=>(discPct(b)+b.rating*4)-(discPct(a)+a.rating*4)).slice(0,8);
  el.innerHTML=list.map(p=>`<article class="card">
  <span class="badge">${MARKET[p.market]} · ${esc(p.category)}</span> <span class="dealBadge">خصم ${discPct(p)}%</span>
- <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">
+ <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
  <h3>${esc(p.name)}</h3>
  <div class="stars">★ ${p.rating} <span style="color:#888">· قيمة مقابل سعر ${p.valueScore}/100</span></div>
  <div><span class="price">${fmt(p.price)} ${CUR[p.currency]}</span> <span class="old">${fmt(p.oldPrice)}</span></div>
@@ -498,7 +619,7 @@ function quizShow(){const box=document.getElementById('quizBox');if(!box)return;
 function quizPick(v){quizAns.push(v);quizStep++;quizShow()}
 function quizResult(){const box=document.getElementById('quizBox');
  const mkt=quizAns[0],bud=quizAns[1],use=quizAns[2],brand=quizAns[3],stor=quizAns[4];
- const phones=PRODUCTS.filter(p=>p.category==='موبايلات');
+ const phones=PRODUCTS.filter(p=>p.category==='موبايلات'&&scQuality(p));
  const scored=phones.map(p=>{let sc=p.valueScore+p.rating*5;const egp=p.price*RATE[p.currency];
   if(p.market===mkt)sc+=60;
   if(bud==='low')sc+=egp<15000?40:egp<40000?10:-30;
@@ -514,13 +635,13 @@ function quizResult(){const box=document.getElementById('quizBox');
   return {p:p,sc:sc}}).sort((a,b)=>b.sc-a.sc).slice(0,3);
  box.innerHTML='<h3>🎯 ترشيحاتنا ليك</h3>'+scored.map((x,i)=>`<div class="card" style="margin:10px 0;text-align:right">
   <span class="badge">${i===0?'⭐ الأنسب ليك · ':''}${MARKET[x.p.market]}</span>
-  <img src="${esc(x.p.imageUrl)}" alt="${esc(x.p.name)}" loading="lazy"><h3>${esc(x.p.name)}</h3>
+  <img src="${esc(x.p.imageUrl)}" alt="${esc(x.p.name)}" loading="lazy" decoding="async"><h3>${esc(x.p.name)}</h3>
   <div class="stars">★ ${x.p.rating} · قيمة ${x.p.valueScore}/100</div>
   <div><span class="price">${fmt(x.p.price)} ${CUR[x.p.currency]}</span></div>
   ${buyBtn(x.p)}<div class="row" style="margin-top:8px"><button onclick="detail(${x.p.id})">التفاصيل</button>${waBtn(x.p)}</div></div>`).join('')+
   '<button class="bigBtn" onclick="quizStart()">↺ اعمل الاختبار تاني</button>'+
   '<p style="font-size:13px">الترشيح من موبايلاتنا الحالية في مصر والسعودية والإمارات، والأسعار قابلة للتغيير على أمازون مصر ونون.</p>';}
-renderDeals();quizStart();
+scRestoreMarket();renderWeeklyPick();renderDeals();quizStart();
 /* ===== مقارنة الأسعار بين الدول ===== */
 const XCOMPARE=[
  {title:'Sony DualSense يد تحكم PS5 — أبيض',exact:true,ids:[40,56,61]},
@@ -545,7 +666,7 @@ function renderXCompare(){
    <div><b>${MARKET[p.market]}</b>${egp(p)===min?' <span class="dealBadge">الأرخص هنا</span>':''}<br>
    <span class="xcPrice">${fmt(p.price)} ${CUR[p.currency]}</span><br>
    <span class="xcEgp">≈ ${fmt(Math.round(egp(p)))} جنيه تقريبًا · ${ratingHtml(p)}</span></div>
-   ${(p.noonUrl||p.amazonUrl)?`<a class="xcBuy" href="${esc(p.noonUrl||p.amazonUrl)}" target="_blank" rel="nofollow sponsored noopener">اشتري</a>`:`<span class="xcOff">يُفعَّل قريبًا</span>`}
+   ${(p.noonUrl||p.amazonUrl)?`<a class="xcBuy" href="${esc(p.noonUrl||p.amazonUrl)}" target="_blank" rel="nofollow sponsored noopener" onclick="scTrack('buy_click',{store:'${p.noonUrl?'noon':'amazon'}',country:'${p.market}',product_id:${p.id},section:'xcompare'})">اشتري</a>`:`<span class="xcOff">يُفعَّل قريبًا</span>`}
   </div>`).join('');
   const img=ps[0]?`<img src="${esc(ps[0].imageUrl)}" alt="${esc(g.title)}" loading="lazy" style="width:100%;height:150px;object-fit:contain">`:'';
   return `<article class="xcCard">${img}<span class="badge">${g.exact?'نفس المنتج':'موديلات قريبة'}</span><h3>${esc(g.title)}</h3>${g.note?`<p class="xcNote">${esc(g.note)}</p>`:''}${rows}</article>`;
@@ -764,7 +885,7 @@ function showPage(n){
 "use strict";
 var AUTH_KEY='sc_admin_auth_v1',STATE_KEY='sc_admin_state_v1',SESSION_KEY='sc_admin_unlocked';
 window.SC_COUPON='EKHTYARAK';
-var DEFAULT_SETTINGS={siteName:'Smart Choice',tagline:'اختيارك الذكي',heroTitle:'اختار صح، وادفع أقل',heroText:'ترشيحات ومقارنات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، بأسعار موثقة بتاريخ الفحص وقابلة للتغيير.',productsTitle:'المنتجات',couponText:'كود خصم نون — يشتغل على نون السعودية والإمارات:',footerText:'الأسعار بتاريخ 24 ديسمبر 2026 وقابلة للتغيير.',aboutText:'Smart Choice | اختيارك الذكي موقع عربي مستقل يساعدك تختار المنتج المناسب لميزانيتك واستخدامك في مصر والسعودية والإمارات، بمقارنات صريحة للمميزات والعيوب وأدلة شراء عملية.',theme:{bg:'#fffdf4',surface:'#ffffff',text:'#222222',muted:'#555555',accent:'#facc15',accent2:'#d97706',border:'#f0e3b2',coupon:'#ffe98a',header:'#fffdf4',footer:'#fff8d6'},font:'system',fontSize:16,lineHeight:1.7,heroSize:32,radius:18,cardMin:240,imgH:200,maxW:1200,shadow:true,compact:false,layout:{coupon:true,hero:true,topNav:true,bottomNav:true,assistant:true,footer:true,deals:true,xcompare:true,quiz:true,guides:true}};
+var DEFAULT_SETTINGS={siteName:'Smart Choice',tagline:'اختيارك الذكي',heroTitle:'قبل ما تشتري.. قارن واختار الأذكى',heroText:'نساعدك تلاقي أفضل منتج لميزانيتك، ونوضحلك المميزات والعيوب والأسعار المسجلة بتاريخ الفحص في مصر والسعودية والإمارات — قبل ما تدفع.',productsTitle:'المنتجات',couponText:'كود خصم نون — يشتغل على نون السعودية والإمارات:',footerText:'الأسعار بتاريخ 24 ديسمبر 2026 وقابلة للتغيير.',aboutText:'Smart Choice | اختيارك الذكي موقع عربي مستقل يساعدك تختار المنتج المناسب لميزانيتك واستخدامك في مصر والسعودية والإمارات، بمقارنات صريحة للمميزات والعيوب وأدلة شراء عملية.',theme:{bg:'#fffdf4',surface:'#ffffff',text:'#222222',muted:'#555555',accent:'#facc15',accent2:'#d97706',border:'#f0e3b2',coupon:'#ffe98a',header:'#fffdf4',footer:'#fff8d6'},font:'system',fontSize:16,lineHeight:1.7,heroSize:32,radius:18,cardMin:240,imgH:200,maxW:1200,shadow:true,compact:false,layout:{coupon:true,hero:true,topNav:true,bottomNav:true,assistant:true,footer:true,deals:true,xcompare:true,quiz:true,guides:true}};
 var SETTINGS=JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),PAGES=[];
 var DEFAULTS={products:JSON.parse(JSON.stringify(PRODUCTS)),guides:JSON.parse(JSON.stringify(GUIDES)),coupon:'EKHTYARAK',settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),pages:[]};
 var editingProduct=null,editingGuide=null,editingPage=null,currentTab='stats';
@@ -775,7 +896,7 @@ function validUrl(u){return !u||/^https?:\/\//i.test(u)||/^data:image\//i.test(u
 function applyCoupon(){document.querySelectorAll('.scCoupon').forEach(function(e){e.textContent=window.SC_COUPON})}
 function renderGuides(){var el=$('guideList');if(el)el.innerHTML=GUIDES.map(function(g){return '<article class="guide"><span class="badge">'+esc(g.category)+' · '+Number(g.readMinutes||1)+' دقائق</span><h3>'+esc(g.title)+'</h3><p>'+esc(g.excerpt)+'</p><details><summary>اقرأ الدليل كاملًا</summary><p>'+esc(g.body)+'</p></details></article>'}).join('')||'<p>لا توجد أدلة.</p>'}
 function refreshCats(){var sel=$('cat');if(!sel)return;var v=sel.value;var cs=[...new Set(PRODUCTS.map(function(p){return p.category}).filter(Boolean))];sel.innerHTML='<option value="">كل الفئات</option>'+cs.map(function(c){return '<option'+(c===v?' selected':'')+'>'+esc(c)+'</option>'}).join('')}
-function refreshSite(){renderCatTiles();applySettings();renderCustomPages();refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
+function refreshSite(){renderCatTiles();if(typeof renderWeeklyPick==='function')renderWeeklyPick();applySettings();renderCustomPages();refreshCats();applyCoupon();renderGuides();if(typeof render==='function')render();if(typeof renderDeals==='function')renderDeals();if(typeof renderXCompare==='function')renderXCompare()}
 function saveState(note){try{localStorage.setItem(STATE_KEY,JSON.stringify({products:PRODUCTS,guides:GUIDES,coupon:window.SC_COUPON,settings:SETTINGS,pages:PAGES,updatedAt:new Date().toISOString()}));refreshSite();renderAdmin();msg(note||'✓ اتحفظ التعديل على جهازك. صدّر JSON للنشر لكل الزوار.')}catch(e){msg('تعذر الحفظ: مساحة المتصفح ممتلئة أو الحفظ محظور.')}}
 function loadState(){try{var st=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(st&&Array.isArray(st.products)&&Array.isArray(st.guides)){PRODUCTS=st.products;GUIDES=st.guides;window.SC_COUPON=String(st.coupon||'EKHTYARAK');if(st.settings)SETTINGS=mergeSettings(st.settings);if(Array.isArray(st.pages))PAGES=st.pages}}catch(e){}}
 loadState();try{refreshSite()}catch(e){}
