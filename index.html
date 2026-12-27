@@ -8895,5 +8895,569 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 21: exact-budget tool, competitiveness alerts,
+   seasonal picks, dynamic Open Graph, one next step after comparisons =====
+   Simplicity first: no new home sections; two light footer links, one
+   internal diagnosis section, and one clear next step at the end of an
+   existing comparison / versus page.
+   Honesty rules:
+   - Exact budget means recorded price <= the entered amount. Prices are
+     dated and can change; shipping/fees are not included unless the store
+     says so at checkout. If nothing fits, the closest above is labelled
+     as over budget, never as fitting.
+   - Competitiveness alerts are an internal recorded-data signal only:
+     a same-market/category alternative (same subcategory preferred) with
+     a materially higher recorded score at no more than 105% of the price.
+     This does not prove lost sales; it tells the owner what to review.
+   - Seasonal picks come only from quality-gated catalog products whose
+     recorded category/subcategory/name/suitable-for text matches a
+     declared seasonal slot. Empty slots/markets stay empty.
+   - Open Graph tags are updated in the loaded page for product, model,
+     comparison, versus, exact-budget and seasonal hashes. Important
+     limit: the part after # is not sent to the server and many social
+     crawlers read only the initial HTML without running JavaScript, so
+     a shared hash link may still preview with the site's generic title,
+     description and image. Dynamic OG helps in-page/tab/share clients
+     that read the live DOM; it is not a guarantee of a rich preview.
+     A guaranteed preview needs prerendered/static pages later.
+   - EKHTYARAK is noon Saudi Arabia + UAE only, never Amazon Egypt.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. */
+(function(){
+'use strict';
+var ROOT=(typeof window!=='undefined')?window:globalThis;
+function $(id){return document.getElementById(id)}
+function esc21(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return +p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR21={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+var MARKET_CUR={egypt:'EGP',saudi:'SAR',uae:'AED'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR21[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(Math.round(v*100)/100)+' '+CUR[cur]}catch(e){return Math.round(v*100)/100+' '+(CUR21[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){
+ var u=p.noonUrl||p.amazonUrl||'#product-'+p.id;
+ return '<a href="'+esc21(u)+'" target="_blank" rel="nofollow sponsored noopener">اشتري من المتجر</a>';}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function quality(p){try{return scQuality(p)}catch(e){
+ return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)
+  &&list(p.pros).length&&list(p.cons).length&&p.suitableFor&&p.notSuitableFor
+  &&p.description&&p.specs);}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function isSupplement(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')}
+function supplementNote(p){return isSupplement(p)?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc21(p.imageUrl)+'" alt="'+esc21(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc21(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc21(price(p))+'</b> <span>'+esc21(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc21(MKT[p.market]||p.market)+' · '+esc21(p.category||'')+'</p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc21(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ '+esc21(mainCon(p))+'</p>'
+  +(extra||'')+supplementNote(p)+buy(p)+'</article>';
+}
+function categoriesFor(market){
+ var out=[];
+ prods().forEach(function(p){
+  if(p.market===market&&quality(p)&&out.indexOf(p.category)<0)out.push(p.category);
+ });
+ return out.sort();
+}
+
+/* ---------- 1) Exact-budget tool ---------- */
+function exactBudget(amount,market,category,limit){
+ amount=+amount;
+ var base={amount:amount,market:market,category:category||'',currency:MARKET_CUR[market]||'EGP',
+  count:0,items:[],best:null,remaining:null,closestAbove:null,valid:amount>0&&!!MKT[market]};
+ if(!base.valid)return base;
+ var group=prods().filter(function(p){
+  return quality(p)&&p.market===market&&(!category||p.category===category);
+ });
+ var fits=group.filter(function(p){return p.price<=amount})
+  .sort(function(a,b){return score(b)-score(a)||a.price-b.price});
+ base.count=fits.length;
+ base.items=fits.slice(0,limit||6);
+ base.best=base.items[0]||null;
+ base.remaining=base.best?Math.round((amount-base.best.price)*100)/100:null;
+ if(!base.best){
+  base.closestAbove=group.filter(function(p){return p.price>amount})
+   .sort(function(a,b){return a.price-b.price||score(b)-score(a)})[0]||null;
+ }
+ return base;
+}
+var exactState={amount:10000,market:'egypt',category:'موبايلات'};
+function renderExactBudget(root){
+ if(!root)return;
+ var cats=categoriesFor(exactState.market);
+ if(exactState.category&&cats.indexOf(exactState.category)<0)exactState.category='';
+ var r=exactBudget(exactState.amount,exactState.market,exactState.category,6);
+ var marketBtns=Object.keys(MKT).map(function(m){
+  return '<button type="button" class="r21Btn'+(exactState.market===m?' on':'')
+   +'" onclick="scR21ExactMarket(\''+m+'\')">'+MKT[m]+'</button>';
+ }).join(' ');
+ var catSelect='<select id="r21Category" onchange="scR21ExactCategory(this.value)">'
+  +'<option value=""'+(!exactState.category?' selected':'')+'>كل الفئات</option>'
+  +cats.map(function(c){return '<option value="'+esc21(c)+'"'
+   +(c===exactState.category?' selected':'')+'>'+esc21(c)+'</option>'}).join('')+'</select>';
+ var body='';
+ if(!r.valid){
+  body='<p class="r11Note">اكتب مبلغ أكبر من صفر عشان نحسب لك أفضل اختيار تحته.</p>';
+ }else if(r.best){
+  body='<p class="r11Note">لقينا <b>'+r.count+'</b> منتج ببيانات كاملة بسعر مسجل '
+   +'لا يتجاوز <b>'+esc21(money(r.amount,r.currency))+'</b>'
+   +(r.category?' في '+esc21(r.category):'')+' — '+MKT[r.market]
+   +'. الأفضل عندنا يسيب لك <b>'+esc21(money(r.remaining,r.currency))
+   +'</b> من الميزانية قبل الشحن وأي رسوم على المتجر.</p>'
+   +'<div class="r11Grid">'+r.items.map(function(p,i){
+     var left=Math.round((r.amount-p.price)*100)/100;
+     return card(p,'<p class="r11Meta"><b>'+(i===0?'⭐ أفضل اختيار تحت الميزانية':'اختيار إضافي')
+      +'</b> · يتبقى '+esc21(money(left,r.currency))+' من المبلغ.</p>');
+    }).join('')+'</div>';
+ }else{
+  body='<p class="r11Note">لا يوجد منتج ببيانات كاملة تحت '
+   +esc21(money(r.amount,r.currency))+(r.category?' في '+esc21(r.category):'')
+   +' — '+MKT[r.market]+' حاليًا، فمش هنقول إن حاجة أغلى مناسبة لميزانيتك.</p>'
+   +(r.closestAbove?'<div class="r11Grid">'+card(r.closestAbove,
+     '<p class="r11Meta"><b>⚠ أقرب اختيار فوق الميزانية</b> بفرق '
+     +esc21(money(r.closestAbove.price-r.amount,r.currency))
+     +' — ده خارج المبلغ اللي كتبته.</p>')+'</div>':'');
+ }
+ root.innerHTML='<h2>🎯 ميزانيتك بالضبط كام؟</h2>'
+  +'<p class="r11Note">اكتب المبلغ واختار البلد والفئة، وهنرتب أفضل منتجات ببيانات كاملة '
+  +'سعرها المسجل تحت المبلغ ده، مع اللي هيتبقى. السعر مسجل وقابل للتغيير، '
+  +'والشحن والرسوم النهائية على المتجر.</p>'
+  +'<p>'+marketBtns+'</p>'
+  +'<p><label>المبلغ ('+CUR21[MARKET_CUR[exactState.market]]+') '
+  +'<input id="r21Amount" type="number" min="1" step="any" inputmode="decimal" value="'
+  +esc21(exactState.amount)+'"></label> '+catSelect
+  +' <button type="button" class="r21Btn on" onclick="scR21ExactCalc()">احسب</button></p>'
+  +body
+  +'<p class="r11Note">ملحوظة مشاركة: عنوان وصورة المعاينة بيتحدثوا داخل الصفحة، '
+  +'لكن بعض تطبيقات المشاركة بتقرأ نسخة الموقع العامة قبل تشغيل الصفحة، '
+  +'فممكن تظهر المعاينة العامة بدل معاينة الرابط المحدد.</p>'
+  +couponNote();
+}
+
+/* ---------- 2) Internal competitiveness alerts ---------- */
+var COMPETITIVENESS={minScoreGap:10,maxPriceRatio:1.05};
+function competitivenessAlerts(limit){
+ var groups={};
+ prods().filter(quality).forEach(function(p){
+  var key=p.market+'|'+p.category;
+  if(!groups[key])groups[key]=[];
+  groups[key].push(p);
+ });
+ var alerts=[];
+ Object.keys(groups).forEach(function(key){
+  var group=groups[key];
+  group.forEach(function(p){
+   if(!p.subcategory)return;
+   var pool=group.filter(function(x){
+    return x.id!==p.id&&x.subcategory===p.subcategory;
+   });
+   var alt=pool.filter(function(x){
+    return x.price<=p.price*COMPETITIVENESS.maxPriceRatio
+     &&score(x)-score(p)>=COMPETITIVENESS.minScoreGap;
+   }).sort(function(a,b){return score(b)-score(a)||a.price-b.price})[0];
+   if(!alt)return;
+   alerts.push({product:p,alternative:alt,scoreGap:Math.round((score(alt)-score(p))*10)/10,
+    priceDiff:Math.round((alt.price-p.price)*100)/100,
+    sameSubcategory:!!(p.subcategory&&alt.subcategory===p.subcategory)});
+  });
+ });
+ alerts.sort(function(a,b){return b.scoreGap-a.scoreGap||a.priceDiff-b.priceDiff});
+ return {total:alerts.length,items:alerts.slice(0,limit||20),
+  rule:'بديل نفس البلد والفئة والفئة الفرعية أعلى في درجتنا المسجلة بـ'
+   +COMPETITIVENESS.minScoreGap+' نقطة على الأقل وسعره المسجل لا يتجاوز 105% من سعر المنتج'};
+}
+function competitivenessHtml(){
+ var r=competitivenessAlerts(20);
+ var rows=r.items.map(function(x){
+  var p=x.product,a=x.alternative;
+  return '<li><b><a href="#product-'+p.id+'">'+esc21(p.name)+'</a></b> ('
+   +esc21(price(p))+' · '+esc21(MKT[p.market]||p.market)+' · قيمة '+(p.valueScore||0)
+   +') — البديل الأقوى عندنا: <a href="#product-'+a.id+'">'+esc21(a.name)+'</a> ('
+   +esc21(price(a))+' · قيمة '+(a.valueScore||0)+')، فرق درجتنا المسجلة +'
+   +x.scoreGap+'، وفرق السعر '+(x.priceDiff<=0?'أرخص بـ':'أغلى بـ')
+   +esc21(money(Math.abs(x.priceDiff),p.currency))
+   +(x.sameSubcategory?' · نفس الفئة الفرعية':' · نفس الفئة العامة')+'.</li>';
+ }).join('');
+ return '<div id="scR21Competitiveness" class="r11Box"><h3>⚠ تنبيه داخلي: منتجات فقدت تنافسيتها عندنا</h3>'
+  +'<p class="r11Note">لقينا <b>'+r.total+'</b> منتج ببيانات كاملة له بديل أقوى بفرق واضح '
+  +'حسب قاعدة معلنة: '+esc21(r.rule)+'. دي إشارة مراجعة سعر/محتوى/رابط من بياناتنا المسجلة، '
+  +'مش إثبات مبيعات ضائعة ولا حكم على جودة المنتج في السوق. راجع السعر الحالي والتوافر '
+  +'والصورة والعيوب قبل أي قرار، وما تغيرش رابط الأفلييت إلا برابط موثق.</p>'
+  +(rows?'<ol class="r21List">'+rows+'</ol>'
+   :'<p class="r11Note">لا تنبيهات تنافسية حاليًا حسب القاعدة دي.</p>')
+  +'</div>';
+}
+function injectCompetitiveness(){
+ var root=$('salesDiagnosisRoot');
+ if(!root||!root.innerHTML||root.querySelector('#scR21Competitiveness'))return;
+ var d=document.createElement('div');d.innerHTML=competitivenessHtml();
+ if(d.firstChild)root.appendChild(d.firstChild);
+}
+
+/* ---------- 3) Seasonal picks: travel / study / winter ---------- */
+var SEASONS={
+ travel:{title:'✈️ موسمي: السفر والتنقل',route:'seasonal-travel',
+  intro:'اختيارات عملية للسفر والتنقل من منتجات مذكور استخدامها أو نوعها صراحة في بياناتنا. راجع مقاس الشنطة وقواعد شركة الطيران والتوافق قبل الشراء.',
+  slots:[
+   {label:'طاقة وشحن في الطريق',cats:['إكسسوارات','إلكترونيات'],re:/باور بانك|power bank|شاحن سفر|شاحن محمول|كابل شحن/i},
+   {label:'سماعة للطريق والمكالمات',cats:['سماعات'],re:/سفر|تنقل|مواصلات|مكالمات|عزل|ANC|بلوتوث/i},
+   {label:'شنطة وتنظيم',cats:['إكسسوارات','المنزل'],re:/شنطة|حقيبة|منظم سفر|سفر|رحلة/i},
+   {label:'عناية سريعة',cats:['عناية شخصية','مكياج وجمال'],re:/سفر|محمول|واقي شمس|حجم صغير|مناسب للشنطة/i}
+  ]},
+ study:{title:'🎓 موسمي: الدراسة والجامعة',route:'seasonal-study',
+  intro:'اختيارات للدراسة والجامعة والمذاكرة من كتالوجنا الحالي، مرتبة ببياناتنا المسجلة. راجع احتياج تخصصك والضمان والتوافق قبل الشراء.',
+  slots:[
+   {label:'جهاز دراسة وشغل',cats:['لابتوبات','تابلت'],re:/دراسة|جامعة|شغل|مذاكرة|محاضرات|طالب/i},
+   {label:'كيبورد وماوس وملحقات',cats:['إكسسوارات'],re:/كيبورد|ماوس|قلم|حامل لابتوب|حامل تابلت/i},
+   {label:'سماعة محاضرات ومكالمات',cats:['سماعات'],re:/محاضرات|دراسة|مكالمات|عزل|ANC|بلوتوث/i},
+   {label:'إضاءة وتنظيم مكتب',cats:['المنزل','إكسسوارات'],re:/مصباح مكتب|إضاءة مكتب|منظم مكتب|حامل أقلام/i}
+  ]},
+ winter:{title:'🧣 موسمي: الشتاء',route:'seasonal-winter',
+  intro:'اختيارات شتوية من منتجات مذكور نوعها أو استخدامها صراحة في بياناتنا. راجع المقاس والخامة والضمان وتعليمات الاستخدام الآمن قبل الشراء.',
+  slots:[
+   {label:'تدفئة وبطانيات',cats:['المنزل','أجهزة منزلية'],re:/دفاية|هيتر|بطانية|تدفئة/i},
+   {label:'ملابس شتوية',cats:['ملابس نسائية','ملابس رجالية'],re:/هودي|جاكيت|شتوي|شتاء|صوف|فليس|بلوفر/i},
+   {label:'عناية بالجفاف',cats:['عناية شخصية','مكياج وجمال','حنة وعناية بنات'],re:/ترطيب|مرطب|جفاف|كريم|زبدة|لوشن/i},
+   {label:'مشروبات ساخنة ومطبخ',cats:['مطبخ','أجهزة منزلية'],re:/غلاية|قهوة|شاي|مشروبات ساخنة|ماكينة قهوة/i}
+  ]}
+};
+function seasonalText(p){
+ return [p.name,p.category,p.subcategory,p.suitableFor,p.description,p.pros].join(' ');
+}
+function seasonalPicks(key,market,perSlot){
+ var cfg=SEASONS[key];if(!cfg)return{key:key,market:market||'',slots:[],total:0};
+ var used={},total=0;
+ var slots=cfg.slots.map(function(slot){
+  var items=prods().filter(function(p){
+   return quality(p)&&(!market||p.market===market)
+    &&slot.cats.indexOf(p.category)>=0&&slot.re.test(seasonalText(p))&&!used[p.id];
+  }).sort(function(a,b){return score(b)-score(a)||a.price-b.price})
+   .slice(0,perSlot||3);
+  items.forEach(function(p){used[p.id]=true});
+  total+=items.length;
+  return{label:slot.label,items:items};
+ });
+ return{key:key,market:market||'',slots:slots,total:total};
+}
+function seasonalCounts(key){
+ var out={all:0,egypt:0,saudi:0,uae:0};
+ Object.keys(out).forEach(function(m){
+  if(m!=='all')out[m]=seasonalPicks(key,m,3).total;
+ });
+ out.all=out.egypt+out.saudi+out.uae;
+ return out;
+}
+var seasonalMarket={};
+function renderSeasonal(root,key){
+ if(!root)return;
+ var cfg=SEASONS[key],market=seasonalMarket[key]||'';
+ var counts=seasonalCounts(key),r=seasonalPicks(key,market,3);
+ var btns=[['','الكل ('+counts.all+')'],['egypt','مصر ('+counts.egypt+')'],
+  ['saudi','السعودية ('+counts.saudi+')'],['uae','الإمارات ('+counts.uae+')']]
+  .map(function(b){return '<button type="button" class="r21Btn'+(market===b[0]?' on':'')
+   +'" onclick="scR21Seasonal(\''+key+'\',\''+b[0]+'\')">'+b[1]+'</button>'}).join(' ');
+ root.innerHTML='<h2>'+cfg.title+'</h2><p class="r11Note">'+cfg.intro+'</p>'
+  +'<p>'+btns+'</p>'
+  +r.slots.map(function(slot){
+   return '<h3>'+esc21(slot.label)+'</h3>'
+    +(slot.items.length?'<div class="r11Grid">'+slot.items.map(function(p){
+       return card(p,'<p class="r11Meta"><b>ليه هنا؟</b> '+esc21(p.suitableFor||slot.label)+'</p>');
+      }).join('')+'</div>'
+     :'<p class="r11Note">لا اختيارات ببيانات كاملة للخانة دي في البلد المختار حاليًا — مش هنحشو منتج غير مرتبط.</p>');
+  }).join('')
+  +'<p class="r11Links"><a href="#seasonal">كل المواسم</a></p>'+couponNote();
+}
+function renderSeasonalIndex(root){
+ if(!root)return;
+ root.innerHTML='<h2>🗓️ اختيارات موسمية</h2>'
+  +'<p class="r11Note">ثلاث قوائم قصيرة من كتالوجنا الحالي: سفر، دراسة، وشتاء. '
+  +'كل منتج ببيانات كاملة وسعر مسجل بتاريخه، والخانة الفاضية بتتقال بصراحة.</p>'
+  +'<div class="r11Grid">'+Object.keys(SEASONS).map(function(k){
+     var c=seasonalCounts(k);
+     return '<article class="r11Card"><h4><a href="#'+SEASONS[k].route+'">'
+      +SEASONS[k].title+'</a></h4><p class="r11Meta">'+c.all+' اختيار معروض '
+      +'(مصر '+c.egypt+' · السعودية '+c.saudi+' · الإمارات '+c.uae+')</p></article>';
+    }).join('')+'</div>'+couponNote();
+}
+
+/* ---------- 4) Dynamic Open Graph (with hash limits stated) ---------- */
+var DEFAULT_OG=null;
+function captureDefaultOg(){
+ if(DEFAULT_OG||typeof document==='undefined')return DEFAULT_OG;
+ function get(sel){var el=document.querySelector(sel);return el?el.getAttribute('content')||'':''}
+ DEFAULT_OG={title:get('meta[property="og:title"]')||document.title,
+  description:get('meta[property="og:description"]'),
+  image:get('meta[property="og:image"]'),
+  url:get('meta[property="og:url"]')||'https://smartchoicearabia.smartchoice.workers.dev/'};
+ return DEFAULT_OG;
+}
+function productOg(p){
+ if(!p)return null;
+ var store=p.noonUrl?'نون':'أمازون مصر';
+ return{title:p.name+' — '+price(p)+' في '+(MKT[p.market]||p.market)+' | Smart Choice',
+  description:(mainPro(p)?mainPro(p)+'. ':'')+'السعر مسجل وقابل للتغيير على '+store
+   +'. أهم عيب عندنا: '+mainCon(p)
+   +(p.noonUrl?'. كود EKHTYARAK لنون السعودية والإمارات.':'.'),
+  image:p.imageUrl||'',url:'https://smartchoicearabia.smartchoice.workers.dev/#product-'+p.id};
+}
+function comparisonsList(){
+ try{return (typeof COMPARISONS!=='undefined'&&Array.isArray(COMPARISONS))?COMPARISONS:[]}
+ catch(e){return[]}
+}
+function versusPairs(){
+ try{return (ROOT.scR5&&ROOT.scR5.pairs)?ROOT.scR5.pairs():[]}
+ catch(e){return[]}
+}
+function ogDataForHash(hash){
+ hash=String(hash||'');
+ var m,p,c,x,w,seasonKey;
+ if(hash.indexOf('#product-')===0){
+  p=byId(+hash.slice(9));return productOg(p);
+ }
+ if(hash.indexOf('#model-')===0){
+  m=hash.match(/-(\d+)$/);p=m?byId(+m[1]):null;return productOg(p);
+ }
+ if(hash.indexOf('#compare-')===0){
+  c=comparisonsList().filter(function(v){return v.id===hash.slice(9)})[0];
+  if(!c)return null;
+  p=c.items&&c.items[0]?byId(c.items[0].pid):null;
+  return{title:c.title+' | Smart Choice',
+   description:(c.intro||c.title)+' أسعار مسجلة وقابلة للتغيير، مع حكم واضح ومين الأفضل لمين.',
+   image:p?p.imageUrl:'',url:'https://smartchoicearabia.smartchoice.workers.dev/'+hash};
+ }
+ if(hash.indexOf('#vs-')===0){
+  x=versusPairs().filter(function(v){return v.slug===hash.slice(4)})[0];
+  if(!x)return null;
+  w=(ROOT.scR5&&ROOT.scR5.winner)?ROOT.scR5.winner(x):x.a;
+  return{title:x.q+' — مين يكسب؟ | Smart Choice',
+   description:'ترشيحنا التحليلي: '+w.name+' بسعر مسجل '+price(w)
+    +' في '+(MKT[w.market]||w.market)+'. الأسعار قابلة للتغيير، وشوف الفرق الحاسم والعيوب قبل الشراء.'
+    +(w.noonUrl?' كود EKHTYARAK لنون السعودية والإمارات.':''),
+   image:w.imageUrl||'',url:'https://smartchoicearabia.smartchoice.workers.dev/'+hash};
+ }
+ if(hash.indexOf('#exact-budget')===0){
+  return{title:'ميزانيتك بالضبط كام؟ | Smart Choice',
+   description:'اكتب المبلغ والبلد والفئة، وهنرتب أفضل منتجات ببيانات كاملة سعرها المسجل تحت ميزانيتك.',
+   image:'',url:'https://smartchoicearabia.smartchoice.workers.dev/#exact-budget'};
+ }
+ if(hash.indexOf('#seasonal')===0){
+  seasonKey=hash.replace('#seasonal-','').replace('#seasonal','');
+  if(SEASONS[seasonKey]){
+   var picks=seasonalPicks(seasonKey,'',1),first=null;
+   picks.slots.forEach(function(s){if(!first&&s.items[0])first=s.items[0]});
+   return{title:SEASONS[seasonKey].title+' | Smart Choice',
+    description:SEASONS[seasonKey].intro,image:first?first.imageUrl:'',
+    url:'https://smartchoicearabia.smartchoice.workers.dev/'+hash};
+  }
+  return{title:'اختيارات موسمية: سفر ودراسة وشتاء | Smart Choice',
+   description:'قوائم قصيرة من كتالوج Smart Choice بأسعار مسجلة وبيانات كاملة.',
+   image:'',url:'https://smartchoicearabia.smartchoice.workers.dev/#seasonal'};
+ }
+ return null;
+}
+function setMeta(selector,attr,value){
+ var el=document.querySelector(selector);
+ if(!el){
+  el=document.createElement('meta');
+  var mm=selector.match(/\[(property|name)="([^"]+)"\]/);
+  if(mm)el.setAttribute(mm[1],mm[2]);
+  document.head.appendChild(el);
+ }
+ el.setAttribute(attr,value||'');
+}
+function applyOg(data){
+ if(typeof document==='undefined')return;
+ captureDefaultOg();
+ var d=data||DEFAULT_OG;if(!d)return;
+ document.title=d.title;
+ setMeta('meta[name="description"]','content',d.description);
+ setMeta('meta[property="og:title"]','content',d.title);
+ setMeta('meta[property="og:description"]','content',d.description);
+ setMeta('meta[property="og:image"]','content',d.image||DEFAULT_OG.image);
+ setMeta('meta[property="og:url"]','content',d.url||DEFAULT_OG.url);
+ setMeta('meta[name="twitter:title"]','content',d.title);
+ setMeta('meta[name="twitter:description"]','content',d.description);
+ setMeta('meta[name="twitter:image"]','content',d.image||DEFAULT_OG.image);
+ setMeta('meta[name="twitter:card"]','content','summary_large_image');
+}
+function refreshOg(){
+ var data=ogDataForHash(location.hash);
+ if(data)applyOg(data);
+ else if(!location.hash||location.hash==='#home')applyOg(null);
+}
+
+/* ---------- 5) One next step after a comparison ---------- */
+function comparisonNextStepData(hash){
+ hash=String(hash||'');
+ if(hash.indexOf('#compare-')===0){
+  var c=comparisonsList().filter(function(v){return v.id===hash.slice(9)})[0];
+  if(!c||!c.items||!c.items.length)return null;
+  var chosen=c.items.filter(function(it){return /الأفضل إجمالًا/.test(it.role||'')})[0]||c.items[0];
+  var p=byId(chosen.pid);if(!p)return null;
+  return{product:p,label:'خطوتك الجاية الواحدة',
+   text:'لو احتياجك هو «'+(chosen.need||chosen.role||'الأفضل إجمالًا')
+    +'»، روح لصفحة المتجر واتأكد من السعر النهائي والتوافر قبل الدفع. '
+    +'ده ترشيحنا الأول من المقارنة، ومش لازم تلف على اختيارات تانية إلا لو الاحتياج ده مش احتياجك.'};
+ }
+ if(hash.indexOf('#vs-')===0){
+  var x=versusPairs().filter(function(v){return v.slug===hash.slice(4)})[0];
+  if(!x)return null;
+  var w=(ROOT.scR5&&ROOT.scR5.winner)?ROOT.scR5.winner(x):x.a;
+  return{product:w,label:'خطوتك الجاية الواحدة',
+   text:'الفائز عندنا هو '+w.name+'. روح لصفحة المتجر واتأكد من السعر النهائي والتوافر قبل الدفع، '
+    +'إلا لو أولويتك مختلفة عن الفرق الحاسم المذكور فوق.'};
+ }
+ return null;
+}
+function nextStepHtml(hash){
+ var d=comparisonNextStepData(hash);if(!d)return'';
+ var p=d.product;
+ return '<div id="scR21NextStep" class="r21Next"><h3>➡️ '+esc21(d.label)+'</h3>'
+  +'<p class="r11Note">'+esc21(d.text)+'</p>'
+  +'<p><b>'+esc21(p.name)+'</b> — '+esc21(price(p))+' · '+esc21(date(p))+'</p>'
+  +(p.noonUrl?'<p class="r11Meta">كود <b>EKHTYARAK</b> لنون السعودية والإمارات حسب شروط نون.</p>':'')
+  +buy(p)+'</div>';
+}
+function injectNextStep(){
+ var hash=location.hash,root=null;
+ if(hash.indexOf('#compare-')===0)root=$('comparisonRoot');
+ else if(hash.indexOf('#vs-')===0)root=$('vsRoot');
+ if(!root||!root.innerHTML||root.querySelector('#scR21NextStep'))return;
+ var html=nextStepHtml(hash);if(!html)return;
+ var d=document.createElement('div');d.innerHTML=html;
+ if(d.firstChild)root.appendChild(d.firstChild);
+}
+
+/* ---------- wiring ---------- */
+function injectCss(){
+ if($('r21Css'))return;
+ var st=document.createElement('style');st.id='r21Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'
+  +'.r11Card{border:1px solid #f0e3a0;border-radius:14px;padding:12px;background:#fffdf4}'
+  +'.r11Card img{width:100%;height:160px;object-fit:contain}'
+  +'.r11Price span{color:#888;font-size:12px}.r11Meta{color:#666;font-size:13px;line-height:1.7}'
+  +'.r11Note{color:#666;line-height:1.9}.r11Box{margin-top:18px}'
+  +'.r11Links a{margin-inline-end:12px}'
+  +'.r21Btn{border:1px solid #e5d9a8;background:#fffdf4;border-radius:999px;padding:6px 14px;'
+  +'margin:2px;cursor:pointer;font-weight:700}.r21Btn.on{background:#ffe45c}'
+  +'.r21List li{margin:10px 0;line-height:1.9}'
+  +'.r21Next{border:2px solid #ffe45c;border-radius:16px;padding:16px;margin:20px 0;background:#fffdf4}'
+  +'#r21Amount{width:150px;padding:9px;border:1px solid #e5d9a8;border-radius:10px;font-size:16px}'
+  +'#r21Category{padding:9px;border:1px solid #e5d9a8;border-radius:10px;max-width:100%}';
+ document.head.appendChild(st);
+}
+var PAGES21=[
+ {key:'exact-budget',root:'exactBudgetRoot'},
+ {key:'seasonal',root:'seasonalRoot'},
+ {key:'seasonal-travel',root:'seasonalTravelRoot'},
+ {key:'seasonal-study',root:'seasonalStudyRoot'},
+ {key:'seasonal-winter',root:'seasonalWinterRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES21.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(90+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r21FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r21FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#exact-budget">ميزانيتي بالضبط</a> · '
+   +'<a href="#seasonal">اختيارات موسمية</a>';
+  footer.appendChild(nav);
+ }
+}
+function round21Hash(){
+ var h=location.hash;
+ setTimeout(refreshOg,90);
+ if(h.indexOf('#exact-budget')===0){
+  if(typeof showPage==='function')showPage('exact-budget');
+  renderExactBudget($('exactBudgetRoot'));return true;
+ }
+ if(h.indexOf('#seasonal-travel')===0){
+  if(typeof showPage==='function')showPage('seasonal-travel');
+  renderSeasonal($('seasonalTravelRoot'),'travel');return true;
+ }
+ if(h.indexOf('#seasonal-study')===0){
+  if(typeof showPage==='function')showPage('seasonal-study');
+  renderSeasonal($('seasonalStudyRoot'),'study');return true;
+ }
+ if(h.indexOf('#seasonal-winter')===0){
+  if(typeof showPage==='function')showPage('seasonal-winter');
+  renderSeasonal($('seasonalWinterRoot'),'winter');return true;
+ }
+ if(h.indexOf('#seasonal')===0){
+  if(typeof showPage==='function')showPage('seasonal');
+  renderSeasonalIndex($('seasonalRoot'));return true;
+ }
+ if(h.indexOf('#sales-diagnosis')===0)setTimeout(injectCompetitiveness,500);
+ if(h.indexOf('#compare-')===0||h.indexOf('#vs-')===0){
+  setTimeout(injectNextStep,250);setTimeout(injectNextStep,800);
+ }
+ return false;
+}
+function observeInjections(){
+ if(typeof MutationObserver==='undefined')return;
+ [['salesDiagnosisRoot',injectCompetitiveness],
+  ['comparisonRoot',injectNextStep],['vsRoot',injectNextStep]].forEach(function(pair){
+  var root=$(pair[0]);
+  if(root)new MutationObserver(function(){pair[1]()}).observe(root,{childList:true});
+ });
+}
+function init(){
+ captureDefaultOg();injectCss();injectPages();observeInjections();
+ addEventListener('hashchange',round21Hash);
+ round21Hash();
+}
+ROOT.scR21ExactMarket=function(market){
+ exactState.market=market;
+ exactState.amount=market==='egypt'?10000:500;
+ exactState.category=categoriesFor(market).indexOf('موبايلات')>=0?'موبايلات':'';
+ renderExactBudget($('exactBudgetRoot'));refreshOg();
+};
+ROOT.scR21ExactCategory=function(category){
+ exactState.category=category||'';
+ var input=$('r21Amount');if(input)exactState.amount=+input.value;
+ renderExactBudget($('exactBudgetRoot'));
+};
+ROOT.scR21ExactCalc=function(){
+ var input=$('r21Amount'),cat=$('r21Category');
+ if(input)exactState.amount=+input.value;
+ if(cat)exactState.category=cat.value;
+ renderExactBudget($('exactBudgetRoot'));
+};
+ROOT.scR21Seasonal=function(key,market){
+ seasonalMarket[key]=market||'';
+ var roots={travel:'seasonalTravelRoot',study:'seasonalStudyRoot',winter:'seasonalWinterRoot'};
+ renderSeasonal($(roots[key]),key);refreshOg();
+};
+ROOT.scR21={exactBudget:exactBudget,categoriesFor:categoriesFor,
+ COMPETITIVENESS:COMPETITIVENESS,competitivenessAlerts:competitivenessAlerts,
+ competitivenessHtml:competitivenessHtml,SEASONS:SEASONS,seasonalPicks:seasonalPicks,
+ seasonalCounts:seasonalCounts,ogDataForHash:ogDataForHash,applyOg:applyOg,
+ comparisonNextStepData:comparisonNextStepData,nextStepHtml:nextStepHtml,quality:quality};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
