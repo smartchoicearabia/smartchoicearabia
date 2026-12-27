@@ -5917,5 +5917,439 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 15: price bands, search synonyms audit, ask-about
+   button, recorded price updates =====
+   Simplicity first: no new home sections; two light footer links only.
+   Honesty rules:
+   - Price bands pick from recorded catalog data (value/rating/recorded
+     discount). Prices carry their recording date and can change.
+   - Search synonyms are internal only: product names and affiliate links
+     are never modified. They only help the visitor's own words find the
+     real product (e.g. "جوال" -> phones, "كوتشي" -> shoes).
+   - "Ask about this product" answers from recorded data only (pros/cons,
+     suitable-for, recorded price/date). No invented specs, no fake chat.
+   - Price updates show the OLD price we recorded vs the current recorded
+     price. That is not a promise the store discounts it today, and we have
+     no daily price history. EKHTYARAK = noon Saudi/UAE only, never Amazon.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc15(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR15={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR15[p.currency]||p.currency)}}
+function money(v,cur){try{return fmt(v)+' '+CUR[cur]}catch(e){return v+' '+(CUR15[cur]||cur)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function quality(p){try{return scQuality(p)}catch(e){return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl))}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc15(p.imageUrl)+'" alt="'+esc15(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc15(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc15(price(p))+'</b> <span>'+esc15(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc15(MKT[p.market]||p.market)+'</p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc15(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ أهم عيب مسجل: '+esc15(mainCon(p))+'</p>'
+  +(extra||'')+buy(p)+'</article>';
+}
+
+/* ---------- 1) Fixed price bands per country ---------- */
+var BANDS={
+ egypt:{cur:'EGP',caps:[100,250,500,1000,2500,5000,10000,25000]},
+ saudi:{cur:'SAR',caps:[100,250,500,1000,2000,4000]},
+ uae:{cur:'AED',caps:[50,100,250,500,1000,2000]}
+};
+function bandData(market){
+ var cfg=BANDS[market];if(!cfg)return [];
+ var pool=prods().filter(function(p){return p.market===market&&p.price>0&&quality(p)});
+ var prev=0;
+ return cfg.caps.map(function(cap){
+  var under=pool.filter(function(p){return p.price<=cap});
+  /* best pick inside this band (prev cap < price <= cap): still under the
+     cap, but each band shows a genuinely different, sensible choice */
+  var inBand=under.filter(function(p){return p.price>prev})
+   .sort(function(a,b){return score(b)-score(a)||a.price-b.price});
+  var pick=inBand[0]||under.slice()
+   .sort(function(a,b){return score(b)-score(a)||a.price-b.price})[0]||null;
+  var row={cap:cap,from:prev,cur:cfg.cur,count:under.length,
+   inBand:inBand.length,pick:pick};
+  prev=cap;
+  return row;
+ });
+}
+var bandState={market:'egypt'};
+window.scR15BandMarket=function(m){bandState.market=m;renderBands($('priceBandsRoot'))};
+function renderBands(root){
+ if(!root)return;
+ var chips=['egypt','saudi','uae'].map(function(m){
+  return '<button type="button" class="r12Chip'+(bandState.market===m?' on':'')
+   +'" onclick="scR15BandMarket(\''+m+'\')">'+MKT[m]+'</button>';
+ }).join('');
+ var rows=bandData(bandState.market);
+ var body=rows.map(function(r){
+  var head='<h3>شريحة '+(r.from?esc15(money(r.from,r.cur))+' – ':'تحت ')
+   +esc15(money(r.cap,r.cur))+' — تحت السقف ده '+r.count+' منتج في كتالوجنا</h3>';
+  if(!r.pick)return head+'<p>لسه ما فيش منتج ببيانات كاملة تحت الشريحة دي في البلد ده.</p>';
+  return head+'<p class="r11Note">أفضل اختيار جوه الشريحة دي من بياناتنا المسجلة'
+   +(r.inBand?' ('+r.inBand+' منتج في الشريحة).':'.')+'</p>'
+   +'<div class="r11Grid">'+card(r.pick)+'</div>';
+ }).join('');
+ root.innerHTML='<h2>💰 أفضل اختيار تحت كل شريحة سعر — '+MKT[bandState.market]+'</h2>'
+  +'<p>شرائح ثابتة لكل بلد، والاختيار محسوب من <b>بياناتنا المسجلة</b> '
+  +'(القيمة والتقييم والخصم المسجلين) لمنتجات ببيانات كاملة بس. '
+  +'المنتج الجديد بيدخل تلقائيًا لو بياناته كاملة، والأسعار بتاريخ تسجيلها.</p>'
+  +'<div class="r12Chips">'+chips+'</div>'+body
+  +'<p><a href="#budget">صفحات الميزانية بالفئة</a> · <a href="#budget-picks">أفضل اختيار اقتصادي لكل فئة</a></p>'
+  +couponNote();
+}
+
+/* ---------- 2) Search visibility audit + internal synonyms ----------
+   Audit finding (2026-12-27 catalog): products that are hard to find with
+   everyday Arabic words because the name is English-only, the subcategory
+   is missing, or the brand is generic. Fix: internal synonyms only. */
+var EXTRA_SYN={
+ 'جوال':['موبايلات','هاتف','phone','smartphone'],
+ 'هيدفون':['سماعات','headphones'],
+ 'هيدفونز':['سماعات','headphones'],
+ 'ايربود':['airpods','سماعات'],
+ 'سماعه':['سماعات','earbuds'],
+ 'لاب':['لابتوبات','macbook','notebook'],
+ 'تاب':['تابلت','tablet','ipad'],
+ 'ايباد':['ipad','تابلت'],
+ 'برفيوم':['عطور','perfume'],
+ 'برفان':['عطور','perfume'],
+ 'روج':['احمر شفاه','lipstick','مكياج'],
+ 'ماسكرا':['ماسكارا','mascara'],
+ 'كوتشي':['حذاء','shoes','sneakers'],
+ 'جزمه':['حذاء','shoes'],
+ 'شنطه':['حقيبة','bag','شنطة'],
+ 'بيبي':['اطفال ورضع','حفاضات','baby'],
+ 'عربيه':['سيارات','car'],
+ 'تلاجه':['ثلاجة','refrigerator'],
+ 'غساله':['غسالة','washing'],
+ 'مكيف':['تكييف','air conditioner'],
+ 'تكييف':['مكيف','air conditioner'],
+ 'خلاط':['خلاطات','blender'],
+ 'مكنسه':['مكانس','vacuum'],
+ 'غلايه':['غلايات','kettle'],
+ 'كاتل':['غلايات','kettle'],
+ 'تيشرت':['تيشيرت','t-shirt'],
+ 'بنطلون':['pants','jeans'],
+ 'فستان':['dress','ملابس نسائية'],
+ 'عبايه':['عباية','اسدال','حجاب'],
+ 'حجاب':['عباية','اسدال','خمار'],
+ 'سمارت واتش':['ساعات ذكية','watch'],
+ 'باور بنك':['باور بانك','power bank'],
+ 'شاحن سريع':['شاحن','charger'],
+ 'فيتامين':['مكملات','vitamin'],
+ 'هديه':['هدية','gift'],
+ 'لعبه':['العاب','toy'],
+ 'كرسي':['chair','مكتب'],
+ 'مكتب':['desk','كيبورد','ماوس'],
+ 'كريم':['عناية بالبشرة','cream'],
+ 'شامبو':['عناية بالشعر','shampoo'],
+ 'حنه':['حنة','henna'],
+ 'ماوس':['mouse','جيمنج'],
+ 'كيبورد':['keyboard','جيمنج'],
+ 'بروتين بار':['بار بروتين','protein bar'],
+ 'واي بروتين':['whey','بروتين']
+};
+/* category/subcategory -> everyday words a visitor may type */
+var CAT_WORDS={
+ 'موبايلات':['جوال','هاتف','تليفون','phone'],
+ 'سماعات':['هيدفون','ايربودز','earbuds','headphones'],
+ 'لابتوبات':['لاب','notebook','كمبيوتر محمول'],
+ 'تابلت':['تاب','ايباد','tablet'],
+ 'ساعات ذكية':['سمارت واتش','watch'],
+ 'عطور':['برفيوم','برفان','perfume'],
+ 'عطور نسائية':['برفيوم','برفان','perfume'],
+ 'مكياج وجمال':['makeup','روج','ماسكرا'],
+ 'ملابس نسائية':['فستان','عباية','حجاب','اسدال'],
+ 'ملابس رجالية':['تيشيرت','بنطلون'],
+ 'أطفال ورضع':['بيبي','حفاضات','baby'],
+ 'إكسسوارات سيارات':['عربية','سيارة','car'],
+ 'مطبخ':['خلاط','قلاية','غلاية','كاتل'],
+ 'أجهزة منزلية':['غسالة','ثلاجة','تلاجة','مكيف','تكييف','مكنسة'],
+ 'جيمنج':['ماوس','كيبورد','يد تحكم','playstation'],
+ 'ألعاب':['لعبة','toy'],
+ 'كرياتين ولياقة':['creatine','جيم'],
+ 'بروتين ومكملات':['whey','واي','جيم'],
+ 'مكملات رياضية':['فيتامين','جيم','مكملات'],
+ 'حنة وعناية بنات':['حنة','henna'],
+ 'رياضة ولياقة':['كوتشي','حذاء جري','تمرين'],
+ 'عناية شخصية':['شامبو','كريم','حلاقة'],
+ 'المنزل':['كرسي','مكتب','تنظيف'],
+ 'إكسسوارات':['شاحن','باور بانك','حامل','كابل']
+};
+function norm15(t){
+ try{return scNorm(t)}catch(e){
+  return String(t||'').toLowerCase()
+   .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+   .replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim();}
+}
+function productKeywords(p){
+ var words=[];
+ [CAT_WORDS[p.category],CAT_WORDS[p.subcategory]].forEach(function(a){
+  if(a)a.forEach(function(w){words.push(norm15(w))});
+ });
+ if(p.subcategory)words.push(norm15(p.subcategory));
+ return words;
+}
+function auditSearch(){
+ var englishName=0,noSubcat=0,genericBrand=0,weak={};
+ prods().forEach(function(p){
+  var en=!/[\u0600-\u06FF]/.test(p.name||'');
+  var ns=!p.subcategory;
+  var gb=/^(generic|unknown)?$/i.test(String(p.brand||'').trim());
+  if(en){englishName++;weak[p.id]=1}
+  if(ns){noSubcat++;weak[p.id]=1}
+  if(gb){genericBrand++;weak[p.id]=1}
+ });
+ var weakIds=Object.keys(weak).map(Number);
+ var covered=weakIds.filter(function(id){
+  var p=byId(id);return p&&productKeywords(p).length>0;
+ }).length;
+ return {total:prods().length,englishName:englishName,noSubcat:noSubcat,
+  genericBrand:genericBrand,weak:weakIds.length,weakCoveredBySynonyms:covered,
+  synonymKeys:Object.keys(EXTRA_SYN).length};
+}
+var searchPatched=false;
+function patchSearch(){
+ if(searchPatched)return;searchPatched=true;
+ /* extend the existing synonym table (query expansion) */
+ try{
+  if(typeof SC_SYN!=='undefined'){
+   Object.keys(EXTRA_SYN).forEach(function(k){
+    var cur=SC_SYN[k]||[];
+    EXTRA_SYN[k].forEach(function(v){if(cur.indexOf(v)<0)cur.push(v)});
+    SC_SYN[k]=cur;
+   });
+  }
+ }catch(e){}
+ /* wrap the scorer: bonus when the visitor's word matches the product's
+    internal everyday keywords. Name and affiliate link untouched. */
+ try{
+  if(typeof scScore==='function'&&!scScore._r15){
+   var orig=scScore;
+   var wrapped=function(p,q){
+    var base=orig(p,q);
+    if(!q)return base;
+    var nq=norm15(q),bonus=0;
+    productKeywords(p).forEach(function(w){
+     if(w&&w.length>=3&&nq.indexOf(w)>=0)bonus=Math.max(bonus,10);
+    });
+    return base+bonus;
+   };
+   wrapped._r15=true;
+   window.scScore=wrapped;
+  }
+ }catch(e){}
+}
+
+/* ---------- 3) Ask about this product (assistant with context) ---------- */
+function altCheaper(p){
+ return prods().filter(function(x){
+   return x.id!==p.id&&x.market===p.market&&x.category===p.category
+    &&x.price<p.price&&quality(x);
+  }).sort(function(a,b){return score(b)-score(a)})[0]||null;
+}
+function askAnswers(p){
+ var cons=list(p.cons),pros=list(p.pros),alt=altCheaper(p);
+ return [
+  {q:'إيه عيوبه؟',a:cons.length?('العيوب المسجلة عندنا: '+cons.join(' · '))
+    :'العيوب غير مذكورة في بياناتنا — راجع صفحة المتجر قبل الشراء.'},
+  {q:'يستحق سعره؟',a:'السعر المسجل '+price(p)+' ('+date(p)+')، وقيمته مقابل سعره '
+    +'في تحليلنا '+(p.valueScore||0)+'/100'
+    +(p.rating?' وتقييمه المسجل ★ '+p.rating:'، وما عندناش تقييم مشترين مسجل له')
+    +'. ده تحليل من بياناتنا المسجلة، مش تجربة شخصية — والسعر النهائي على المتجر.'},
+  {q:'يناسب مين؟',a:(p.suitableFor?('يناسب: '+p.suitableFor+'. '):'')
+    +(p.notSuitableFor?('وما يناسبش: '+p.notSuitableFor+'.')
+      :'مين ما يناسبهوش غير مذكور عندنا.')},
+  {q:'في بديل أرخص؟',a:alt?('أقرب بديل أرخص عندنا في نفس الفئة والبلد: '+alt.name
+      +' بسعر مسجل '+price(alt)+' ('+date(alt)+'). شوف صفحته: #product-'+alt.id)
+    :'ما فيش بديل أرخص بنفس الفئة والبلد وبيانات كاملة في كتالوجنا حاليًا.'},
+  {q:'إيه أهم مميزاته؟',a:pros.length?('أهم المميزات المسجلة: '+pros.join(' · '))
+    :'المميزات غير مذكورة في بياناتنا — راجع صفحة المتجر.'}
+ ];
+}
+function chatSay(text,me){
+ var msgs=$('scMsgs');if(!msgs)return;
+ var d=document.createElement('div');
+ d.className='scMsg '+(me?'me':'bot');d.textContent=text;
+ msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+window.scR15Ask=function(id){
+ var p=byId(id);if(!p)return;
+ try{if(typeof scTrack==='function')scTrack('ask_about_product',
+  {country:p.market,product_id:p.id,section:'round15'})}catch(e){}
+ if(typeof window.scOpenAssistant==='function')window.scOpenAssistant();
+ else{var b=$('scChatBtn');if(b)b.click()}
+ var answers=askAnswers(p);
+ chatSay('بتسأل عن: '+p.name+'\n'+MKT[p.market]+' · سعر مسجل '+price(p)
+  +' ('+date(p)+')\nاختر سؤال وهجاوبك من بياناتنا المسجلة بس — '
+  +'من غير ما أخترع مواصفات.',false);
+ var chips=$('scChips');
+ if(chips){
+  chips.innerHTML='';
+  answers.forEach(function(x){
+   var btn=document.createElement('button');btn.type='button';btn.textContent=x.q;
+   btn.onclick=function(){chatSay(x.q,true);chatSay(x.a,false)};
+   chips.appendChild(btn);
+  });
+ }
+};
+function askBtnHtml(p){
+ return '<button type="button" class="r15Ask" onclick="scR15Ask('+p.id+')">'
+  +'💬 اسأل عن المنتج ده</button>';
+}
+function injectAskProduct(){
+ if(location.hash.indexOf('#product-')!==0)return;
+ var root=$('ppWrap');if(!root||root.querySelector('#scR15AskRow'))return;
+ var p=byId(+location.hash.slice(9));if(!p)return;
+ var row=document.createElement('div');row.id='scR15AskRow';row.className='r15AskRow';
+ row.innerHTML=askBtnHtml(p)
+  +'<span class="r11Note">المساعد يجاوب من بيانات المنتج المسجلة: عيوب، يستحق؟، بديل أرخص.</span>';
+ var anchor=root.querySelector('#scR14Worth')||root.querySelector('#scR13FollowRow')
+  ||root.querySelector('#scR12Share');
+ if(anchor&&anchor.nextSibling)root.insertBefore(row,anchor.nextSibling);
+ else root.appendChild(row);
+}
+function injectAskModel(){
+ if(location.hash.indexOf('#model-')!==0)return;
+ var root=$('modelRoot');if(!root||root.querySelector('#scR15AskRow'))return;
+ var slug=location.hash.slice(7),p=null;
+ try{
+  if(window.scR4&&window.scR4.models){
+   var m=window.scR4.models().filter(function(x){return x.slug===slug})[0];
+   if(m)p=m.p;
+  }
+ }catch(e){}
+ if(!p)return;
+ var row=document.createElement('div');row.id='scR15AskRow';row.className='r15AskRow';
+ row.innerHTML=askBtnHtml(p)
+  +'<span class="r11Note">اسأل المساعد عن عيوب الموديل ده وهل يستحق وبديله الأرخص.</span>';
+ root.appendChild(row);
+}
+
+/* ---------- 5) Recorded price updates (old vs current recorded) ---------- */
+function priceUpdates(market,limit){
+ return prods().filter(function(p){
+   return p.oldPrice&&p.oldPrice>p.price&&quality(p)
+    &&(!market||p.market===market);
+  }).sort(function(a,b){
+   return discPct(b)-discPct(a)||score(b)-score(a);
+  }).slice(0,limit||60);
+}
+var updState={market:''};
+window.scR15UpdMarket=function(m){updState.market=m;renderUpdates($('priceUpdatesRoot'))};
+function renderUpdates(root){
+ if(!root)return;
+ var all=priceUpdates('',100000);
+ var counts={egypt:0,saudi:0,uae:0};
+ all.forEach(function(p){if(counts[p.market]!=null)counts[p.market]++});
+ var chips=[['','كل البلاد ('+all.length+')'],['egypt','مصر ('+counts.egypt+')'],
+  ['saudi','السعودية ('+counts.saudi+')'],['uae','الإمارات ('+counts.uae+')']]
+  .map(function(x){
+   return '<button type="button" class="r12Chip'+(updState.market===x[0]?' on':'')
+    +'" onclick="scR15UpdMarket(\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join('');
+ var items=priceUpdates(updState.market,60);
+ var body=items.length?'<div class="r11Grid">'+items.map(function(p){
+   return card(p,'<p class="r11Meta">السعر القديم المسجل عندنا: <s>'
+    +esc15(money(p.oldPrice,p.currency))+'</s> ← الحالي المسجل: <b>'
+    +esc15(price(p))+'</b> (أقل بـ'+discPct(p)+'% من القديم المسجل)</p>');
+  }).join('')+'</div>'
+  :'<p>لسه ما فيش أسعار قديمة مسجلة أعلى من الحالي في الاختيار ده.</p>';
+ root.innerHTML='<h2>🏷 آخر الأسعار المسجلة مقارنة بالقديم</h2>'
+  +'<p>دي منتجات سعرها الحالي <b>المسجل عندنا</b> أقل من سعر قديم سجلناه قبل كده. '
+  +'ده <b>مش وعد إن المتجر عامل تخفيض النهاردة</b>، وما عندناش سجل أسعار يومي — '
+  +'كل سعر بتاريخ تسجيله، والسعر النهائي والتوافر على المتجر وقت الشراء.</p>'
+  +'<div class="r12Chips">'+chips+'</div>'
+  +'<p class="r11Note">بنعرض أعلى 60 فرقًا مسجلًا في الاختيار ده، من أصل '+all.length+' منتج.</p>'
+  +body+couponNote();
+}
+
+/* ---------- pages, css, routing ---------- */
+function injectCss(){
+ if($('r15Css'))return;
+ var st=document.createElement('style');st.id='r15Css';
+ st.textContent='.r15AskRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}'
+  +'.r15Ask{background:#fff8d6;border:1px solid #f3d94e;border-radius:12px;'
+  +'padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}';
+ document.head.appendChild(st);
+}
+var PAGES=[
+ {key:'price-bands',root:'priceBandsRoot'},
+ {key:'price-updates',root:'priceUpdatesRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(56+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r15FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r15FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#price-bands">شرائح الأسعار</a> · '
+   +'<a href="#price-updates">آخر الأسعار المسجلة</a>';
+  footer.appendChild(nav);
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round15Hash(){
+ var h=location.hash;
+ if(h==='#price-bands'){if(typeof showPage==='function')showPage('price-bands');
+  renderBands($('priceBandsRoot'));setTitle('أفضل اختيار تحت كل شريحة سعر | Smart Choice');return true}
+ if(h==='#price-updates'){if(typeof showPage==='function')showPage('price-updates');
+  renderUpdates($('priceUpdatesRoot'));setTitle('آخر الأسعار المسجلة | Smart Choice');return true}
+ if(h.indexOf('#product-')===0){setTimeout(injectAskProduct,250);setTimeout(injectAskProduct,800)}
+ if(h.indexOf('#model-')===0){setTimeout(injectAskModel,250);setTimeout(injectAskModel,800)}
+ return false;
+}
+function init(){
+ patchSearch();injectCss();injectPages();
+ addEventListener('hashchange',round15Hash);
+ var pp=$('ppWrap');
+ if(pp&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectAskProduct()}).observe(pp,{childList:true});
+ var mr=$('modelRoot');
+ if(mr&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectAskModel()}).observe(mr,{childList:true});
+ round15Hash();
+}
+window.scR15={bandData:bandData,BANDS:BANDS,auditSearch:auditSearch,
+ productKeywords:productKeywords,askAnswers:askAnswers,altCheaper:altCheaper,
+ priceUpdates:priceUpdates,renderBands:renderBands,renderUpdates:renderUpdates,
+ EXTRA_SYN:EXTRA_SYN};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
