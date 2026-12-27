@@ -4453,5 +4453,319 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 11: budget pages, coupon page, start pages, complements =====
+   Simplicity first: no new home sections; only light footer links.
+   All prices are recorded prices from the catalog and can change.
+   EKHTYARAK = noon Saudi Arabia + UAE only. Never presented as an Amazon coupon. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc11(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return p.id===id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var CUR11={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR11[p.currency]||p.currency)}}
+function num(n){try{return fmt(n)}catch(e){return String(n)}}
+function buy(p){try{return buyBtn(p)}catch(e){return ''}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)}
+
+/* ---------- 1) Budget pages ---------- */
+/* tiers chosen from real catalog price ranges per market/category */
+var BUDGETS=[
+ {market:'egypt',slug:'phones',label:'موبايلات',cats:['موبايلات'],tiers:[8000,15000,25000]},
+ {market:'egypt',slug:'earbuds',label:'سماعات',cats:['سماعات'],tiers:[500,1000,2500]},
+ {market:'egypt',slug:'watches',label:'ساعات ذكية',cats:['ساعات ذكية'],tiers:[1000,2500,5000]},
+ {market:'egypt',slug:'kitchen',label:'مطبخ',cats:['مطبخ'],tiers:[500,1500,3000]},
+ {market:'egypt',slug:'beauty',label:'مكياج وجمال',cats:['مكياج وجمال'],tiers:[200,500,1000]},
+ {market:'egypt',slug:'gaming',label:'جيمنج',cats:['جيمنج'],tiers:[500,1500,4000]},
+ {market:'saudi',slug:'phones',label:'موبايلات',cats:['موبايلات'],tiers:[1000,2500,5000]},
+ {market:'saudi',slug:'earbuds',label:'سماعات',cats:['سماعات'],tiers:[200,500,1000]},
+ {market:'saudi',slug:'watches',label:'ساعات ذكية',cats:['ساعات ذكية'],tiers:[300,700,1500]},
+ {market:'saudi',slug:'kitchen',label:'مطبخ',cats:['مطبخ'],tiers:[200,500,1000]},
+ {market:'uae',slug:'phones',label:'موبايلات',cats:['موبايلات'],tiers:[1000,2500,5000]},
+ {market:'uae',slug:'perfumes',label:'عطور نسائية',cats:['عطور نسائية'],tiers:[50,100,200]},
+ {market:'uae',slug:'beauty',label:'مكياج وجمال',cats:['مكياج وجمال'],tiers:[50,100,200]},
+ {market:'uae',slug:'supplements',label:'بروتين وكرياتين',cats:['بروتين ومكملات','كرياتين ولياقة'],tiers:[100,200,400]},
+ {market:'uae',slug:'clothes',label:'ملابس نسائية',cats:['ملابس نسائية'],tiers:[50,100,200]},
+ {market:'uae',slug:'earbuds',label:'سماعات',cats:['سماعات'],tiers:[200,500,1000]}
+];
+function budgetRoute(b){return '#budget-'+b.market+'-'+b.slug}
+function budgetPool(b){
+ return prods().filter(function(p){return p.market===b.market&&b.cats.indexOf(p.category)>=0&&p.price>0});
+}
+function budgetPicks(b,tier,limit){
+ return budgetPool(b).filter(function(p){return p.price<=tier})
+  .sort(function(a,c){return score(c)-score(a)||a.price-c.price}).slice(0,limit||6);
+}
+function miniCard(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc11(p.imageUrl)+'" alt="'+esc11(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc11(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc11(price(p))+'</b> <span>'+esc11(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')+'قيمة '+(p.valueScore||0)+'/100 · '+esc11(MKT[p.market]||p.market)+'</p>'
+  +(extra||'')+buy(p)+'</article>';
+}
+function renderBudgetIndex(root){
+ var html='<h2>💰 أفضل منتجات تحت ميزانيتك</h2>'
+  +'<p>اختر البلد والفئة، وهنوريك أفضل اختياراتنا تحت كل ميزانية من كتالوجنا. الأسعار مسجلة بتاريخ فحصها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+ ['egypt','saudi','uae'].forEach(function(m){
+  html+='<h3>'+MKT[m]+'</h3><div class="r11Links">'
+   +BUDGETS.filter(function(b){return b.market===m}).map(function(b){
+     var cur=b.market==='egypt'?'جنيه':b.market==='saudi'?'ريال':'درهم';
+     return '<a href="'+budgetRoute(b)+'">'+esc11(b.label)+' — تحت '+b.tiers.map(function(t){return num(t)}).join(' / ')+' '+cur+'</a>';
+    }).join('')+'</div>';
+ });
+ html+='<p class="r11Note">في السعودية والإمارات على نون استخدم كود <b>EKHTYARAK</b> لخصم إضافي — <a href="#coupon">تفاصيل الكوبون</a>. الكود مش لأمازون مصر.</p>';
+ root.innerHTML=html;
+}
+function renderBudgetPage(root,b){
+ var cur=b.market==='egypt'?'جنيه':b.market==='saudi'?'ريال':'درهم';
+ var pool=budgetPool(b);
+ var html='<p><a href="#budget">← كل الميزانيات</a></p>'
+  +'<h2>💰 أفضل '+esc11(b.label)+' في '+MKT[b.market]+' تحت ميزانيتك</h2>'
+  +'<p>عندنا '+pool.length+' منتج '+esc11(b.label)+' في '+MKT[b.market]+' في الكتالوج. الترتيب بالقيمة والتقييم المسجلين، والأسعار مسجلة وقابلة للتغيير.</p>';
+ b.tiers.forEach(function(tier){
+  var picks=budgetPicks(b,tier,6);
+  html+='<h3>تحت '+num(tier)+' '+cur+'</h3>';
+  if(!picks.length){html+='<p>ما فيش منتج مسجل تحت الميزانية دي حاليًا في كتالوجنا — جرّب الميزانية اللي بعدها.</p>';return}
+  html+='<div class="r11Grid">'+picks.map(function(p){return miniCard(p)}).join('')+'</div>';
+ });
+ if(b.market!=='egypt')html+='<p class="r11Note">قبل ما تدفع على نون '+MKT[b.market]+'، جرّب كود <b>EKHTYARAK</b> — <a href="#coupon">صفحة الكوبون والشروط</a>.</p>';
+ root.innerHTML=html;
+}
+
+/* ---------- 2) Coupon page ---------- */
+function couponDiscount(total){
+ total=Math.max(0,+total||0);
+ return Math.min(Math.round(total*0.10*100)/100,75);
+}
+function eligiblePicks(limit){
+ return prods().filter(function(p){return p.noonUrl&&(p.market==='saudi'||p.market==='uae')&&p.oldPrice>p.price})
+  .sort(function(a,c){return ((c.oldPrice-c.price)/c.oldPrice)-((a.oldPrice-a.price)/a.oldPrice)})
+  .slice(0,limit||8);
+}
+window.scR11CopyCoupon=function(btn){
+ function done(){if(btn)btn.textContent='✅ اتنسخ EKHTYARAK';
+  if(typeof window.scTrack==='function')window.scTrack('coupon_copy',{store:'noon',country:'saudi-uae',section:'coupon-page'});}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText('EKHTYARAK').then(done).catch(function(){fallback()});
+ }else fallback();
+ function fallback(){
+  var ta=document.createElement('textarea');ta.value='EKHTYARAK';document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done();
+ }
+};
+window.scR11Calc=function(){
+ var inp=$('r11CartTotal'),out=$('r11CalcOut');if(!inp||!out)return;
+ var total=+inp.value||0,d=couponDiscount(total);
+ out.innerHTML=total>0
+  ?'خصم الكود المتوقع: <b>'+num(d)+'</b> (10% بحد أقصى 75) — تدفع حوالي <b>'+num(Math.round((total-d)*100)/100)+'</b> قبل الشحن والرسوم. الخصم النهائي بيبان على نون عند إدخال الكود.'
+  :'اكتب إجمالي سلة نون عشان نحسب الخصم المتوقع.';
+};
+function renderCoupon(root){
+ var picks=eligiblePicks(8);
+ root.innerHTML='<h2>🎟️ كود خصم نون EKHTYARAK</h2>'
+  +'<div class="r11CouponBox"><span class="r11Code">EKHTYARAK</span>'
+  +'<button type="button" class="bigBtn" onclick="scR11CopyCoupon(this)">📋 انسخ الكود</button></div>'
+  +'<ul class="r11Terms">'
+  +'<li><b>الخصم:</b> 10% بحد أقصى 75 ريال/درهم.</li>'
+  +'<li><b>بيشتغل فين:</b> نون <b>السعودية والإمارات</b> بس.</li>'
+  +'<li><b>مش بيشتغل</b> على أمازون مصر — ما فيش كوبون أمازون عندنا.</li>'
+  +'<li>ادخل الكود في صفحة الدفع على نون قبل تأكيد الطلب، واتأكد إن الخصم ظهر فعلًا قبل ما تدفع.</li>'
+  +'<li>الشروط النهائية والأهلية حسب نون وقت الشراء، وممكن تتغير.</li></ul>'
+  +'<h3>احسب خصمك</h3>'
+  +'<p><label>إجمالي سلة نون (ريال/درهم): <input id="r11CartTotal" type="number" min="0" inputmode="decimal" placeholder="مثال: 500" oninput="scR11Calc()"></label></p>'
+  +'<p id="r11CalcOut">اكتب إجمالي سلة نون عشان نحسب الخصم المتوقع.</p>'
+  +'<h3>منتجات مؤهلة من كتالوجنا (نون السعودية والإمارات)</h3>'
+  +'<p>أمثلة بأسعار مسجلة وقابلة للتغيير — الكود بيتحط على سلة نون، والخصم النهائي على المتجر.</p>'
+  +'<div class="r11Grid">'+picks.map(function(p){
+     var disc=Math.round((1-p.price/p.oldPrice)*100);
+     return miniCard(p,'<p class="r11Meta">خصم مسجل '+disc+'% من السعر القديم</p>');
+    }).join('')+'</div>'
+  +'<p class="r11Note">عايز ترشيح حسب ميزانيتك؟ <a href="#budget">صفحات الميزانية</a> · قبل الدفع راجع <a href="#before-you-pay">قائمة قبل ما تدفع</a>.</p>';
+}
+
+/* ---------- 3) Start pages (TikTok / Facebook landing) ---------- */
+function topPicks(limit){
+ /* one strong pick per market where possible, then fill by score;
+    limited to headline categories so the landing page stays attractive */
+ var HEADLINE=['موبايلات','سماعات','ساعات ذكية','مكياج وجمال','عطور نسائية','مطبخ','جيمنج','أجهزة منزلية','لابتوبات','تابلت'];
+ var out=[],seen={};
+ ['egypt','uae','saudi'].forEach(function(m){
+  var best=prods().filter(function(p){return p.market===m&&p.price>0&&HEADLINE.indexOf(p.category)>=0})
+   .sort(function(a,c){return score(c)-score(a)})[0];
+  if(best&&!seen[best.id]){out.push(best);seen[best.id]=1}
+ });
+ prods().slice().sort(function(a,c){return score(c)-score(a)}).forEach(function(p){
+  if(out.length<(limit||3)&&!seen[p.id]){out.push(p);seen[p.id]=1}
+ });
+ return out.slice(0,limit||3);
+}
+window.scR11Search=function(inputId){
+ var inp=$(inputId);var q=inp?inp.value.trim():'';
+ if(typeof window.scTrack==='function')window.scTrack('start_search',{section:location.hash.slice(1)});
+ location.hash='#home';
+ setTimeout(function(){
+  var s=document.querySelector('#searchInput,#search,input[type="search"]');
+  if(s&&q){s.value=q;s.dispatchEvent(new Event('input',{bubbles:true}));s.focus()}
+ },350);
+};
+function renderStart(root,source){
+ var label=source==='tiktok'?'تيك توك':'فيسبوك';
+ var picks=topPicks(3);
+ root.innerHTML='<h2>👋 أهلًا بيك من '+label+'</h2>'
+  +'<p>دي بداية سريعة: دور على منتج، أو شوف أفضل 3 اختيارات عندنا، وخد كود نون لو إنت في السعودية أو الإمارات.</p>'
+  +'<p class="r11Search"><input id="r11StartQ" type="search" placeholder="دور على موبايل، سماعة، عطر..." '
+  +'onkeydown="if(event.key===\'Enter\')scR11Search(\'r11StartQ\')">'
+  +'<button type="button" class="bigBtn" onclick="scR11Search(\'r11StartQ\')">🔍 دور</button></p>'
+  +'<h3>⭐ أفضل 3 اختيارات دلوقتي</h3>'
+  +'<div class="r11Grid">'+picks.map(function(p){return miniCard(p)}).join('')+'</div>'
+  +'<div class="r11CouponBox"><span>كود نون السعودية والإمارات:</span> <span class="r11Code">EKHTYARAK</span>'
+  +'<button type="button" class="bigBtn" onclick="scR11CopyCoupon(this)">📋 انسخ</button></div>'
+  +'<p class="r11Note">الكود 10% حتى 75 على نون السعودية والإمارات بس، مش أمازون مصر. '
+  +'<a href="#coupon">شروط الكوبون</a> · <a href="#budget">أفضل منتجات تحت ميزانيتك</a> · '
+  +'<a href="#comparisons">قارن قبل ما تشتري</a></p>'
+  +'<p class="r11Note">الأسعار مسجلة بتاريخ فحصها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+ if(typeof window.scTrack==='function')window.scTrack('start_page_view',{section:'start-'+source,source:source});
+}
+
+/* ---------- 4) Complementary products on product page ---------- */
+var COMPLEMENTS=[
+ {match:/موبايل|هاتف|iphone|galaxy|redmi|honor/i,cats:['إكسسوارات','سماعات'],
+  keys:/جراب|كفر|شاحن|كابل|حامل|حماية|سماعة|باور|case|charger|cable/i,label:'يكمل موبايلك'},
+ {match:/سماعة|earbuds|airpods|buds/i,cats:['إكسسوارات'],
+  keys:/جراب|كفر|حامل|شاحن|كابل|case/i,label:'يكمل سماعتك'},
+ {match:/لابتوب|macbook|تابلت|ipad/i,cats:['إكسسوارات'],
+  keys:/حامل|ماوس|كيبورد|شنطة|شاحن|كابل|hub/i,label:'يكمل جهازك'},
+ {match:/ساعة ذكية|watch/i,cats:['إكسسوارات'],
+  keys:/حزام|شاحن|جراب|حماية|strap/i,label:'يكمل ساعتك'},
+ {match:/قلاية|air fryer|خلاط|blender/i,cats:['مطبخ'],
+  keys:/ورق|قالب|ملقط|فرشاة|صينية|أدوات/i,label:'يكمل مطبخك'},
+ {match:/كرياتين|بروتين|creatine|protein/i,cats:['إكسسوارات','رياضة ولياقة'],
+  keys:/شيكر|shaker|زجاجة|حزام/i,label:'يكمل تمرينك'}
+];
+function complements(p,limit){
+ if(!p)return [];
+ var rule=null;
+ for(var i=0;i<COMPLEMENTS.length;i++){
+  if(COMPLEMENTS[i].match.test(p.name+' '+p.category+' '+(p.subcategory||''))){rule=COMPLEMENTS[i];break}
+ }
+ if(!rule)return [];
+ var brand=(p.brand||'').toLowerCase();
+ return prods().filter(function(c){
+   return c.id!==p.id&&c.market===p.market&&c.price>0
+    &&rule.cats.indexOf(c.category)>=0
+    &&rule.keys.test(c.name+' '+(c.subcategory||''));
+  }).map(function(c){
+   var confirmed=brand&&brand!=='generic'&&(c.name.toLowerCase().indexOf(brand)>=0);
+   return {p:c,confirmed:!!confirmed,s:score(c)+(confirmed?20:0)};
+  }).sort(function(a,c){return c.s-a.s}).slice(0,limit||3);
+}
+function complementLabel(p){
+ for(var i=0;i<COMPLEMENTS.length;i++)
+  if(COMPLEMENTS[i].match.test(p.name+' '+p.category+' '+(p.subcategory||'')))return COMPLEMENTS[i].label;
+ return 'منتجات مكملة';
+}
+function injectComplements(){
+ if(location.hash.indexOf('#product-')!==0)return;
+ var root=$('ppWrap');if(!root||root.querySelector('#scR11Complements'))return;
+ var p=byId(+location.hash.slice(9));if(!p)return;
+ var list=complements(p,3);if(!list.length)return;
+ var div=document.createElement('div');div.id='scR11Complements';div.className='r11Box';
+ div.innerHTML='<h3>🧩 '+esc11(complementLabel(p))+'</h3>'
+  +'<div class="r11Grid">'+list.map(function(x){
+     return miniCard(x.p,'<p class="r11Meta">'+(x.confirmed
+       ?'مذكور إنه لنفس البراند — اتأكد من الموديل بالظبط على صفحة المتجر.'
+       :'⚠ التوافق مع موديلك <b>غير مؤكد</b> في بياناتنا — اتأكد من المقاس/الموديل على صفحة المتجر قبل الشراء.')+'</p>');
+    }).join('')+'</div>';
+ root.appendChild(div);
+}
+
+/* ---------- pages, css, routing ---------- */
+function injectCss(){
+ if($('r11Css'))return;
+ var st=document.createElement('style');st.id='r11Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}'
+ +'.r11Card{background:#fff;border:1px solid #f0e3b2;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}'
+ +'.r11Card img{width:100%;height:150px;object-fit:contain;background:#fffdf4;border-radius:10px}'
+ +'.r11Card h4{margin:0;line-height:1.6}.r11Card .buy{margin-top:auto;text-align:center}'
+ +'.r11Price{margin:0}.r11Price span{color:#777;font-size:12px}.r11Meta{margin:0;color:#666;font-size:13px;line-height:1.7}'
+ +'.r11Links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}'
+ +'.r11Links a{background:#fff8d6;border:1px solid #f3d94e;border-radius:999px;padding:8px 14px;color:#5b4a00;text-decoration:none}'
+ +'.r11CouponBox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fff8d6;border:2px dashed #f3d94e;border-radius:16px;padding:16px;margin:14px 0}'
+ +'.r11Code{font-size:30px;font-weight:800;letter-spacing:2px}'
+ +'.r11Terms{line-height:2}.r11Note{color:#666;line-height:1.9}'
+ +'.r11Search{display:flex;gap:8px}.r11Search input{flex:1;padding:12px;border:1px solid #e5d48a;border-radius:12px;font-size:16px}'
+ +'.r11Box{margin-top:18px}';
+ document.head.appendChild(st);
+}
+var PAGES=[
+ {key:'budget',root:'budgetRoot'},
+ {key:'coupon',root:'couponRoot'},
+ {key:'start-tiktok',root:'startTiktokRoot'},
+ {key:'start-facebook',root:'startFacebookRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(40+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ /* light footer links only — home stays uncluttered */
+ var footer=$('scFooter');
+ if(footer&&!$('r11FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r11FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#budget">أفضل منتجات تحت ميزانيتك</a> · <a href="#coupon">كود خصم نون EKHTYARAK</a>';
+  footer.appendChild(nav);
+ }
+}
+function setTitle(t){
+ document.title=t;
+ ['meta[property="og:title"]','meta[name="twitter:title"]'].forEach(function(sel){
+  var el=document.querySelector(sel);if(el)el.setAttribute('content',t);
+ });
+}
+function round11Hash(){
+ var h=location.hash;
+ if(h==='#budget'){if(typeof showPage==='function')showPage('budget');renderBudgetIndex($('budgetRoot'));
+  setTitle('أفضل منتجات تحت ميزانيتك | Smart Choice');return true}
+ if(h.indexOf('#budget-')===0){
+  var rest=h.slice(8),b=BUDGETS.filter(function(x){return rest===x.market+'-'+x.slug})[0];
+  if(b){if(typeof showPage==='function')showPage('budget');renderBudgetPage($('budgetRoot'),b);
+   setTitle('أفضل '+b.label+' في '+MKT[b.market]+' تحت ميزانيتك | Smart Choice');return true}
+ }
+ if(h==='#coupon'){if(typeof showPage==='function')showPage('coupon');renderCoupon($('couponRoot'));
+  setTitle('كود خصم نون EKHTYARAK — السعودية والإمارات | Smart Choice');return true}
+ if(h==='#start-tiktok'){if(typeof showPage==='function')showPage('start-tiktok');renderStart($('startTiktokRoot'),'tiktok');
+  setTitle('ابدأ من هنا | Smart Choice');return true}
+ if(h==='#start-facebook'){if(typeof showPage==='function')showPage('start-facebook');renderStart($('startFacebookRoot'),'facebook');
+  setTitle('ابدأ من هنا | Smart Choice');return true}
+ if(h.indexOf('#product-')===0){setTimeout(injectComplements,150);setTimeout(injectComplements,600)}
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ addEventListener('hashchange',round11Hash);
+ var pp=$('ppWrap');
+ if(pp&&typeof MutationObserver!=='undefined')
+  new MutationObserver(function(){injectComplements()}).observe(pp,{childList:true});
+ round11Hash();
+}
+window.scR11={budgets:BUDGETS,budgetPicks:budgetPicks,budgetPool:budgetPool,
+ couponDiscount:couponDiscount,eligiblePicks:eligiblePicks,topPicks:topPicks,
+ complements:complements,renderBudgetIndex:renderBudgetIndex,renderCoupon:renderCoupon,
+ renderStart:renderStart};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
