@@ -9926,5 +9926,585 @@ if(typeof document!=='undefined'){
 })();
 
 </script>
+<script>
+/* ===== Smart Choice Round 23: product passport, choose in 60 seconds,
+   regional versions (recorded mentions only), why we chose, correct us =====
+   Simplicity first: no new home sections; three light footer links, quiet
+   pages, and one compact box inside the existing product page.
+   Honesty rules:
+   - Product passport = only fields already recorded in our catalog.
+     Missing rating / old price / subcategory / version etc. is shown as
+     missing, never filled by guessing. Completeness % is about OUR data,
+     not about product quality.
+   - "Choose in 60 seconds" is exactly 3 questions (market, category,
+     priority) and returns 3 quality-gated products. It is a shortcut,
+     not a promise that every visitor finishes in 60 seconds.
+   - Regional versions: we quote ONLY lines already recorded in our data
+     (local/global/Middle East/international version, local warranty,
+     Egyptian edition...). If our data does not mention a version, we say
+     so and never claim how versions differ.
+   - Why we chose: declared analytical criteria from recorded data
+     (value score, recorded rating, recorded discount, recorded pros,
+     suitable-for). This is analysis, not personal testing, and being in
+     the catalog never means "best for everyone" — the main con stays.
+   - Correct our choice: corrections are saved ONLY in this device /
+     browser (localStorage). Nothing is sent to a server or to the owner
+     until the visitor copies/shares the text themselves. No fake
+     "submitted successfully" claim.
+   - New products enter automatically via PRODUCTS; only quality-gated
+     products can be featured. EKHTYARAK is noon Saudi/UAE only. */
+(function(){
+'use strict';
+var ROOT=(typeof window!=='undefined')?window:globalThis;
+function $(id){return document.getElementById(id)}
+function esc23(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function prods(){return (typeof PRODUCTS!=='undefined'&&Array.isArray(PRODUCTS))?PRODUCTS:[]}
+function byId(id){return prods().filter(function(p){return +p.id===+id})[0]}
+var MKT={egypt:'مصر',saudi:'السعودية',uae:'الإمارات'};
+var STORE={egypt:'أمازون مصر',saudi:'نون السعودية',uae:'نون الإمارات'};
+var CUR23={EGP:'جنيه',SAR:'ريال',AED:'درهم'};
+function price(p){try{return fmt(p.price)+' '+CUR[p.currency]}catch(e){return p.price+' '+(CUR23[p.currency]||p.currency)}}
+function buy(p){try{return buyBtn(p)}catch(e){
+ var u=p.noonUrl||p.amazonUrl||'#product-'+p.id;
+ return '<a href="'+esc23(u)+'" target="_blank" rel="nofollow sponsored noopener">اشتري من المتجر</a>';}}
+function date(p){try{return scPriceDate(p)}catch(e){return 'السعر مسجل وقابل للتغيير'}}
+function list(v){try{return scList(v)}catch(e){return Array.isArray(v)?v.filter(Boolean):String(v||'').split(/\n|•/).map(function(x){return x.trim()}).filter(Boolean)}}
+function quality(p){try{return scQuality(p)}catch(e){
+ return !!(p&&p.name&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)
+  &&list(p.pros).length&&list(p.cons).length&&p.suitableFor&&p.notSuitableFor
+  &&p.description&&p.specs);}}
+function discPct(p){return (p.oldPrice&&p.oldPrice>p.price)?Math.round((1-p.price/p.oldPrice)*100):0}
+function score(p){return (p.valueScore||0)+(p.rating?p.rating*4:0)+Math.min(15,discPct(p)/3)}
+function mainPro(p){return list(p&&p.pros)[0]||''}
+function mainCon(p){return list(p&&p.cons)[0]||'العيب الأهم غير مذكور في بياناتنا — راجع صفحة المتجر'}
+function isSupplement(p){return /كرياتين|بروتين|مكملات/.test(p.category||'')}
+function supplementNote(p){return isSupplement(p)?'<p class="r11Meta">⚠ مكمل غذائي وليس دواء.</p>':''}
+function couponNote(){
+ return '<p class="r11Note">كود <b>EKHTYARAK</b> خصم 10% حتى 75 على نون السعودية والإمارات بس، '
+  +'حسب شروط نون — مش لأمازون مصر. الأسعار مسجلة بتاريخها وقابلة للتغيير، والسعر النهائي على المتجر.</p>';
+}
+function card(p,extra){
+ return '<article class="r11Card">'
+  +(p.imageUrl?'<img src="'+esc23(p.imageUrl)+'" alt="'+esc23(p.name)+'" loading="lazy" decoding="async">':'')
+  +'<h4><a href="#product-'+p.id+'">'+esc23(p.name)+'</a></h4>'
+  +'<p class="r11Price"><b>'+esc23(price(p))+'</b> <span>'+esc23(date(p))+'</span></p>'
+  +'<p class="r11Meta">'+(p.rating?'★ '+p.rating+' · ':'تقييم غير مسجل · ')
+  +'قيمة '+(p.valueScore||0)+'/100 · '+esc23(MKT[p.market]||p.market)+' · '+esc23(p.category||'')+'</p>'
+  +(mainPro(p)?'<p class="r11Meta">✅ '+esc23(mainPro(p))+'</p>':'')
+  +'<p class="r11Meta">⚠ '+esc23(mainCon(p))+'</p>'
+  +(extra||'')+supplementNote(p)+buy(p)
+  +'<p class="r11Meta"><a href="#passport-'+p.id+'">🪪 جواز المنتج</a></p></article>';
+}
+function marketBtns(current,fn,counts){
+ return [['','الكل'],['egypt','مصر'],['saudi','السعودية'],['uae','الإمارات']]
+  .map(function(b){
+   var n=counts?(b[0]?counts[b[0]]:counts.all):null;
+   return '<button type="button" class="r23Btn'+(current===b[0]?' on':'')
+    +'" onclick="'+fn+'(\''+b[0]+'\')">'+b[1]+(n==null?'':' ('+n+')')+'</button>';
+  }).join(' ');
+}
+
+/* ---------- regional version mentions: recorded lines only ---------- */
+var REGIONAL_RE=/نسخة\s*(محلية|عالمية|الشرق الأوسط|دولية|أمريكية|EU)|ضمان\s*محلي|إصدار\s*مصري|Middle East Version|Global Version|International Version/i;
+function recordedLines(p){
+ return [p.name,p.description,p.specs,p.pros,p.cons].join('\n')
+  .split(/\n|•|(?<=[.!؟])\s+/).map(function(x){return x.trim()}).filter(Boolean);
+}
+function regionalMention(p){
+ var hit=recordedLines(p).filter(function(l){return REGIONAL_RE.test(l)})[0]||null;
+ if(!hit)return null;
+ var m=hit.match(REGIONAL_RE);
+ return{label:m?m[0]:'',line:hit};
+}
+function regionalProducts(market,limit){
+ var items=prods().filter(function(p){
+  return (!market||p.market===market)&&regionalMention(p);
+ }).map(function(p){return{product:p,mention:regionalMention(p)}});
+ var counts={all:0,egypt:0,saudi:0,uae:0};
+ if(!market)items.forEach(function(x){counts.all++;counts[x.product.market]++});
+ return{market:market||'',total:items.length,counts:counts,
+  items:items.slice(0,limit||24)};
+}
+
+/* ---------- why we chose (declared analytical criteria) ---------- */
+function whyChosen(p){
+ var reasons=[];
+ if((p.valueScore||0)>=82)reasons.push('قيمة مسجلة عالية في تحليلنا: '+p.valueScore+'/100');
+ else if(p.valueScore)reasons.push('قيمة مسجلة في تحليلنا: '+p.valueScore+'/100');
+ if(p.rating&&p.rating>=4.2)reasons.push('تقييم مسجل ★ '+p.rating);
+ else if(p.rating)reasons.push('تقييم مسجل ★ '+p.rating+' (مش الأعلى، فخد بالك)');
+ else reasons.push('التقييم غير مسجل عندنا — ما اعتمدناش عليه');
+ var d=discPct(p);
+ if(d>0)reasons.push('سعره المسجل أقل من سعره القديم المسجل بنسبة '+d+'%');
+ if(mainPro(p))reasons.push('أقوى ميزة مسجلة: '+mainPro(p));
+ if(p.suitableFor)reasons.push('مناسب حسب بياناتنا: '+p.suitableFor);
+ return reasons;
+}
+
+/* ---------- 1) Product passport ---------- */
+function passport(p){
+ var reg=regionalMention(p);
+ var checks=[
+  {label:'الاسم',ok:!!p.name},
+  {label:'الصورة',ok:!!p.imageUrl},
+  {label:'السعر المسجل',ok:p.price>0},
+  {label:'رابط شراء',ok:!!(p.noonUrl||p.amazonUrl)},
+  {label:'الوصف',ok:!!p.description},
+  {label:'المواصفات',ok:!!p.specs},
+  {label:'المميزات',ok:list(p.pros).length>0},
+  {label:'العيوب',ok:list(p.cons).length>0},
+  {label:'مناسب لمين',ok:!!p.suitableFor},
+  {label:'مش مناسب لمين',ok:!!p.notSuitableFor},
+  {label:'التقييم المسجل',ok:!!p.rating},
+  {label:'السعر القديم المسجل',ok:!!(p.oldPrice&&p.oldPrice>p.price)},
+  {label:'الفئة الفرعية',ok:!!p.subcategory},
+  {label:'الماركة',ok:!!p.brand&&!/^generic$/i.test(p.brand)},
+  {label:'ذكر النسخة الإقليمية/الضمان المحلي',ok:!!reg}
+ ];
+ var okCount=checks.filter(function(c){return c.ok}).length;
+ return{product:p,checks:checks,complete:okCount,total:checks.length,
+  completeness:Math.round(okCount/checks.length*100),
+  regional:reg,why:whyChosen(p),quality:quality(p)};
+}
+function passportText(p){
+ var pp=passport(p);
+ return 'جواز منتج Smart Choice #'+p.id+'\n'+p.name+'\n'
+  +'البلد/المتجر: '+(MKT[p.market]||p.market)+' / '+(STORE[p.market]||'')+'\n'
+  +'السعر المسجل: '+price(p)+' ('+date(p)+')\n'
+  +'التقييم المسجل: '+(p.rating?'★ '+p.rating:'غير مسجل عندنا')
+  +' · القيمة في تحليلنا: '+(p.valueScore||0)+'/100\n'
+  +'اكتمال بياناتنا: '+pp.completeness+'% ('+pp.complete+'/'+pp.total+')\n'
+  +'النسخة الإقليمية: '+(pp.regional?'«'+pp.regional.line+'»':'غير مذكورة في بياناتنا')+'\n'
+  +'أهم عيب مسجل: '+mainCon(p);
+}
+var passportQuery='';
+function renderPassport(root,id){
+ if(!root)return;
+ var p=id?byId(id):null;
+ if(id&&!p){
+  root.innerHTML='<h2>🪪 جواز المنتج</h2><p class="r11Note">ما لقيناش منتج برقم '
+   +esc23(id)+' في كتالوجنا الحالي، ومش هنخترع جواز لمنتج مش موجود. '
+   +'ارجع للبحث في الموقع واختار منتجًا موجودًا.</p>'+couponNote();
+  return;
+ }
+ if(!p){
+  var q=passportQuery.trim().toLowerCase();
+  var found=q?prods().filter(function(x){
+    return (x.name+' '+x.brand+' '+x.id).toLowerCase().indexOf(q)>=0;
+   }).slice(0,12)
+   :prods().filter(quality).sort(function(a,b){return score(b)-score(a)}).slice(0,12);
+  root.innerHTML='<h2>🪪 جواز المنتج</h2>'
+   +'<p class="r11Note">بطاقة هوية سريعة لكل منتج من بياناتنا المسجلة بس: '
+   +'السعر وتاريخه، التقييم، اكتمال بياناتنا، النسخة الإقليمية لو مذكورة، '
+   +'وليه اخترناه وأهم عيب. اكتب اسم المنتج أو رقمه:</p>'
+   +'<p><input id="r23PassportQuery" type="search" placeholder="مثال: AirPods أو 30" value="'
+   +esc23(passportQuery)+'"> <button type="button" class="r23Btn on" '
+   +'onclick="scR23PassportSearch()">دوّر</button></p>'
+   +(q&&!found.length
+     ?'<p class="r11Note">ما لقيناش «'+esc23(passportQuery)+'» في كتالوجنا الحالي.</p>'
+     :'<p class="r11Note">'+(q?'نتائج قريبة من بحثك:':'أمثلة من أعلى منتجاتنا في تحليلنا:')+'</p>'
+      +'<div class="r11Grid">'+found.map(function(x){
+        var pp=passport(x);
+        return card(x,'<p class="r11Meta">اكتمال بياناتنا: <b>'+pp.completeness+'%</b> ('
+         +pp.complete+'/'+pp.total+')</p>');
+       }).join('')+'</div>')
+   +couponNote();
+  return;
+ }
+ var pp=passport(p);
+ root.innerHTML='<h2>🪪 جواز المنتج #'+p.id+'</h2>'
+  +'<div class="r11Grid">'+card(p,'')+'</div>'
+  +'<div class="r23Box"><h3>بيانات الجواز المسجلة</h3><ul class="r23List">'
+  +'<li><b>البلد/المتجر:</b> '+esc23(MKT[p.market]||p.market)+' / '+esc23(STORE[p.market]||'غير مذكور')+'</li>'
+  +'<li><b>الفئة:</b> '+esc23(p.category||'غير مذكورة')
+  +(p.subcategory?' — '+esc23(p.subcategory):' — الفئة الفرعية غير مذكورة عندنا')+'</li>'
+  +'<li><b>الماركة:</b> '+esc23(p.brand||'غير مذكورة')+'</li>'
+  +'<li><b>السعر المسجل:</b> '+esc23(price(p))+' <span class="r11Meta">'+esc23(date(p))+'</span>'
+  +(discPct(p)?' · أقل من القديم المسجل بنسبة '+discPct(p)+'%':' · لا سعر قديم مسجل أعلى عندنا')+'</li>'
+  +'<li><b>التقييم المسجل:</b> '+(p.rating?'★ '+p.rating:'غير مسجل عندنا')
+  +' · <b>القيمة في تحليلنا:</b> '+(p.valueScore||0)+'/100</li>'
+  +'<li><b>اكتمال بياناتنا:</b> '+pp.completeness+'% ('+pp.complete+'/'+pp.total
+  +') — دي نسبة اكتمال <b>بياناتنا إحنا</b>، مش جودة المنتج.</li>'
+  +'<li><b>النسخة الإقليمية:</b> '
+  +(pp.regional?'«'+esc23(pp.regional.line)+'»'
+    :'غير مذكورة في بياناتنا — اتأكد من صفحة المتجر قبل الشراء')+'</li>'
+  +'<li><b>مناسب لمين:</b> '+esc23(p.suitableFor||'غير مذكور عندنا')+'</li>'
+  +'<li><b>مش مناسب لمين:</b> '+esc23(p.notSuitableFor||'غير مذكور عندنا')+'</li>'
+  +'</ul>'
+  +'<h3>فحص اكتمال البيانات</h3><p class="r11Meta">'
+  +pp.checks.map(function(c){return (c.ok?'✅ ':'⬜ ')+esc23(c.label)}).join(' · ')
+  +'</p>'
+  +'<h3>ليه اخترناه؟</h3><ul class="r23List">'
+  +pp.why.map(function(r){return '<li>'+esc23(r)+'</li>'}).join('')
+  +'</ul><p class="r11Meta">ده تحليل من بيانات مسجلة، مش تجربة شخصية مننا للمنتج، '
+  +'ووجوده عندنا مش معناه إنه الأفضل لكل واحد. أهم عيب مسجل: '+esc23(mainCon(p))+'</p>'
+  +'<p><button type="button" class="r23Btn" onclick="scR23CopyPassport('+p.id+')">📋 انسخ الجواز</button> '
+  +'<span id="r23CopyMsg" class="r11Meta"></span></p>'
+  +'<p class="r11Meta"><a href="#product-'+p.id+'">صفحة المنتج الكاملة</a> · '
+  +'<a href="#correct-our-choice?id='+p.id+'">✏️ صحح اختيارنا</a> · '
+  +'<a href="#regional-versions">النسخ الإقليمية المذكورة عندنا</a></p></div>'
+  +couponNote();
+}
+
+/* ---------- 2) Choose in 60 seconds: exactly 3 questions ---------- */
+var PRIORITIES=[
+ {key:'value',label:'أفضل قيمة مقابل السعر'},
+ {key:'cheap',label:'الأرخص ببيانات كاملة'},
+ {key:'rating',label:'أعلى تقييم مسجل'},
+ {key:'discount',label:'أكبر خصم مسجل'}
+];
+function categoriesFor(market,limit){
+ var counts={};
+ prods().filter(function(p){return quality(p)&&p.market===market})
+  .forEach(function(p){counts[p.category]=(counts[p.category]||0)+1});
+ return Object.keys(counts).map(function(c){return{category:c,count:counts[c]}})
+  .sort(function(a,b){return b.count-a.count}).slice(0,limit||8);
+}
+function choose60(market,category,priority,limit){
+ var items=prods().filter(function(p){
+  return quality(p)&&p.market===market&&p.category===category;
+ });
+ var sorted=items.slice().sort(function(a,b){
+  if(priority==='cheap')return a.price-b.price||score(b)-score(a);
+  if(priority==='rating')return (b.rating||0)-(a.rating||0)||score(b)-score(a);
+  if(priority==='discount')return discPct(b)-discPct(a)||score(b)-score(a);
+  return score(b)-score(a)||a.price-b.price;
+ });
+ return{market:market,category:category,priority:priority||'value',
+  total:items.length,items:sorted.slice(0,limit||3)};
+}
+var c60={step:1,market:'',category:'',priority:''};
+function renderChoose60(root){
+ if(!root)return;
+ var head='<h2>⏱️ اختار في 60 ثانية — 3 أسئلة بس</h2>'
+  +'<p class="r11Note">طريق مختصر: 3 أسئلة ونطلعلك 3 اختيارات ببيانات كاملة. '
+  +'مش وعد إن كل واحد يخلص في 60 ثانية بالظبط، بس مش هنسألك أكتر من 3.</p>';
+ if(c60.step===1||!c60.market){
+  root.innerHTML=head+'<h3>سؤال 1 من 3: إنت في أي بلد؟</h3><p>'
+   +['egypt','saudi','uae'].map(function(m){
+     return '<button type="button" class="r23Btn" onclick="scR23C60Market(\''+m+'\')">'
+      +MKT[m]+'</button>';
+    }).join(' ')+'</p>'+couponNote();
+  return;
+ }
+ if(c60.step===2||!c60.category){
+  var cats=categoriesFor(c60.market,8);
+  root.innerHTML=head+'<h3>سؤال 2 من 3: بتدور على إيه في '+esc23(MKT[c60.market])+'؟</h3><p>'
+   +cats.map(function(c){
+     return '<button type="button" class="r23Btn" onclick="scR23C60Category(\''
+      +esc23(c.category).replace(/'/g,"\\'")+'\')">'+esc23(c.category)+' ('+c.count+')</button>';
+    }).join(' ')
+   +'</p><p class="r11Meta"><button type="button" class="r23Btn" onclick="scR23C60Restart()">↩ ابدأ من الأول</button></p>'
+   +couponNote();
+  return;
+ }
+ if(c60.step===3||!c60.priority){
+  root.innerHTML=head+'<h3>سؤال 3 من 3: إيه الأهم عندك؟</h3><p>'
+   +PRIORITIES.map(function(pr){
+     return '<button type="button" class="r23Btn" onclick="scR23C60Priority(\''+pr.key+'\')">'
+      +pr.label+'</button>';
+    }).join(' ')
+   +'</p><p class="r11Meta"><button type="button" class="r23Btn" onclick="scR23C60Restart()">↩ ابدأ من الأول</button></p>'
+   +couponNote();
+  return;
+ }
+ var r=choose60(c60.market,c60.category,c60.priority,3);
+ var prLabel=(PRIORITIES.filter(function(x){return x.key===c60.priority})[0]||{}).label||'';
+ root.innerHTML=head
+  +'<p class="r11Note">اختياراتك: <b>'+esc23(MKT[c60.market])+'</b> · <b>'
+  +esc23(c60.category)+'</b> · <b>'+esc23(prLabel)+'</b>. لقينا '+r.total
+  +' منتج ببيانات كاملة في الفئة دي، ودول أول 3 حسب أولويتك من بياناتنا المسجلة:</p>'
+  +(r.items.length
+    ?'<div class="r11Grid">'+r.items.map(function(p,i){
+       return card(p,'<p class="r11Meta"><b>'+['الأول','التاني','التالت'][i]+' حسب أولويتك</b>'
+        +(c60.priority==='discount'&&discPct(p)?' · خصم مسجل '+discPct(p)+'%':'')
+        +(c60.priority==='rating'&&p.rating?' · تقييم مسجل ★ '+p.rating:'')
+        +'</p>');
+      }).join('')+'</div>'
+    :'<p class="r11Note">ما فيش منتجات ببيانات كاملة في الاختيار ده حاليًا — جرّب فئة تانية.</p>')
+  +'<p><button type="button" class="r23Btn on" onclick="scR23C60Restart()">↩ اختار من الأول</button></p>'
+  +couponNote();
+}
+
+/* ---------- 3) Regional versions page (recorded mentions only) ---------- */
+var regionalMarket='';
+function renderRegional(root){
+ if(!root)return;
+ var all=regionalProducts('',0),r=regionalProducts(regionalMarket,24);
+ root.innerHTML='<h2>🌍 النسخ الإقليمية — المذكور عندنا بس</h2>'
+  +'<p class="r11Note">الصفحة دي بتجمع المنتجات اللي بياناتنا المسجلة بتذكر فيها '
+  +'نسخة إقليمية أو ضمان محلي صراحة، وبنقتبس السطر زي ما هو. '
+  +'لقينا <b>'+all.total+'</b> منتج من أصل '+prods().length+'. '
+  +'اللي مش موجود هنا معناه إن النسخة <b>غير مذكورة في بياناتنا</b>، '
+  +'مش معناه إنها نسخة معينة — ومش هنخمن فروق بين النسخ. '
+  +'قبل الشراء اتأكد من صفحة المتجر: النسخة، الضمان، الشريحة/eSIM، والقابس لو يهمك.</p>'
+  +'<p>'+marketBtns(regionalMarket,'scR23Regional',all.counts)+'</p>'
+  +(r.items.length
+    ?'<div class="r11Grid">'+r.items.map(function(x){
+       return card(x.product,'<p class="r11Meta"><b>المذكور عندنا:</b> «'
+        +esc23(x.mention.line)+'»</p>');
+      }).join('')+'</div>'
+      +(r.total>r.items.length?'<p class="r11Meta">معروض أول '+r.items.length+' من '+r.total+'.</p>':'')
+    :'<p class="r11Note">لا منتجات بذكر نسخة إقليمية في بياناتنا للبلد ده حاليًا.</p>')
+  +couponNote();
+}
+
+/* ---------- 4) Why we chose (transparency page) ---------- */
+function renderWhy(root){
+ if(!root)return;
+ var total=prods().length;
+ var gated=prods().filter(quality).length;
+ var reg=regionalProducts('',0).total;
+ root.innerHTML='<h2>🤔 ليه اخترنا المنتجات دي؟</h2>'
+  +'<div class="r23Box"><h3>معيارنا المعلن</h3><ul class="r23List">'
+  +'<li><b>بيانات كاملة الأول:</b> المنتج اللي هيظهر كاختيار مميز لازم يكون عنده '
+  +'اسم وصورة وسعر مسجل ورابط شراء ووصف ومواصفات ومميزات وعيوب و«مناسب لمين/مش مناسب لمين». '
+  +'حاليًا '+gated+' من '+total+' منتج بيعدوا بوابة الجودة دي في كتالوجنا.</li>'
+  +'<li><b>القيمة في تحليلنا:</b> درجة قيمة مسجلة لكل منتج، وبنستخدمها مع التقييم '
+  +'المسجل والخصم المسجل في ترتيب الاختيارات. دي درجة تحليلية من بياناتنا، مش حكم نهائي على الجودة.</li>'
+  +'<li><b>التقييم المسجل بس:</b> لو التقييم مش مسجل عندنا بنقول «غير مسجل» ومش بنخترع نجوم.</li>'
+  +'<li><b>السعر بتاريخه:</b> كل سعر مسجل بتاريخ فحصه وقابل للتغيير؛ السعر النهائي على المتجر قبل الدفع.</li>'
+  +'<li><b>العيب دايمًا ظاهر:</b> كل اختيار مميز معاه أهم عيب مسجل، عشان ما نبيعلكش صورة وردية.</li>'
+  +'<li><b>النسخة الإقليمية:</b> بنذكرها بس لو مذكورة في بياناتنا ('+reg
+  +' منتج حاليًا)، وغير كده بنقول غير مذكورة.</li>'
+  +'</ul><h3>اللي ما بنعملوش</h3><ul class="r23List">'
+  +'<li>مش بنقول إننا جرّبنا المنتج بنفسنا لو ما جرّبناهوش — ده تحليل بيانات مسجلة.</li>'
+  +'<li>مش بنخترع أسعار أو خصومات أو تقييمات أو مواصفات.</li>'
+  +'<li>وجود منتج عندنا مش معناه إنه الأفضل لكل واحد؛ شوف «مش مناسب لمين» والعيوب.</li>'
+  +'<li>كود EKHTYARAK لنون السعودية والإمارات بس، مش لأمازون مصر.</li>'
+  +'</ul><p class="r11Meta">شوف <a href="#product-passport">جواز أي منتج</a> عشان تعرف '
+  +'ليه اخترناه هو بالذات، ولو شايف اختيارنا غلط '
+  +'<a href="#correct-our-choice">صححه من هنا</a>.</p></div>'
+  +couponNote();
+}
+
+/* ---------- 5) Correct our choice (local only, honest) ---------- */
+var CORRECTION_TYPES=['السعر اتغير','الرابط مش شغال','مواصفة غلط','النسخة/الضمان مختلف','اختيار مش مناسب','حاجة تانية'];
+function correctionStore(storage){
+ if(storage)return storage;
+ try{return localStorage}catch(e){return null}
+}
+function readCorrections(storage){
+ var st=correctionStore(storage);if(!st)return[];
+ try{var v=JSON.parse(st.getItem('sc_corrections_v1')||'[]');return Array.isArray(v)?v:[]}
+ catch(e){return[]}
+}
+function addCorrection(entry,storage){
+ var st=correctionStore(storage);
+ var item={productId:+entry.productId||0,type:String(entry.type||'حاجة تانية'),
+  note:String(entry.note||'').trim(),at:new Date().toISOString()};
+ if(!item.productId||!byId(item.productId))return{ok:false,reason:'product-not-found',item:item};
+ var all=readCorrections(storage);all.push(item);
+ if(st){try{st.setItem('sc_corrections_v1',JSON.stringify(all))}catch(e){}}
+ return{ok:true,item:item,total:all.length};
+}
+function deleteCorrection(index,storage){
+ var st=correctionStore(storage),all=readCorrections(storage);
+ if(index<0||index>=all.length)return{ok:false,total:all.length};
+ all.splice(index,1);
+ if(st){try{st.setItem('sc_corrections_v1',JSON.stringify(all))}catch(e){}}
+ return{ok:true,total:all.length};
+}
+function correctionText(item){
+ var p=byId(item.productId);
+ return 'تصحيح لاختيار Smart Choice\nالمنتج: '+(p?p.name:'#'+item.productId)
+  +' (#'+item.productId+')\nنوع المشكلة: '+item.type
+  +(item.note?'\nالتفاصيل: '+item.note:'')
+  +'\n(اتكتب على جهاز الزائر ولسه ما اتبعتش لصاحب الموقع)';
+}
+var correctState={id:'',msg:''};
+function renderCorrect(root){
+ if(!root)return;
+ var mine=readCorrections(null);
+ root.innerHTML='<h2>✏️ صحح اختيارنا</h2>'
+  +'<p class="r11Note">شايف سعر اتغير أو مواصفة غلط أو اختيارنا مش مناسب؟ اكتبه هنا. '
+  +'<b>بصراحة:</b> التصحيح بيتحفظ على <b>جهازك/متصفحك ده بس</b> ومش بيتبعت لينا '
+  +'تلقائيًا، لأن ما فيش خادم استقبال لسه. بعد الحفظ انسخ النص وابعته بنفسك '
+  +'لو حابب يوصلنا فعلًا. مش هنقولك «تم الإرسال» وهو ما اتبعتش.</p>'
+  +'<p><input id="r23CorrectId" type="number" min="1" inputmode="numeric" '
+  +'placeholder="رقم المنتج (من جوازه)" value="'+esc23(correctState.id)+'"> '
+  +'<select id="r23CorrectType">'
+  +CORRECTION_TYPES.map(function(t){return '<option>'+esc23(t)+'</option>'}).join('')
+  +'</select></p>'
+  +'<p><textarea id="r23CorrectNote" rows="3" placeholder="إيه الصح من وجهة نظرك؟ (اختياري)"></textarea></p>'
+  +'<p><button type="button" class="r23Btn on" onclick="scR23SaveCorrection()">احفظ على جهازي</button> '
+  +'<span class="r11Meta">'+esc23(correctState.msg)+'</span></p>'
+  +'<h3>تصحيحاتك على الجهاز ده ('+mine.length+')</h3>'
+  +(mine.length?mine.map(function(item,i){
+     var p=byId(item.productId);
+     return '<div class="r23Box"><p class="r11Meta"><b>'
+      +esc23(p?p.name:'#'+item.productId)+'</b> (#'+item.productId+') · '
+      +esc23(item.type)+(item.note?' · '+esc23(item.note):'')+'</p>'
+      +'<p><button type="button" class="r23Btn" onclick="scR23CopyCorrection('+i+')">📋 انسخ النص</button> '
+      +'<button type="button" class="r23Btn" onclick="scR23DeleteCorrection('+i+')">🗑️ امسح</button> '
+      +'<span id="r23CorrectMsg'+i+'" class="r11Meta"></span></p></div>';
+    }).join('')
+   :'<p class="r11Note">لسه ما حفظتش أي تصحيح على الجهاز ده.</p>')
+  +couponNote();
+}
+
+/* ---------- product page compact box ---------- */
+function currentProduct(){
+ var h=location.hash;
+ if(h.indexOf('#product-')===0)return byId(+h.slice(9).split(/[?&]/)[0]);
+ return null;
+}
+function productBoxHtml(p){
+ var pp=passport(p);
+ return '<div id="scR23Box" class="r23Box"><h3>🪪 جواز المنتج — ليه اخترناه؟</h3>'
+  +'<p class="r11Meta">اكتمال بياناتنا: <b>'+pp.completeness+'%</b> ('+pp.complete+'/'+pp.total
+  +') · النسخة الإقليمية: '
+  +(pp.regional?'«'+esc23(pp.regional.line)+'»':'غير مذكورة في بياناتنا')+'</p>'
+  +'<ul class="r23List">'+pp.why.slice(0,3).map(function(r){
+     return '<li>'+esc23(r)+'</li>';
+    }).join('')+'</ul>'
+  +'<p class="r11Meta">تحليل من بيانات مسجلة، مش تجربة شخصية. أهم عيب: '+esc23(mainCon(p))+'</p>'
+  +'<p><a href="#passport-'+p.id+'">🪪 الجواز الكامل</a> · '
+  +'<a href="#correct-our-choice?id='+p.id+'">✏️ صحح اختيارنا</a></p></div>';
+}
+function injectProductBox(){
+ var p=currentProduct();if(!p)return;
+ var root=$('ppWrap');if(!root||!root.innerHTML)return;
+ if(root.querySelector('#scR23Box'))return;
+ var d=document.createElement('div');d.innerHTML=productBoxHtml(p);
+ if(d.firstChild)root.appendChild(d.firstChild);
+}
+
+/* ---------- wiring ---------- */
+function injectCss(){
+ if($('r23Css'))return;
+ var st=document.createElement('style');st.id='r23Css';
+ st.textContent='.r11Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}'
+  +'.r11Card{border:1px solid #f0e3a0;border-radius:14px;padding:12px;background:#fffdf4}'
+  +'.r11Card img{width:100%;height:160px;object-fit:contain}'
+  +'.r11Price span{color:#888;font-size:12px}.r11Meta{color:#666;font-size:13px;line-height:1.7}'
+  +'.r11Note{color:#666;line-height:1.9}'
+  +'.r23Btn{border:1px solid #e5d9a8;background:#fffdf4;border-radius:999px;padding:6px 14px;'
+  +'margin:2px;cursor:pointer;font-weight:700}.r23Btn.on{background:#ffe45c}'
+  +'.r23Box{border:1px solid #f0e3a0;border-radius:14px;padding:14px;margin:18px 0;background:#fffdf4}'
+  +'.r23List li{margin:8px 0;line-height:1.9}'
+  +'#r23PassportQuery,#r23CorrectId{width:min(340px,100%);padding:10px;border:1px solid #e5d9a8;'
+  +'border-radius:10px;font-size:16px}'
+  +'#r23CorrectType{padding:10px;border:1px solid #e5d9a8;border-radius:10px;font-size:16px;max-width:100%}'
+  +'#r23CorrectNote{width:min(560px,100%);padding:10px;border:1px solid #e5d9a8;border-radius:10px;font-size:16px}';
+ document.head.appendChild(st);
+}
+var PAGES23=[
+ {key:'product-passport',root:'passportRoot'},
+ {key:'choose-60',root:'choose60Root'},
+ {key:'regional-versions',root:'regionalRoot'},
+ {key:'why-we-chose',root:'whyRoot'},
+ {key:'correct-our-choice',root:'correctRoot'}
+];
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ PAGES23.forEach(function(pg,idx){
+  if($('page-'+pg.key))return;
+  var d=document.createElement('div');d.className='page';d.id='page-'+pg.key;
+  d.dataset.page=String(110+idx);d.dataset.key=pg.key;
+  d.innerHTML='<section><div id="'+pg.root+'"></div></section>';
+  main.appendChild(d);
+ });
+ var footer=$('scFooter');
+ if(footer&&!$('r23FooterLinks')){
+  var nav=document.createElement('nav');nav.id='r23FooterLinks';nav.style.marginTop='8px';
+  nav.innerHTML='<a href="#choose-60">⏱️ اختار في 60 ثانية</a> · '
+   +'<a href="#product-passport">🪪 جواز منتج</a> · '
+   +'<a href="#why-we-chose">ليه اخترنا؟</a>';
+  footer.appendChild(nav);
+ }
+}
+function round23Hash(){
+ var h=location.hash;
+ if(h.indexOf('#passport-')===0){
+  if(typeof showPage==='function')showPage('product-passport');
+  renderPassport($('passportRoot'),+h.slice(10).split(/[?&]/)[0]);return true;
+ }
+ if(h.indexOf('#product-passport')===0){
+  if(typeof showPage==='function')showPage('product-passport');
+  renderPassport($('passportRoot'),0);return true;
+ }
+ if(h.indexOf('#choose-60')===0){
+  if(typeof showPage==='function')showPage('choose-60');
+  renderChoose60($('choose60Root'));return true;
+ }
+ if(h.indexOf('#regional-versions')===0){
+  if(typeof showPage==='function')showPage('regional-versions');
+  renderRegional($('regionalRoot'));return true;
+ }
+ if(h.indexOf('#why-we-chose')===0){
+  if(typeof showPage==='function')showPage('why-we-chose');
+  renderWhy($('whyRoot'));return true;
+ }
+ if(h.indexOf('#correct-our-choice')===0){
+  var m=h.match(/[?&]id=(\d+)/);
+  if(m)correctState.id=m[1];
+  if(typeof showPage==='function')showPage('correct-our-choice');
+  renderCorrect($('correctRoot'));return true;
+ }
+ if(h.indexOf('#product-')===0){
+  setTimeout(injectProductBox,250);setTimeout(injectProductBox,900);
+ }
+ return false;
+}
+function observeProduct(){
+ var root=$('ppWrap');
+ if(root&&typeof MutationObserver!=='undefined'){
+  new MutationObserver(function(){injectProductBox()}).observe(root,{childList:true});
+ }
+}
+function init(){
+ injectCss();injectPages();observeProduct();
+ addEventListener('hashchange',round23Hash);
+ round23Hash();
+}
+function copyText(text,msgEl){
+ function done(ok){if(msgEl)msgEl.textContent=ok?'اتنسخ ✅':'النسخ ما نفعش من المتصفح ده — انسخه يدويًا من الصفحة';}
+ if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)});
+ }else done(false);
+}
+ROOT.scR23PassportSearch=function(){
+ var q=$('r23PassportQuery');if(q)passportQuery=q.value;
+ renderPassport($('passportRoot'),0);
+};
+ROOT.scR23CopyPassport=function(id){
+ var p=byId(id);if(p)copyText(passportText(p),$('r23CopyMsg'));
+};
+ROOT.scR23C60Market=function(m){c60.market=m;c60.category='';c60.priority='';c60.step=2;renderChoose60($('choose60Root'))};
+ROOT.scR23C60Category=function(c){c60.category=c;c60.priority='';c60.step=3;renderChoose60($('choose60Root'))};
+ROOT.scR23C60Priority=function(pr){c60.priority=pr;c60.step=4;renderChoose60($('choose60Root'))};
+ROOT.scR23C60Restart=function(){c60={step:1,market:'',category:'',priority:''};renderChoose60($('choose60Root'))};
+ROOT.scR23Regional=function(m){regionalMarket=m||'';renderRegional($('regionalRoot'))};
+ROOT.scR23SaveCorrection=function(){
+ var idEl=$('r23CorrectId'),typeEl=$('r23CorrectType'),noteEl=$('r23CorrectNote');
+ var r=addCorrection({productId:idEl?idEl.value:0,
+  type:typeEl?typeEl.value:'حاجة تانية',note:noteEl?noteEl.value:''},null);
+ correctState.id=idEl?idEl.value:'';
+ correctState.msg=r.ok
+  ?'اتحفظ على جهازك بس ('+r.total+') — لسه ما اتبعتش لينا، انسخه وابعته بنفسك لو حابب.'
+  :'رقم المنتج ده مش موجود في كتالوجنا — اتأكد من الرقم من جواز المنتج.';
+ renderCorrect($('correctRoot'));
+};
+ROOT.scR23CopyCorrection=function(i){
+ var item=readCorrections(null)[i];
+ if(item)copyText(correctionText(item),$('r23CorrectMsg'+i));
+};
+ROOT.scR23DeleteCorrection=function(i){
+ deleteCorrection(i,null);correctState.msg='اتمسح من جهازك.';
+ renderCorrect($('correctRoot'));
+};
+ROOT.scR23={passport:passport,passportText:passportText,whyChosen:whyChosen,
+ regionalMention:regionalMention,regionalProducts:regionalProducts,
+ categoriesFor:categoriesFor,choose60:choose60,PRIORITIES:PRIORITIES,
+ CORRECTION_TYPES:CORRECTION_TYPES,readCorrections:readCorrections,
+ addCorrection:addCorrection,deleteCorrection:deleteCorrection,
+ correctionText:correctionText,quality:quality};
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+})();
+
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "28497455d4864756afe914a17525550f"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
