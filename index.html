@@ -413,7 +413,7 @@ function fmt(n){return Number(n).toLocaleString('ar-EG',{maximumFractionDigits:2
    أحداث تُرسل إلى dataLayer/gtag إن وُجدا، وتُحفظ عدّادات محلية في متصفح الزائر فقط.
    لا يوجد معرّف GA4 مضمّن؛ التفعيل الخارجي يحتاج Measurement ID من المالك.
    روابط الأفلييت لا تُعدَّل أبدًا لأغراض التتبع. */
-function scSource(){try{const u=new URLSearchParams(location.search);return u.get('utm_source')||u.get('source')||(document.referrer?new URL(document.referrer).hostname:'direct')}catch(e){return 'direct'}}
+function scSource(){try{const u=new URLSearchParams(location.search);const src=u.get('src');if(src){try{sessionStorage.setItem('sc_src',src)}catch(e){}return src}return u.get('utm_source')||u.get('source')||(function(){try{return sessionStorage.getItem('sc_src')}catch(e){return null}})()||(document.referrer?new URL(document.referrer).hostname:'direct')}catch(e){return 'direct'}}
 function scClickId(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 function scTrack(event,params){
  const payload=Object.assign({event:event,click_id:scClickId(),source:scSource(),page:location.hash||'#home',at:new Date().toISOString()},params||{});
@@ -2195,6 +2195,284 @@ function init(){
  round3Hash();
 }
 window.scR3={parseIntent:parseIntent,intentResults:intentResults,quizResults:quizResults,compatItems:compatItems,opinionsHtml:opinionsHtml,drawShareCard:drawShareCard,QUIZZES:QUIZZES};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script><script>
+/* ===== Smart Choice Round 4: model pages, embed widget, weekly picks ===== */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function disc(p){return p.oldPrice&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0}
+function quality(p){return p&&p.imageUrl&&p.price>0&&(p.noonUrl||p.amazonUrl)&&p.pros&&p.cons}
+function score(p){return (p.rating||0)*20+(p.valueScore||0)+disc(p)*0.6}
+function slug(p){
+ var latin=((p.brand||'')+' '+(p.name||'')).toLowerCase().match(/[a-z][a-z0-9]*/g)||[];
+ var base=latin.slice(0,5).join('-');
+ if(!base)base=((p.brand||'model').toLowerCase().match(/[a-z0-9]+/g)||['model']).join('-');
+ return base+'-'+p.id;
+}
+var MODEL_CATS=[['موبايلات',10,'📱 موبايلات'],['سماعات',8,'🎧 سماعات'],['لابتوبات',6,'💻 لابتوبات'],['عطور نسائية',6,'🌸 عطور'],['تابلت',1,'📟 تابلت']];
+function topModels(){
+ var out=[],seen={};
+ MODEL_CATS.forEach(function(cfg){
+  var list=PRODUCTS.filter(function(p){return p.category===cfg[0]&&quality(p)})
+   .sort(function(a,b){return score(b)-score(a)});
+  var taken=0;
+  for(var i=0;i<list.length&&taken<cfg[1];i++){
+   var key=list[i].name.replace(/\s+/g,' ').slice(0,28);
+   if(seen[key])continue;seen[key]=1;
+   out.push({p:list[i],group:cfg[2],slug:slug(list[i])});taken++;
+  }
+ });
+ return out;
+}
+var MODELS=null;
+function models(){if(!MODELS)MODELS=topModels();return MODELS}
+function alternatives(p){
+ return PRODUCTS.filter(function(x){return x.id!==p.id&&x.category===p.category&&x.market===p.market&&quality(x)})
+  .sort(function(a,b){return Math.abs(a.price-p.price)-Math.abs(b.price-p.price)}).slice(0,3);
+}
+function priceHtml(p){
+ return '<span class="price">'+fmt(p.price)+' '+CUR[p.currency]+'</span>'
+  +(disc(p)?' <span class="old">'+fmt(p.oldPrice)+'</span> <span class="r4Disc">خصم مسجل '+disc(p)+'%</span>':'')
+  +'<div class="priceDate">'+scPriceDate(p)+' · '+MARKET[p.market]+'</div>';
+}
+function cardHtml(p,role){
+ return '<article class="card r4Card">'+(role?'<span class="cmpRole">'+esc(role)+'</span>':'')
+  +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy">'
+  +'<h3>'+esc(p.name)+'</h3><div>'+priceHtml(p)+'</div>'
+  +'<p>'+(p.rating?'★ '+p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
+  +'<p><b>حكمنا:</b> '+esc(scVerdict(p))+'</p>'+buyBtn(p)
+  +'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل الكاملة</button></div></article>';
+}
+function injectCss(){
+ if($('r4Css'))return;
+ var st=document.createElement('style');st.id='r4Css';
+ st.textContent='.r4Grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}'
+ +'.r4Card img{width:100%;height:170px;object-fit:contain}.r4Disc{color:#b26a00;font-weight:800}'
+ +'.r4Search{width:100%;padding:12px;border:1px solid #e5d9ae;border-radius:12px;font-size:16px;margin:10px 0}'
+ +'.r4Specs li{margin:4px 0}.r4Faq{background:#fffdf4;border:1px solid #f0e3b2;border-radius:12px;padding:12px;margin:10px 0}'
+ +'.r4Code{width:100%;min-height:90px;direction:ltr;text-align:left;font-size:13px;padding:10px;border-radius:12px;border:1px solid #ddd}'
+ +'.r4EmbedWrap{max-width:900px;margin:auto;padding:12px;font-family:inherit}'
+ +'.r4EmbedGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}'
+ +'.r4ShareRow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}';
+ document.head.appendChild(st);
+}
+function injectPages(){
+ var main=document.querySelector('main');if(!main)return;
+ [['page-models','models','13','<section><div id="modelsRoot"></div></section>'],
+  ['page-model','model','14','<section><div id="modelRoot"></div></section>'],
+  ['page-embed','embed','15','<section><div id="embedRoot"></div></section>'],
+  ['page-weekly','weekly','16','<section><div id="weeklyRoot"></div></section>']
+ ].forEach(function(cfg){
+  if($(cfg[0]))return;
+  var d=document.createElement('div');d.className='page';d.id=cfg[0];
+  d.dataset.page=cfg[2];d.dataset.key=cfg[1];d.innerHTML=cfg[3];main.appendChild(d);
+ });
+ var home=$('page-home');
+ if(home&&!$('homeRound4')){
+  var sec=document.createElement('section');sec.id='homeRound4';
+  sec.innerHTML='<h2>🔎 أسعار ومواصفات الموديلات المشهورة</h2>'
+   +'<p>صفحات سريعة لأشهر الموديلات عندنا بالسعر المسجل والمواصفات والمميزات والعيوب والبدائل.</p>'
+   +'<div class="chipRow"><a class="chip" href="#models">كل الموديلات المشهورة</a>'
+   +'<a class="chip" href="#weekly-picks">⭐ اختيارات الأسبوع</a>'
+   +'<a class="chip" href="#embed-compare">🧩 ويدجت مقارنة لمدونتك</a></div>'
+   +'<div class="r4Grid" id="homeModelsPreview"></div>';
+  var anchor=$('cats');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);else home.appendChild(sec);
+  var prev=$('homeModelsPreview');
+  if(prev)prev.innerHTML=models().slice(0,4).map(function(m){
+   return '<article class="card r4Card"><span class="cmpRole">'+esc(m.group)+'</span>'
+    +'<img src="'+esc(m.p.imageUrl)+'" alt="'+esc(m.p.name)+'" loading="lazy"><h3>'+esc(m.p.name)+'</h3>'
+    +'<div>'+priceHtml(m.p)+'</div><a class="chip" href="#model-'+m.slug+'">السعر والمواصفات</a></article>';
+  }).join('');
+ }
+}
+function renderModels(q){
+ var root=$('modelsRoot');if(!root)return;
+ q=(q||'').trim().toLowerCase();
+ var list=models().filter(function(m){return !q||(m.p.name+' '+m.p.brand+' '+m.group).toLowerCase().indexOf(q)>=0});
+ root.innerHTML='<h2>🔎 أسعار ومواصفات الموديلات المشهورة</h2>'
+  +'<p>'+models().length+' موديل من كتالوجنا الحقيقي، بالسعر المسجل بتاريخه. الأسعار قابلة للتغيير على المتجر.</p>'
+  +'<input class="r4Search" id="modelsSearch" type="search" placeholder="دور على موديل… مثال: iPhone أو AirPods أو MacBook" value="'+esc(q)+'" oninput="scModelsSearch(this.value)">'
+  +(list.length?'<div class="r4Grid">'+list.map(function(m){
+     return '<article class="card r4Card"><span class="cmpRole">'+esc(m.group)+' · '+MARKET[m.p.market]+'</span>'
+      +'<img src="'+esc(m.p.imageUrl)+'" alt="'+esc(m.p.name)+'" loading="lazy"><h3>'+esc(m.p.name)+'</h3>'
+      +'<div>'+priceHtml(m.p)+'</div><p>'+(m.p.rating?'★ '+m.p.rating+' تقييم مسجل':'★ تقييم غير مسجل عندنا')+'</p>'
+      +'<a class="chip" href="#model-'+m.slug+'">السعر والمواصفات والبدائل</a></article>';
+    }).join('')+'</div>'
+   :'<p>مش لاقيين الموديل ده في قائمة المشهورين. جرّب البحث العام في الموقع أو شوف <a href="#comparisons">المقارنات</a>.</p>');
+ var inp=$('modelsSearch');
+ if(inp&&q){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
+}
+window.scModelsSearch=function(q){renderModels(q)};
+function renderModel(s){
+ var root=$('modelRoot');if(!root)return;
+ var m=models().filter(function(x){return x.slug===s})[0];
+ if(!m){root.innerHTML='<h2>الموديل ده مش في قائمة المشهورين</h2><p><a href="#models">شوف كل الموديلات المشهورة</a></p>';return}
+ var p=m.p,alts=alternatives(p);
+ var specs=(p.specs||'').split('\n').filter(Boolean);
+ var cheaper=alts.filter(function(a){return a.price<p.price})[0];
+ if(typeof scTrack==='function')scTrack('model_view',{product_id:p.id,country:p.market,section:'models'});
+ root.innerHTML='<p><a href="#models">← كل الموديلات المشهورة</a></p>'
+  +'<span class="cmpRole">'+esc(m.group)+' · '+MARKET[p.market]+'</span>'
+  +'<h2>'+esc(p.name)+' — السعر والمواصفات</h2>'
+  +'<div class="r4Grid"><article class="card r4Card"><img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'">'
+  +'<div>'+priceHtml(p)+'</div><p>'+(p.rating?'★ '+p.rating+' تقييم مسجل عندنا':'★ تقييم المشترين غير مسجل عندنا')+'</p>'
+  +'<p><b>حكمنا:</b> '+esc(scVerdict(p))+'</p>'+buyBtn(p)
+  +(p.noonUrl?'<p>كود خصم نون <b>EKHTYARAK</b> — 10% حتى 75 '+(p.market==='saudi'?'ريال':'درهم')+' في السعودية والإمارات، حسب شروط نون.</p>':'')
+  +'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">صفحة المنتج الكاملة</button></div></article>'
+  +'<article class="card"><h3>المواصفات المسجلة عندنا</h3>'
+  +(specs.length?'<ul class="r4Specs">'+specs.map(function(v){return '<li>'+esc(v)+'</li>'}).join('')+'</ul>'
+                 :'<p>المواصفات التفصيلية غير مذكورة في بياناتنا، اتأكد من صفحة المتجر قبل الشراء.</p>')
+  +'<h3>المميزات</h3><ul>'+scList(p.pros).map(function(v){return '<li>✓ '+esc(v)+'</li>'}).join('')+'</ul>'
+  +'<h3>العيوب ونقط تاخد بالك منها</h3><ul>'+scList(p.cons).map(function(v){return '<li>⚠ '+esc(v)+'</li>'}).join('')+'</ul>'
+  +'<p><b>يناسب:</b> '+esc(p.suitableFor||'—')+'</p><p><b>ما يناسبش:</b> '+esc(p.notSuitableFor||'—')+'</p>'
+  +'</article></div>'
+  +'<h3>بدائل تستحق المقارنة</h3><div class="r4Grid">'+alts.map(function(a){return cardHtml(a,'بديل')}).join('')+'</div>'
+  +'<div class="r4Faq"><h3>أسئلة سريعة</h3>'
+  +'<p><b>سعره كام؟</b> السعر المسجل عندنا '+fmt(p.price)+' '+CUR[p.currency]+' ('+scPriceDate(p)+'). السعر النهائي على المتجر قبل الدفع.</p>'
+  +'<p><b>يناسب مين؟</b> '+esc(p.suitableFor||'راجع المميزات والعيوب فوق.')+'</p>'
+  +(cheaper?'<p><b>في بديل أرخص؟</b> أيوه، '+esc(cheaper.name)+' بسعر مسجل '+fmt(cheaper.price)+' '+CUR[cheaper.currency]+' في نفس البلد.</p>'
+           :'<p><b>في بديل أرخص؟</b> البدائل اللي فوق قريبة في السعر، قارن المميزات والعيوب قبل ما تقرر.</p>')
+  +(p.noonUrl?'<p><b>في كود خصم؟</b> كود EKHTYARAK على نون السعودية والإمارات، 10% حتى 75، حسب شروط نون.</p>'
+             :'<p><b>في كود خصم؟</b> المنتج ده على أمازون مصر، وما عندناش كود خصم له. كود EKHTYARAK خاص بنون السعودية والإمارات بس.</p>')
+  +'</div>';
+}
+/* ===== Embed widget ===== */
+function embedIdsDefault(){
+ var phones=PRODUCTS.filter(function(p){return p.category==='موبايلات'&&p.market==='egypt'&&quality(p)})
+  .sort(function(a,b){return score(b)-score(a)}).slice(0,3);
+ return phones.map(function(p){return p.id});
+}
+function embedSnippet(ids){
+ var src=SITE_URL+'?embed=compare&ids='+ids.join(',')+'&src=embed';
+ return '<iframe src="'+src+'" width="100%" height="440" style="border:1px solid #eee;border-radius:12px" loading="lazy" title="مقارنة Smart Choice"></iframe>\n'
+  +'<p>مقارنة أسعار من <a href="'+SITE_URL+'#comparisons" target="_blank" rel="noopener">Smart Choice | اختيارك الذكي</a></p>';
+}
+function renderEmbed(ids){
+ var root=$('embedRoot');if(!root)return;
+ ids=(ids&&ids.length?ids:embedIdsDefault()).slice(0,3);
+ var ps=ids.map(function(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}).filter(Boolean);
+ root.innerHTML='<h2>🧩 ويدجت مقارنة لمدونتك أو موقعك</h2>'
+  +'<p>انسخ الكود ده وحطه في أي صفحة، هيعرض مقارنة صغيرة بمنتجات حقيقية من كتالوجنا مع رابط مصدر Smart Choice. غيّر أرقام المنتجات (IDs) لو عايز منتجات تانية — الرقم بيظهر في رابط صفحة المنتج #product-الرقم.</p>'
+  +'<div class="row"><label>IDs المنتجات: <input id="embedIds" value="'+ids.join(',')+'" style="padding:8px;border-radius:8px;border:1px solid #ddd"></label>'
+  +'<button type="button" class="chip" onclick="scEmbedUpdate()">حدّث المعاينة</button></div>'
+  +'<textarea class="r4Code" id="embedCode" readonly>'+esc(embedSnippet(ids))+'</textarea>'
+  +'<div class="r4ShareRow"><button type="button" class="bigBtn" onclick="scCopyText(document.getElementById(\'embedCode\').value,this)">انسخ كود التضمين</button></div>'
+  +'<h3>معاينة</h3><div class="r4EmbedGrid">'+ps.map(function(p){return cardHtml(p,'في الويدجت')}).join('')+'</div>';
+}
+window.scEmbedUpdate=function(){
+ var v=($('embedIds')||{}).value||'';
+ var ids=v.split(/[^0-9]+/).map(Number).filter(function(id){return PRODUCTS.some(function(p){return p.id===id})}).slice(0,3);
+ renderEmbed(ids.length?ids:embedIdsDefault());
+};
+window.scCopyText=function(text,btn){
+ function done(){if(btn){var t=btn.textContent;btn.textContent='اتنسخ ✅';setTimeout(function(){btn.textContent=t},1800)}}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback()})}
+ else fallback();
+ function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+};
+function renderEmbedStandalone(ids){
+ var ps=ids.map(function(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}).filter(Boolean).slice(0,3);
+ if(!ps.length)ps=embedIdsDefault().map(function(id){return PRODUCTS.filter(function(p){return p.id===id})[0]});
+ var view=document.createElement('div');view.id='scEmbedView';
+ view.innerHTML='<div class="r4EmbedWrap" dir="rtl"><h2 style="margin:4px 0">⚖️ مقارنة سريعة من Smart Choice</h2>'
+  +'<div class="r4EmbedGrid">'+ps.map(function(p){return cardHtml(p,'')}).join('')+'</div>'
+  +'<p style="text-align:center">الأسعار مسجلة وقابلة للتغيير · <a href="'+SITE_URL+'#comparisons" target="_blank" rel="noopener">قارن أكتر على Smart Choice | اختيارك الذكي</a></p></div>';
+ document.body.appendChild(view);
+ Array.prototype.forEach.call(document.body.children,function(el){
+  if(el!==view&&el.tagName!=='SCRIPT'&&el.tagName!=='STYLE')el.style.display='none';
+ });
+ document.title='مقارنة Smart Choice';
+ if(typeof scTrack==='function')scTrack('embed_view',{section:'embed',product_id:ps[0]?ps[0].id:''});
+}
+/* ===== Weekly picks ===== */
+function weekNumber(d){
+ var date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+ var day=date.getUTCDay()||7;date.setUTCDate(date.getUTCDate()+4-day);
+ var yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
+ return Math.ceil((((date-yearStart)/86400000)+1)/7);
+}
+function weeklyPicks(){
+ var wk=weekNumber(new Date());
+ var plan=[['egypt',2],['uae',2],['saudi',1]],out=[],used={};
+ plan.forEach(function(cfg){
+  var cands=PRODUCTS.filter(function(p){return p.market===cfg[0]&&quality(p)&&disc(p)>=15&&((p.rating||0)>=4||(p.valueScore||0)>=75)&&['إكسسوارات سيارات','حنة وعناية بنات','ألعاب'].indexOf(p.category)<0})
+   .sort(function(a,b){return score(b)-score(a)}).slice(0,24);
+  if(cands.length<cfg[1])cands=PRODUCTS.filter(function(p){return p.market===cfg[0]&&quality(p)})
+   .sort(function(a,b){return score(b)-score(a)}).slice(0,24);
+  for(var i=0;i<cfg[1]&&cands.length;i++){
+   var idx=(wk*2+i*5)%cands.length,guard=0;
+   while(used[cands[idx].id]&&guard<cands.length){idx=(idx+1)%cands.length;guard++}
+   used[cands[idx].id]=1;out.push(cands[idx]);
+  }
+ });
+ return out;
+}
+function pickReason(p){
+ var bits=[];
+ if(disc(p))bits.push('خصم مسجل '+disc(p)+'% عن السعر القديم المسجل عندنا');
+ if(p.rating)bits.push('تقييم مسجل '+p.rating);
+ var pro=scList(p.pros)[0];if(pro)bits.push(pro);
+ return bits.join(' · ')||scVerdict(p);
+}
+function weeklyShareText(picks){
+ var lines=['⭐ اختيارات الأسبوع من Smart Choice | اختيارك الذكي',''];
+ picks.forEach(function(p,i){
+  lines.push((i+1)+'. '+p.name+' — '+fmt(p.price)+' '+CUR[p.currency]+' ('+MARKET[p.market]+')');
+ });
+ lines.push('','الأسعار مسجلة وقابلة للتغيير على المتجر.');
+ if(picks.some(function(p){return p.noonUrl}))lines.push('كود خصم نون السعودية والإمارات: EKHTYARAK (10% حتى 75)');
+ lines.push(SITE_URL+'#weekly-picks');
+ return lines.join('\n');
+}
+function renderWeekly(){
+ var root=$('weeklyRoot');if(!root)return;
+ var picks=weeklyPicks(),text=weeklyShareText(picks);
+ root.innerHTML='<h2>⭐ اختيارات الأسبوع</h2>'
+  +'<p>5 اختيارات من مصر والسعودية والإمارات، بأسعار مسجلة بتاريخها وأسباب الاختيار. بتتغير كل أسبوع.</p>'
+  +'<div class="r4Grid">'+picks.map(function(p){
+     return '<article class="card r4Card"><span class="cmpRole">'+MARKET[p.market]+'</span>'
+      +'<img src="'+esc(p.imageUrl)+'" alt="'+esc(p.name)+'" loading="lazy"><h3>'+esc(p.name)+'</h3>'
+      +'<div>'+priceHtml(p)+'</div><p><b>ليه اخترناه؟</b> '+esc(pickReason(p))+'</p>'
+      +'<p><b>خد بالك:</b> '+esc(scList(p.cons)[0]||'')+'</p>'+buyBtn(p)
+      +'<div class="row" style="margin-top:8px"><button type="button" onclick="detail('+p.id+')">التفاصيل</button></div></article>';
+    }).join('')+'</div>'
+  +'<h3>ابعتها لصحابك</h3><textarea class="r4Code" id="weeklyText" readonly style="direction:rtl;text-align:right">'+esc(text)+'</textarea>'
+  +'<div class="r4ShareRow">'
+  +'<a class="chip" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">واتساب</a>'
+  +'<a class="chip" target="_blank" rel="noopener" href="https://t.me/share/url?url='+encodeURIComponent(SITE_URL+'#weekly-picks')+'&text='+encodeURIComponent(text)+'">تيليجرام</a>'
+  +'<button type="button" class="chip" onclick="scCopyText(document.getElementById(\'weeklyText\').value,this)">انسخ الرسالة</button></div>';
+ if(typeof scTrack==='function')scTrack('weekly_picks_view',{section:'weekly_picks'});
+}
+function round4Hash(){
+ var h=location.hash;
+ if(h==='#models'){if(typeof showPage==='function')showPage('models');renderModels('');return true}
+ if(h.indexOf('#model-')===0){if(typeof showPage==='function')showPage('model');renderModel(h.slice(7));return true}
+ if(h==='#embed-compare'||h.indexOf('#embed-compare=')===0){
+  if(typeof showPage==='function')showPage('embed');
+  var ids=h.indexOf('=')>=0?h.slice(h.indexOf('=')+1).split(/[^0-9]+/).map(Number).filter(Boolean):null;
+  renderEmbed(ids);return true;
+ }
+ if(h==='#weekly-picks'){if(typeof showPage==='function')showPage('weekly');renderWeekly();return true}
+ return false;
+}
+function init(){
+ injectCss();injectPages();
+ try{
+  var q=new URLSearchParams(location.search);
+  if(q.get('src'))sessionStorage.setItem('sc_src',q.get('src'));
+  if(q.get('embed')==='compare'){
+   var ids=(q.get('ids')||'').split(/[^0-9]+/).map(Number).filter(Boolean);
+   renderEmbedStandalone(ids);return;
+  }
+ }catch(e){}
+ addEventListener('hashchange',round4Hash);
+ round4Hash();
+}
+window.scR4={models:models,slug:slug,weeklyPicks:weeklyPicks,weeklyShareText:weeklyShareText,embedSnippet:embedSnippet,alternatives:alternatives};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
