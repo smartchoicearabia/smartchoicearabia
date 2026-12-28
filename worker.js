@@ -49,9 +49,53 @@ ${catalog || "(لا توجد منتجات مرفقة)"}`;
   }
 }
 
+// Buy-click measurement: aggregate only. No IP, user agent, cookies, names,
+// click ids or personal data are stored; affiliate links are never touched.
+const CLICK_MARKETS = new Set(["egypt", "saudi", "uae"]);
+const CLICK_STORES = new Set(["amazon", "noon"]);
+
+function clickField(v) {
+  return String(v || "").toLowerCase().replace(/[^a-z0-9#/_-]/g, "").slice(0, 40);
+}
+
+async function handleClick(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).host !== new URL(request.url).host) {
+        return json({ error: "bad_origin" }, 403);
+      }
+    } catch { return json({ error: "bad_origin" }, 403); }
+  }
+  if (Number(request.headers.get("content-length") || 0) > 1024) {
+    return json({ error: "too_large" }, 413);
+  }
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  const market = clickField(body?.market);
+  const store = clickField(body?.store);
+  const productId = Math.trunc(Number(body?.product_id) || 0);
+  if (!CLICK_MARKETS.has(market) || !CLICK_STORES.has(store) ||
+      productId < 1 || productId > 999999) {
+    return json({ error: "bad_click" }, 400);
+  }
+  if (!env.CLICKS || typeof env.CLICKS.writeDataPoint !== "function") {
+    return json({ error: "clicks_unavailable" }, 503);
+  }
+  env.CLICKS.writeDataPoint({
+    blobs: [market, store, clickField(body?.source), clickField(body?.section),
+            clickField(body?.page)],
+    doubles: [productId, 1],
+    indexes: [market],
+  });
+  return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/click") return handleClick(request, env);
     if (url.pathname === "/api/chat") {
       if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
       return handleChat(request, env);

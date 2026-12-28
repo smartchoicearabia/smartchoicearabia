@@ -8,3 +8,7 @@ binding = "ASSETS"
 
 [ai]
 binding = "AI"
+
+[[analytics_engine_datasets]]
+binding = "CLICKS"
+dataset = "smart_choice_clicks"

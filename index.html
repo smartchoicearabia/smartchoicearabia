@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Choice">
 <title>Smart Choice | اختيارك الذكي — أفضل المنتجات في مصر والسعودية والإمارات</title>
-<meta name="description" content="اختيارك الذكي: مقارنة وترشيحات لأفضل المنتجات الأكثر مبيعًا على نون في مصر والسعودية والإمارات، مع أدلة شراء عربية وكود خصم EKHTYARAK.">
-<meta name="keywords" content="أفضل المنتجات, نون, مصر, السعودية, الإمارات, مقارنة منتجات, كود خصم نون, EKHTYARAK">
+<meta name="description" content="اختيارك الذكي: مقارنة وترشيحات منتجات في مصر من Amazon، وفي السعودية والإمارات من noon مع كود خصم EKHTYARAK للسعودية والإمارات، وأدلة شراء عربية.">
+<meta name="keywords" content="أفضل المنتجات, أمازون مصر, نون السعودية, نون الإمارات, مقارنة منتجات, كود خصم نون, EKHTYARAK">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://smartchoicearabia.smartchoice.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:title" content="Smart Choice | اختيارك الذكي">
-<meta property="og:description" content="قارن واختار صح: أفضل منتجات نون في مصر والسعودية والإمارات مع كود خصم EKHTYARAK.">
+<meta property="og:description" content="قارن واختار صح: منتجات مصر من Amazon، والسعودية والإمارات من noon مع كود خصم EKHTYARAK.">
 <meta property="og:url" content="https://smartchoicearabia.smartchoice.workers.dev/">
 <meta property="og:image" content="https://f.nooncdn.com/p/pzsku/Z54EEDFE35D16BFD7EAE9Z/45/_/1772091219/15aa6f00-06b5-4829-af4e-07f502f3e112.jpg?width=800">
 <meta name="twitter:card" content="summary_large_image">
@@ -347,7 +347,7 @@ body.sc-compact .card{padding:9px;gap:5px}body.sc-compact section{margin:24px 0}
 
 </div>
 <div class="page" id="page-guides" data-page="4" data-key="guides">
-<section id="guides"><h2>أدلة الشراء</h2><div id="guideList"></div></section>
+<section id="guides"><h2>أدلة الشراء</h2><div id="guideList"></div><div class="guide"><h3>أدلة شتوية سريعة</h3><p><a href="winter-heating-guide.html">تدفئة البيت</a> · <a href="winter-clothing-guide.html">اللبس الشتوي</a> · <a href="winter-skincare-hair-guide.html">ترطيب البشرة والشعر</a></p></div></section>
 <section id="methodology"><h2>منهجيتنا: إزاي بنختار ونرشّح؟</h2>
 <div class="methodGrid">
 <div class="guide"><h3>إزاي بنختار المنتجات؟</h3><p>بنركز على منتجات حقيقية متاحة على أمازون مصر أو نون السعودية والإمارات، وبنراجع الاسم والصورة والسعر والرابط قبل النشر. المنتج الناقص بيانات أساسية (صورة أو سعر أو رابط شراء أو مميزات وعيوب) ما بيظهرش في الترشيحات المميزة ولا اختيار الأسبوع ولا العروض.</p></div>
@@ -432,7 +432,7 @@ function scTrack(event,params){
  try{const k='sc_metrics_v1';const m=JSON.parse(localStorage.getItem(k)||'{}');
   const key=[event,payload.store||'',payload.country||'',payload.product_id||''].join('|');
   m[key]=(m[key]||0)+1;m._last=payload;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
- return payload;
+ try{if(event==='buy_click'&&navigator.sendBeacon){navigator.sendBeacon('/api/click',new Blob([JSON.stringify({product_id:payload.product_id||0,market:payload.country||'',store:payload.store||'',source:payload.source||'',section:payload.section||'',page:payload.page||''})],{type:'application/json'}))}}catch(e){} return payload;
 }
 function scList(v){if(Array.isArray(v))return v.filter(Boolean);return String(v||'').split(/\n|•/).map(x=>x.trim()).filter(Boolean)}
 /* حد جودة أدنى: المنتج الناقص لا يُرشَّح في المميز/العروض/اختيار الأسبوع */
